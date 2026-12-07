@@ -1,0 +1,14 @@
+/* lobby */
+#logo{position:absolute;left:calc(104px + var(--sal));top:calc(8px + var(--sat) * .5)}
+#logo h1{margin:0;font-size:92px;line-height:1;letter-spacing:6px;color:#fff;font-weight:900;text-shadow:-5px 0 var(--ink),5px 0 var(--ink),0 -5px var(--ink),0 5px var(--ink),-4px -4px var(--ink),4px 4px var(--ink),-4px 4px var(--ink),4px -4px var(--ink),0 10px 0 var(--ink),0 14px 16px rgba(0,0,0,.35);transform:rotate(-3deg);animation:wob 2.6s ease-in-out infinite}
+#logo p{margin:6px 0 0 6px;font-size:24px;color:#fff;text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),0 4px 0 var(--ink)}
+#logo svg{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(53,48,90,.35))}
+#logo .lg-m{left:176px;top:-14px;width:78px;height:58px;transform:rotate(4deg)}
+#logo .lg-f{left:-22px;top:64px;width:40px;height:40px;animation:bob 2s ease-in-out infinite}
+#logo .lg-f2{left:226px;top:60px;width:30px;height:30px;animation:bob 2.4s ease-in-out infinite .4s}
+#heroHit{position:absolute;left:calc(380px + var(--ox));top:150px;width:280px;height:350px;background:none;border:none;cursor:pointer;padding:0}
+#bubble{position:absolute;left:calc(560px + var(--ox));top:130px;max-width:260px;padding:12px 18px;background:#fff;border:4px solid var(--ink);border-radius:26px;font-size:24px;display:none;box-shadow:0 6px 0 rgba(53,48,90,.5),inset 0 4px 0 #fff}
+#bubble::after{content:'';position:absolute;left:24px;bottom:-18px;border:10px solid transparent;border-top:14px solid var(--ink)}
+#btnStart{position:absolute;right:calc(26px + var(--sar));bottom:calc(112px + var(--sab));width:290px;height:96px;font-size:52px;border-radius:44px}
+#btnShop{position:absolute;right:calc(26px + var(--sar));bottom:calc(26px + var(--sab));width:290px;height:72px;font-size:30px}
+#btnSet{position:absolute;left:calc(12px + var(--sal));bottom:calc(26px + var(--sab))}

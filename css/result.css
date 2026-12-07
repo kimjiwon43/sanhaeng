@@ -1,0 +1,11 @@
+/* result */
+#resTitle{position:absolute;left:calc(480px + var(--ox));right:calc(86px + var(--sar));top:calc(14px + var(--sat) * .3);font-size:58px;white-space:nowrap}
+#resStars{position:absolute;left:calc(480px + var(--ox));right:calc(20px + var(--sar));top:92px;text-align:center;font-size:62px;height:70px;letter-spacing:6px}
+#resStars span{display:inline-block;opacity:0;transform:scale(0)}
+#resStars span.in{animation:starin .5s forwards}
+@keyframes starin{0%{opacity:0;transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4) rotate(10deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+#resInfo{position:absolute;left:calc(480px + var(--ox));top:168px;width:460px;height:250px;padding:12px 18px;font-size:20px;line-height:1.5;overflow:hidden}
+#resInfo .row{display:flex;justify-content:space-between}
+#resInfo .tag{display:inline-block;background:var(--cream);border:2px solid var(--ink);border-radius:14px;padding:0 10px;margin:2px 3px 0 0;font-size:17px}
+#resBtns{position:absolute;left:calc(480px + var(--ox));bottom:calc(24px + var(--sab));width:460px;display:flex;gap:14px}
+#resBtns .btn{flex:1;font-size:28px;padding:0 6px}

@@ -1,0 +1,88 @@
+/* 공통: 변수·리셋·스테이지·젤리 버튼(0-6)·알약·패널·글자(0-7)·팝업·토스트·전환 */
+:root{--ink:#4a2c1a;--outer:#2a1d14;--muted:#8a6e5c;--paper:#fffaf0;--paper0:#fffdf6;--coral:#ff7a6b;--coralD:#d94f45;--mint:#4fd1b0;--mintD:#27a285;--sky:#6aa8ff;--skyD:#3b78d8;--sun:#ffc94d;--sunD:#e0992a;--plum:#b784ff;--plumD:#8a52d6;--cream:#fff3d6;--dim:#4a2c1a99;
+ --e-sal:env(safe-area-inset-left,0px);--e-sar:env(safe-area-inset-right,0px);--e-sat:env(safe-area-inset-top,0px);--e-sab:env(safe-area-inset-bottom,0px);--s:1;--ox:0px;--sal:0px;--sar:0px;--sat:0px;--sab:0px;
+ --wipeT:.3s;--popT:.22s;--tabT:.18s}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--outer);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:'Jua','BM JUA_TTF','Jalnan Gothic','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;color:var(--ink)}
+#safeProbe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#stage{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:center center;overflow:hidden;background:var(--outer)}
+#cv{position:absolute;left:0;top:0;width:960px;height:540px;display:block}
+.scr{position:absolute;inset:0;display:none;pointer-events:none}
+.scr>*{pointer-events:auto}
+.scr.on{display:block}
+#modal{display:none}
+:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+button{font-family:inherit}
+
+/* 글자: 배경 위 = 흰 글자 + 진갈색 외곽선 + 아래 그림자(0-7). 크기별 --ow(바깥 외곽선) --od(아래 그림자) */
+.ot{color:#fff;font-weight:900;-webkit-text-stroke:calc(var(--ow,2px)*2) var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 var(--od,3px) 0 var(--ink);--ow:2px;--od:3px}
+.ot.m{--ow:3px;--od:5px}.ot.l{--ow:5px;--od:8px}
+.ot.dk{color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
+.ot.sub{color:var(--muted);-webkit-text-stroke:0;text-shadow:none}
+.title{font-weight:900;text-align:center;color:#fff;letter-spacing:1px;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink),0 10px 12px #0004}
+
+/* 젤리 버튼: 모든 버튼은 이 하나(G-11). 알약, 테두리 4px, 위 광택, 8px 받침, 누르면 7px 눌림 */
+.btn{--c1:#ff9a8c;--c2:var(--coral);font:inherit;font-weight:900;font-size:26px;letter-spacing:.5px;color:#fff;min-height:62px;min-width:62px;padding:0 24px;border:4px solid var(--ink);border-radius:34px;background:radial-gradient(ellipse 64% 36% at 50% 17%,#fffc,#fff0 74%),linear-gradient(var(--c1),var(--c2));box-shadow:0 8px 0 var(--ink),0 13px 10px #4a2c1a38,inset 0 -7px 0 #4a2c1a24,inset 0 4px 0 #ffffff8c;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .1s cubic-bezier(.3,1.8,.5,1),box-shadow .1s,filter .1s;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;line-height:1}
+.btn:active:not([disabled]):not(.off),.btn.press{transform:translateY(7px) scale(.97);box-shadow:0 1px 0 var(--ink),0 2px 4px #4a2c1a40,inset 0 -4px 0 #4a2c1a24,inset 0 4px 0 #ffffff8c}
+@media(hover:hover){.btn:hover:not(:active):not(.off):not([disabled]){transform:translateY(-2px)}}
+.btn.mint{--c1:#8ae8cf;--c2:var(--mint)}.btn.sky{--c1:#a3c8ff;--c2:var(--sky)}.btn.sun{--c1:#ffe08a;--c2:var(--sun)}.btn.plum{--c1:#d3b3ff;--c2:var(--plum)}.btn.coral{--c1:#ff9a8c;--c2:var(--coral)}
+.btn.paper{--c1:#fff;--c2:#efe6d2;color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
+.btn.xl{min-height:88px;border-radius:44px;font-size:36px}
+.btn.sm{min-height:40px;min-width:40px;padding:0 16px;border-width:3px;border-radius:22px;font-size:20px;-webkit-text-stroke:3px var(--ink);box-shadow:0 5px 0 var(--ink),0 8px 8px #4a2c1a38,inset 0 -4px 0 #4a2c1a24,inset 0 3px 0 #ffffff8c}
+.btn.sm::before{content:'';position:absolute;left:-4px;right:-4px;top:-4px;bottom:-12px}
+.btn.off{filter:grayscale(.8) brightness(.95);opacity:.55;cursor:default}
+.btn[disabled]{opacity:.55}
+.btn.nope{animation:shake .25s}
+.btn svg{flex:none;pointer-events:none}
+/* 원형 아이콘 버튼 62 (IconButton). 시스템 아이콘은 얼굴 없이 진갈색 단색 */
+.rbtn{position:absolute;width:62px;height:62px;padding:0;border-radius:50%;font-size:28px;display:none;align-items:center;justify-content:center;line-height:1;z-index:6}
+.ibtn{width:62px;height:62px;min-width:62px;padding:0;border-radius:50%}
+.ibtn svg,.rbtn svg{width:34px;height:34px}
+#btnMute{right:calc(12px + var(--sar));top:calc(12px + var(--sat))}
+#stage[data-screen=play] #btnPause,#stage[data-screen=play] #btnMute{display:flex}
+#btnBack.on{display:flex;left:calc(12px + var(--sal));top:calc(12px + var(--sat))}
+
+/* 알약(재화, 0-6·2-1) */
+.pill{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 18px 0 6px;border:3px solid var(--ink);border-radius:28px;background:linear-gradient(#fff,#fff0d6);font-size:24px;box-shadow:0 5px 0 var(--ink),inset 0 3px 0 #fff;margin-left:8px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pill b{min-width:50px;text-align:right}
+.ico{width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 0 #4a2c1a33)}
+.pill.bump{animation:pillbump var(--bumpT,.3s)}
+@keyframes pillbump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.panel{background:linear-gradient(var(--paper0),var(--paper));border:4px solid var(--ink);border-radius:32px;box-shadow:0 8px 0 var(--ink),0 12px 10px #4a2c1a38,inset 0 5px 0 #fff,inset 0 -6px 0 #4a2c1a0f}
+.panel .card{background:var(--cream);border:3px solid var(--ink);border-radius:20px}
+
+/* 토스트 */
+#toast{position:absolute;left:50%;top:calc(110px + var(--sat));transform:translateX(-50%) translateY(-8px);background:var(--paper0);color:var(--ink);padding:10px 26px;border:4px solid var(--ink);border-radius:30px;font-size:24px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;white-space:nowrap;box-shadow:0 5px 0 var(--ink)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 팝업(1-2 pop): 뒤 덮개 0→60%, 패널 .85→1.05→1.0 */
+.pop-ov{position:absolute;inset:0;background:var(--dim);display:flex;align-items:center;justify-content:center;z-index:45;animation:ovin var(--popT) ease-out both}
+.pop-ov.out{animation:ovout .15s ease-in both}
+.pop{position:relative;animation:popin var(--popT) both;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:calc(100% - 24px);max-height:calc(100% - 20px)}
+.pop-ov.out .pop{animation:popout .15s ease-in both}
+.pop h2{margin:0;font-size:32px;font-weight:900;color:var(--ink)}
+.pop .x{position:absolute;right:-6px;top:-6px;width:56px;height:56px;min-width:56px;min-height:56px}
+.pop .row{display:flex;gap:12px;align-items:center;justify-content:center}
+@keyframes ovin{from{opacity:0}to{opacity:1}}
+@keyframes ovout{from{opacity:1}to{opacity:0}}
+@keyframes popin{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+@keyframes popout{from{transform:scale(1);opacity:1}to{transform:scale(.85);opacity:0}}
+
+/* 구름 닦기 덮개 + 탭 미끄럼(1-2) */
+#wipe{position:absolute;left:0;top:0;width:100%;height:100%;display:none;z-index:60;pointer-events:auto}
+#wipe.on{display:block}
+#cv.tabin,.scr.on.tabin{animation:tabin var(--tabT) ease-out both}
+#cv.tabin-l,.scr.on.tabin-l{animation:tabinl var(--tabT) ease-out both}
+@keyframes tabin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tabinl{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .25s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes wob{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(-3deg) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.pop,.pop-ov{animation-duration:.01s}}
+
+#rotateHint{display:none;position:fixed;inset:0;z-index:99999;background:#bfe6f5;color:#35305a;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:26px}
+#rotateHint div{font-size:80px}
+@media (orientation:portrait) and (max-width:900px){#rotateHint{display:flex}}
+html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
