@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>sdk test</title>
+<script type="module">
+import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+var sdk = createSDK();
+sdk.initializeAsync().then(function (info) { if (info.err) return; sdk.setLoadingProgress(100); return sdk.startGameAsync(); }).catch(function (e) { console.error(e); });
+</script></head><body style="background:#8fd">test</body></html>
