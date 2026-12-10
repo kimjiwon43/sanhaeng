@@ -296,7 +296,8 @@ function jumpPress(src) {
   if (!G || G.paused) return;
   if (G.phase === 'fork') { if (src !== 'tap') chooseFork('S'); return; }
   if (G.phase !== 'run') return;
-  if (G.jumps >= BAL.maxJumps) return;
+  if (G.jumps >= BAL.maxJumps) { G.jbuf = 0.22; return; }   /* 공중에서 연타한 탭은 버리지 않고 잠깐 들고 있다가 착지 직후 점프로 쓴다 */
+  G.jbuf = 0;
   const first = G.jumps === 0, mul = curJumpMul();
   G.vz = (first ? BAL.jumpV : BAL.jump2V) * Math.sqrt(mul); G.jumps++; G.sliding = false; G.hasJumped = true;
   const sy = gY(G.px);
@@ -396,6 +397,7 @@ function updatePlay(rdt) {
     if (lt === 'ice' && !ST.g.has('spikes')) G.slipBack = ST.g.has('boots') ? 0.2 : 0.4; if ((lt === 'wetRock' || G.shower > 0) && !ST.g.has('boots')) G.slipFwd = 0.2;
     if (lt === 'rainMud' || lt === 'thawMud') for (let i = 0; i < 5; i++) fx({ x: G.px, y: gY(G.px), vx: (Math.random() - 0.3) * 160, vy: -120 - Math.random() * 80, g: 600, kind: 'puff', size: 4, color: TERRAIN[lt].color, life: 0.5 }); } }
   else if (G.z < fl) G.z = fl;
+  if (G.jbuf > 0) { G.jbuf -= dt; if (G.phase === 'run' && G.jumps < BAL.maxJumps && G.jbuf > 0) jumpPress('buf'); }
   if (grounded && !G.sliding && (tid === 'rainMud') && Math.floor(G.t * 8) !== Math.floor((G.t - dt) * 8)) fx({ x: G.px - 10, y: gY(G.px), vx: -40, vy: -80, g: 500, kind: 'puff', size: 3.5, color: TERRAIN.rainMud.color, life: 0.4 });
   if (grounded && !G.sliding && Math.floor(G.t * 9) !== Math.floor((G.t - dt) * 9) && Math.abs(G.vx) > 100) fx({ x: G.px - 14, y: gY(G.px) - 2, kind: 'puff', size: 3, color: 'rgba(255,255,255,.7)', vx: -30, vy: -20, life: 0.35 });
   // 체력
@@ -882,9 +884,12 @@ function finishPlay(kind) {
 }
 /* ===== 놀이 입력: 터치 제스처(탭=점프, 아래로 쓸기=숙이기, 갈림길 위/아래) ===== */
 const TP = new Map(), touch = $('#touch');
+/* 탭이 화면에 닿았다는 걸 바로 보여 준다(입력이 들어왔는지 눈으로 확인 가능) */
+function tapRipple(x, y) { const d = document.createElement('div'); d.className = 'tapRipple'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 360); }
 /* 터치: 왼쪽 화면 탭 = 점프(두 번 = 2단 점프), 오른쪽 화면 누르고 있기 = 슬라이드. 아래로 쓸기 = 슬라이드 */
-touch.addEventListener('pointerdown', e => { e.preventDefault(); audioWake(); if (!G || G.paused) return; try { touch.setPointerCapture(e.pointerId); } catch (x) { }
+touch.addEventListener('pointerdown', e => { e.preventDefault(); audioWake(); tapRipple(e.clientX, e.clientY); if (!G || G.paused) return; try { touch.setPointerCapture(e.pointerId); } catch (x) { }
   const r = STAGE.getBoundingClientRect(), zone = (e.clientX - r.left) < r.width / 2 ? 'L' : 'R', p = { x0: e.clientX, y0: e.clientY, cls: null, zone }; TP.set(e.pointerId, p);
+  if (G.phase === 'fork') { chooseFork(zone === 'L' ? 'S' : 'L'); return; }   /* 갈림길: 왼쪽 탭 = 지름길, 오른쪽 누르기 = 둘레길 (쓸기도 그대로) */
   if (G.phase !== 'run') return;
   if (zone === 'L') jumpPress('tap'); else { p.cls = 'hold'; slideDown(true); G.swipeT = BAL.swipeSlide; if (G.z > 0) G.vz = Math.min(G.vz, -900); } });
 touch.addEventListener('pointermove', e => { const p = TP.get(e.pointerId); if (!p || p.cls || !G || G.paused || (G.phase !== 'run' && G.phase !== 'fork')) return; const k = STAGE.getBoundingClientRect().width / W, dy = (e.clientY - p.y0) / k;

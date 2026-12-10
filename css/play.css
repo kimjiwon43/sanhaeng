@@ -68,3 +68,5 @@
 #sortUi .sbin.owner{padding:8px 6px}
 #sortUi .sbin .who{display:block;font-size:46px;line-height:52px}
 #sortUi .sbin.owner em{display:block;margin-top:2px;line-height:1.25}
+.tapRipple{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.22);pointer-events:none;z-index:99997;animation:tapr .34s ease-out forwards}
+@keyframes tapr{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
