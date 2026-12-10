@@ -7,7 +7,7 @@ Screens.register('result', {
  <div id="resInfo" class="panel"></div>
  <div id="resBtns"><button id="rAgain" class="btn sun">다시 오르기</button><button id="rMap" class="btn mint">지도로</button></div>
 `,
-  enter(life) { renderResult(life); },
+  enter(life) { renderResult(life); if (!RESULT.adChecked) { RESULT.adChecked = true; Ads.maybeShowInterstitial('result'); } /* 판이 끝나 결과로 가는 이 순간만 전면 광고 후보(광고 모듈이 빈도 정책으로 거른다) */ },
   draw(c) { if (!RESULT) return; drawScene(c, SEASONS[RESULT.m.season]); c.fillStyle = 'rgba(40,30,70,.25)'; c.fillRect(0, 0, W, H); drawResultCard(c, T); if (RESULT.kind === 'clear' && Math.random() < 0.3) fx({ x: Math.random() * (480 + OX * 2), y: -10, vy: 120, vx: (Math.random() - 0.5) * 60, kind: 'conf', size: 11, color: ['#ff7a6b', '#ffc94d', '#4fd1b0', '#6aa8ff', '#b784ff'][Math.floor(Math.random() * 5)], vr: 5, life: 4, screen: true, g: 40 }); }
 });
 function renderResult(life) {
@@ -19,12 +19,27 @@ function renderResult(life) {
   const evs = R.evLog.map(e => `<span class="tag">${e}</span>`).join('') || '<span style="opacity:.6">없음</span>';
   const cond = R.kind === 'clear' ? `<div class="row"><span>체력 50%↑ ${R.hpPct >= BAL.starHp ? '✔' : '✖'} (${Math.round(R.hpPct * 100)}%)</span><span>분리수거 80%↑ ${R.acPct >= BAL.starAcorn ? '✔' : '✖'} (${Math.round(R.acPct * 100)}%)</span></div>` : '';
   const work = `<div class="row"><span>♻ 분리수거</span><span><b>${R.sorted || 0}/${R.trashTotal || 0}</b></span></div><div class="row"><span>🎒 분실물 주인 찾아줌</span><span><b>${R.delivered || 0}/${R.lostTotal || 0}건</b></span></div>`;
-  $('#resInfo').innerHTML = `<div class="row"><span>💰 오늘 수입</span><span><b>+${R.gain}</b></span></div><div class="row"><span>⭐ 별조각</span><span><b>+${R.shards}</b>${R.badges ? ` · 🏅 감사 배지 ${R.badges}` : ''}</span></div>${work}${cond}<div>관찰 스티커 ${stk}</div><div>이번 판 이벤트 ${evs}</div>`;
+  $('#resInfo').innerHTML = `<div class="row" id="resGain"><span>💰 오늘 수입</span><span><b>+${R.gain}</b></span></div><div class="row"><span>⭐ 별조각</span><span><b>+${R.shards}</b>${R.badges ? ` · 🏅 감사 배지 ${R.badges}` : ''}</span></div>${work}${cond}<div>관찰 스티커 ${stk}</div><div>이번 판 이벤트 ${evs}</div>`;
+  renderAdDouble(R);
   const btns = $('#resBtns'); btns.innerHTML = ''; const again = el('button', 'btn sun', '다시 오르기'), map = el('button', 'btn mint', '지도로');
   const dex = el('button', 'btn mint', '도감'); dex.onclick = () => { sfx('click'); openDex(); }; btns.appendChild(dex);
   again.onclick = () => { audioWake(); sfx('click'); startPlay(R.m.id, R.dk); }; map.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go(Screens.has('worldmap') ? 'map' : 'title'); }; btns.append(again, map);
   if (R.kind === 'retreat') { const sb = el('button', 'btn plum', '상점'); sb.onclick = () => { SHOP.tab = 'gear'; SHOP.focus = R.gate.gear; go('shop'); }; btns.appendChild(sb); }
   if (R.kind === 'clear') sfx('summit');
+}
+/* 보상형 광고: 오늘 수입(도토리)을 한 번 더 받는다(=2배). 안드로이드 앱에서만 Ads.available() 가 true 라 웹에는 그려지지 않는다. 지급은 시청 완료 콜백에서만. */
+function renderAdDouble(R) {
+  const row = $('#resGain'); if (!row) return;
+  if (R.adDone) { row.lastChild.innerHTML = `<b>+${R.gain * 2}</b> <span style="color:var(--mintD)">(광고 2배!)</span>`; return; }
+  if (!R.gain || !Ads.available() || !Ads.rewardedReady()) return;
+  const b = el('button', 'btn sm sky adx', '📺 광고 보고 2배'); b.id = 'resAdBtn';
+  b.onclick = async () => {
+    if (R.adBusy || R.adDone) return; R.adBusy = true; b.disabled = true; sfx('click');
+    const ok = await Ads.showRewarded(); R.adBusy = false;
+    if (!ok) { b.disabled = false; toast('지금은 광고를 볼 수 없어요'); return; }
+    R.adDone = true; state.save.acorns += R.gain; persist(); sfx('coin'); if (state.screen === 'result' && RESULT === R) renderAdDouble(R);
+  };
+  row.lastChild.appendChild(b);
 }
 function drawResultCard(c, t) {
   const R = RESULT, S = SEASONS[R.m.season]; c.save(); c.translate(250 + OX, 290); c.rotate(-0.05 + Math.sin(t * 1.2) * 0.008);

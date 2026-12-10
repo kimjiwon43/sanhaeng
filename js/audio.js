@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 소리: 효과음 추가 + 산마다 다른 배경음악(WebAudio 합성) =====
    외부 음원 파일 없이 코드로 만든다. 계절이 음계·악기·빠르기를 정하고, 산 이름이 멜로디 씨앗을 정해 산마다 다른 곡이 된다.
-   일출·야간 산행은 각각 새소리 / 풀벌레 소리가 깔린다. 구조 헬기·사이렌·착지·스퍼트 소리도 여기서 만든다. */
+   일출·야간 산행은 각각 새소리 / 풀벌레 소리가 깔린다. 구조 헬기·사이렌·착지 소리도 여기서 만든다. */
 function nzAt(d, v, lp, delay, hp) {
   if (!AC || muted) return; const n = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), ch = b.getChannelData(0);
   for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
@@ -10,7 +10,6 @@ function nzAt(d, v, lp, delay, hp) {
 }
 Object.assign(SFX, {
   land: () => { nzAt(0.12, 0.12, 500); tone(130, 0.1, 'sine', 0.1, -40); },
-  whoosh: () => { nzAt(0.35, 0.12, 2400, 0, true); tone(300, 0.3, 'sawtooth', 0.03, 600); },
   siren: () => { for (let i = 0; i < 4; i++) { tone(780, 0.18, 'square', 0.05, 0, i * 0.4); tone(560, 0.18, 'square', 0.05, 0, i * 0.4 + 0.2); } },
   heli: () => { for (let i = 0; i < 26; i++) { nzAt(0.07, 0.16, 240, i * 0.085); tone(70, 0.07, 'sawtooth', 0.05, 0, i * 0.085); } },
   rescued: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, 0, i * 0.14)); },
@@ -88,7 +87,7 @@ const Music = (() => {
   function stop() { cur = null; key = ''; }
   function tick() {
     if (!AC) return; if (!ensureBus()) return;
-    let target = 0.6; if (typeof G !== 'undefined' && G && cur && cur.mode !== 'menu') { if (G.phase === 'rest') target = 0.2; else if (G.phase === 'summit' || G.phase === 'down' || G.phase === 'retreat') target = 0; else if (G.sprint > 0) target = 0.8; }
+    let target = 0.6; if (typeof G !== 'undefined' && G && cur && cur.mode !== 'menu') { if (G.phase === 'rest') target = 0.2; else if (G.phase === 'summit' || G.phase === 'down' || G.phase === 'retreat') target = 0; }
     bus.gain.setTargetAtTime(muted ? 0 : target, AC.currentTime, 0.25); schedule();
   }
   function forScreen(name) {
@@ -133,7 +132,7 @@ const Amb = (() => {
     if (!inPlay || G.phase === 'rest' || muted) return;
     let fl = 0; try { fl = floorAt(G.px); } catch (e) { }
     if (G.z > fl + 1 || G.sliding || Math.abs(G.vx) < 80) { stepT = 0; return; }
-    stepT -= dt * (G.sprint > 0 ? 1.45 : 1);
+    stepT -= dt;
     if (stepT <= 0) { stepT = 0.27; let tid = 'dirt'; try { const z = zoneAt(G.px); if (z) tid = z.t; } catch (e) { } foot(G.S ? G.S.id : 'spring', tid, G.shower > 0); }
   }
   stepHooks.push(dt => tick(dt));

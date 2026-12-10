@@ -4,18 +4,16 @@ Screens.register('play', {
   html: `
  <div id="touch"></div>
  <div id="hpWrap"><div id="hpBar"></div><div id="hpTxt"></div></div>
- <div id="spWrap"><div id="spBar"></div><div id="spTxt">스퍼트</div></div>
  <div id="comboTxt"></div>
  <div id="hudRow"><span class="pill"><svg class="ico" viewBox="0 0 32 32"><path d="M16 29c-6 0-9-5-9-10h18c0 5-3 10-9 10z" fill="#d6965a" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 18c0-6 5-10 11-10s11 4 11 10z" fill="#8f5a32" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 8V4" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 14q3-3 6-3" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="23" r="1.8" fill="#3b2a38"/><circle cx="20" cy="23" r="1.8" fill="#3b2a38"/><circle cx="9.4" cy="25.6" r="2" fill="#ff8a9a" opacity=".75"/><circle cx="22.6" cy="25.6" r="2" fill="#ff8a9a" opacity=".75"/><path d="M14.4 25.6q1.6 1.8 3.2 0" stroke="#3b2a38" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><b id="hAc">0</b></span><span class="pill"><svg class="ico" viewBox="0 0 32 32"><rect x="3.5" y="9" width="25" height="18" rx="7" fill="#fff" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="5" width="9" height="6" rx="3" fill="#ff8fb1" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="18" r="6.4" fill="#bfe6ff" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="17" r="1.2" fill="#3b2a38"/><circle cx="18.2" cy="17" r="1.2" fill="#3b2a38"/><path d="M14.4 19.6q1.6 1.5 3.2 0" stroke="#3b2a38" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="25" cy="13" r="1.4" fill="#ffd23f"/></svg><b id="hSt">0</b></span><span class="pill" id="hEv" style="display:none">🏷<b id="hEvV"></b></span></div>
  <div id="prog"><div id="progLine"><div id="progFill"></div></div><span class="mk" style="left:14px">${glyphSvg('🚩', 26)}</span><span class="mk" id="mkRest">${glyphSvg('🍜', 26)}</span><span class="mk" style="right:-12px;left:auto;transform:none">${glyphSvg('⛰️', 28)}</span><svg id="progMe" viewBox="0 0 34 34"><circle cx="17" cy="19" r="12.5" fill="#ffe3cc" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.6 17c0-7 5-11 12.4-11s12.4 4 12.4 11z" fill="#5fbf6a" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="5.4" r="3.2" fill="#ffb347" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12.4" cy="20" r="1.8" fill="#3b2a38"/><circle cx="21.6" cy="20" r="1.8" fill="#3b2a38"/><circle cx="9.6" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><circle cx="24.4" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><path d="M15 23.4q2 2 4 0" stroke="#3b2a38" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
  <div id="alt"></div>
  <div id="banner"></div>
  <div id="forkUi"><div class="forkB l">↑ 위로 쓸기<small>계단 지름길 · 빠르지만 체력이 많이 들어요</small></div><div class="forkB r">↓ 아래로 쓸기<small>둘레길(기본) · 느리지만 도토리가 많아요</small></div></div>
- <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div>왼쪽 화면 탭 : 점프 (두 번 = 2단) &nbsp;·&nbsp; 오른쪽 화면 꾹 : 슬라이드 &nbsp;·&nbsp; ⚡ : 스퍼트</div></div>
+ <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div>왼쪽 화면 탭 : 점프 (두 번 = 2단) &nbsp;·&nbsp; 오른쪽 화면 꾹 : 슬라이드</div></div>
  <div id="gateMsg"><div style="font-size:90px" id="gateIcon">${glyphSvg('⛓️', 90)}</div><p id="gateTxt"></p></div>
  <div id="restUi"></div>
  <div id="sortUi"></div>
- <button id="spBtn" aria-label="스퍼트">⚡</button>
  <div id="zoneL" class="zoneTip">👆 탭 : 점프<br><small>두 번 탭 = 2단 점프</small></div><div id="zoneR" class="zoneTip">👇 꾹 누르기 : 슬라이드</div>
  <div id="pauseOv"><div class="title" style="font-size:60px">잠깐 쉬는 중</div><button id="pResume" class="btn mint">계속하기</button><button id="pQuit" class="btn paper">포기하고 지도로</button></div>
 `,
@@ -86,7 +84,7 @@ function genStage(m, dk) {
   st.events.sort((a, b) => a.x - b.x);
   // 장애물·도토리
   const gapBase = BAL.gapByLv[m.idx] * D.gap; let x = BAL.startFree; const accList = [];
-  const addAcorn = (ax, az) => { st.picks.push({ k: 'acorn', x: Math.round(ax), z: az, got: false }); }; /* 도토리 길: 점프·숙이기 위치를 알려 주고 스퍼트 게이지를 채운다 */
+  const addAcorn = (ax, az) => { st.picks.push({ k: 'acorn', x: Math.round(ax), z: az, got: false }); }; /* 도토리 길: 점프·숙이기 위치를 알려 준다 */
   const inBlocked = (xx) => blocked.some(b => xx > b[0] && xx < b[1]);
   while (x < len - BAL.endFree) {
     if (inBlocked(x)) { const b = blocked.find(b => x > b[0] && x < b[1]); x = b[1] + 40; continue; }
@@ -103,7 +101,7 @@ function genStage(m, dk) {
     const mk = (o) => { st.obs.push(o); };
     if (k === 'rock') { mk({ k: 'rock', x, w: 50, z0: 0, z1: 60 }); for (let i = 0; i < 6; i++) addAcorn(x - 100 + i * 40, 28 + 85 * Math.sin(Math.PI * i / 5)); }
     else if (k === 'root') { mk({ k: 'rock', x, w: 74, z0: 0, z1: 42, root: true }); for (let i = 0; i < 5; i++) addAcorn(x - 80 + i * 40, 28 + 70 * Math.sin(Math.PI * i / 4)); }
-    else if (k === 'big') { mk({ k: 'big', x, w: 70, z0: 0, z1: 220 }); for (let i = 0; i < 5; i++) addAcorn(x - 80 + i * 40, 250); }
+    else if (k === 'big') { mk({ k: 'big', x, w: BAL.bigW, z0: 0, z1: BAL.bigH }); for (let i = 0; i < 5; i++) addAcorn(x - 80 + i * 40, BAL.bigH + 50); }
     else if (k === 'branch' || k === 'frost') { mk({ k, x, w: 130, z0: 60, z1: 140 }); for (let i = 0; i < 5; i++) addAcorn(x - 70 + i * 36, 22); }
     else if (k === 'roll') { mk({ k: 'roll', x: x + BAL.rollTrig + 500, trig: x, w: 44, z0: 0, z1: 78, vx: 0, on: false, rot: 0 }); for (let i = 0; i < 4; i++) addAcorn(x + 60 + i * 40, 24); }
     else if (k === 'fall') { mk({ k: 'fall', x: x + 100, w: 58, z0: 0, z1: 82, state: 0, t: 0, rz: 520 }); for (let i = 0; i < 4; i++) addAcorn(x - 100 + i * 36, 24); }
@@ -192,7 +190,7 @@ function startPlay(mid, dk) {
   G = { m, dk, st, ST, S: st.S, D: st.D, speed: st.speed, px: 0, z: 0, vz: 0, jumps: 0, vx: 0, sliding: false, slideT: 0, slideHeld: false, hp: ST.hpMax, hpMax: ST.hpMax, money: 0, bonus: 0, bag: { trash: [], lost: [] }, bagCap: bagCap(), fullT: 0, sorted: 0, delivered: 0, stationDone: false, stickers: {}, badges: 0, evLog: [],
     invuln: 0, stumble: 0, slow: 0, shake: 0, flash: 0, t: 0, ts: 1, phase: 'run', phaseT: 0, paused: false, wind: 0, windWarn: 0, windNext: 6, heat: 0, heatNext: 12, blizz: 0, blizzNext: 14, shower: 0,
     slipBack: 0, slipFwd: 0, wasAir: false, hits: 0, revived: false, splashUsed: false, frostLeft: ST.abt === 'frost' ? ST.abv : 0, glide: ST.abt === 'glide' ? ST.abv : 0, forkT: 0, loopDrain: 1, tunnelOn: false,
-    camX: -CAMLEAD, camY: gY(0) - BAL.camBaseY, restTaken: false, swipeT: 0, gatePassed: false, banner: '', bannerT: 0, rng, pitStop: 0, ice: false, alarm: null, helpT: 0, trash: null, animalFail: false, msg: '', hasJumped: false, noHit: true, lastTerr: '', sp: 0, sprint: 0, sprintUsed: 0, combo: 0, comboT: 0 };
+    camX: -CAMLEAD, camY: gY(0) - BAL.camBaseY, restTaken: false, swipeT: 0, gatePassed: false, banner: '', bannerT: 0, rng, pitStop: 0, ice: false, alarm: null, helpT: 0, trash: null, animalFail: false, msg: '', hasJumped: false, noHit: true, lastTerr: '', combo: 0, comboT: 0 };
   // 이른 일몰(가을)·폭염 등 시작 안내
   if (m.season === 'summer') { G.heatNext = st.sunny ? 4 : 8; banner(st.sunny ? '☀️ 쨍쨍한 한여름! 햇볕을 조심해요' : '🌧️ 장마철 계곡! 바닥이 질척해요', 2.4, st.sunny ? '#ffe27a' : '#bfe0ff'); }
   state.screen = 'play'; go('play');
@@ -211,7 +209,6 @@ function startPlay(mid, dk) {
 const REST_SHOP = [
   { id: 'gimbap', ico: '🍙', name: '김밥', price: 30, desc: '체력 +30', ok: () => G.hp < G.hpMax, buy() { heal(30, '김밥'); } },
   { id: 'water', ico: '💧', name: '시원한 물', price: 15, desc: '체력 +12', ok: () => G.hp < G.hpMax, buy() { heal(12, '물'); } },
-  { id: 'bar', ico: '⚡', name: '에너지바', price: 25, desc: '스퍼트 게이지 가득', ok: () => G.sp < 1, buy() { gainSp(1); } },
   { id: 'cocoa', ico: '☕', name: '따뜻한 코코아', price: 40, desc: '25초간 체력 덜 닳음', ok: () => true, buy() { G.coolT = 25; } }
 ];
 function showRestUi(shop) {
@@ -220,7 +217,7 @@ function showRestUi(shop) {
   u.innerHTML = '<div class="rbox"><div class="rtitle">🍜 쉼터</div><div class="rinfo">체력 ' + Math.round(G.hp) + ' / ' + Math.round(G.hpMax) + ' (' + pct + '%) &nbsp;·&nbsp; 수입 <b>' + G.money + '원</b></div>' +
     '<div class="rbtns"><button data-a="rest" class="rb a">🍜 푹 쉬기<small>체력 +' + BAL.restHeal + ' · 잠깐 멈춰요</small></button>' +
     '<button data-a="shop" class="rb b">🛒 간식 사기<small>수입으로 사 먹어요</small></button>' +
-    '<button data-a="go" class="rb c">🏃 그냥 간다!<small>안 멈추고 · 스퍼트 +30%</small></button></div>' +
+    '<button data-a="go" class="rb c">🏃 그냥 간다!<small>쉬지 않고 바로 출발해요</small></button></div>' +
     (shop ? '<div class="rshop">' + REST_SHOP.map(it => { const can = G.money >= it.price && it.ok(); return '<button data-b="' + it.id + '" class="si"' + (can ? '' : ' disabled') + '><span class="sico">' + it.ico + '</span><b>' + it.name + '</b><small>' + it.desc + '</small><em>' + it.price + '원</em></button>'; }).join('') + '</div>' : '') + '</div>';
   u.dataset.shop = shop ? '1' : '';
 }
@@ -230,7 +227,7 @@ $('#restUi').addEventListener('click', e => {
   const a = t.dataset.a;
   if (a === 'shop') { showRestUi(!$('#restUi').dataset.shop); sfx('click'); return; }
   if (a === 'rest') { G.restChoice = 'rest'; G.phaseT = 0; banner('라면 한 그릇~ 후루룩!', 1.4, '#ffe08a'); }
-  else if (a === 'go') { G.restChoice = 'go'; G.phase = 'run'; G.invuln = 1; gainSp(0.3); banner('쉬지 않고 출발!', 1.2, '#ffcf6a'); }
+  else if (a === 'go') { G.restChoice = 'go'; enterRun(1); banner('쉬지 않고 출발!', 1.2, '#ffcf6a'); }
   $('#restUi').style.display = 'none'; sfx('click');
 });
 /* ===== 분리수거장: 들고 온 쓰레기를 내가 직접 맞는 통에 넣어야 돈이 된다 ===== */
@@ -240,7 +237,7 @@ const sortItemHtml = k => { const u = k === 'can' ? spriteUrl('props-items', 4) 
 function startSort(sc) {
   sc.done = true;
   if (!G.bag.trash.length) { popText(sc.x, gY(sc.x) - 150, '분리수거장 · 들고 온 게 없어요', '#cfe8ff', false, 22); return; }
-  G.phase = 'sort'; G.vx = 0; G.vz = 0; G.z = 0; G.sliding = false; G.sortSt = { ok: 0, bad: 0, sum: 0, streak: 0, msg: '' };
+  G.phase = 'sort'; haltPlayer(); G.sortSt = { ok: 0, bad: 0, sum: 0, streak: 0, msg: '' };
   sfx('click'); banner('분리수거장 발견! 맞는 통에 넣어요', 1.6, '#dff3e4'); showSortUi();
 }
 function showSortUi() {
@@ -251,7 +248,7 @@ function showSortUi() {
     '<button class="sskip" data-skip="1">그냥 지나가기 · 쓰레기는 계속 들고 가요</button></div>';
 }
 function endSort() {
-  const s = G.sortSt; $('#sortUi').style.display = 'none'; G.phase = 'run'; G.invuln = Math.max(G.invuln, 0.8); G.sortSt = null;
+  const s = G.sortSt; $('#sortUi').style.display = 'none'; enterRun(0.8); G.sortSt = null;
   if (s && (s.ok || s.bad)) {
     popText(G.px, gY(G.px) - 130, s.sum ? '분리수거 +' + s.sum + '원' : '분리수거 실패…', s.sum ? '#7dffc1' : '#ffb3a7', false, 28); if (s.ok) burst(G.px, gY(G.px) - 60, 14, '#cfe8ff', 200, 'spark');
     banner('분리수거 끝! 맞춘 ' + s.ok + '개' + (s.bad ? ' · 틀린 ' + s.bad + '개' : '') + ' · +' + s.sum + '원', 2.2, '#dff3e4'); G.evLog.push('분리수거 ' + s.ok + '개 성공' + (s.bad ? ' / ' + s.bad + '개 오분리' : '') + ' · ' + s.sum + '원');
@@ -301,22 +298,18 @@ function jumpPress(src) {
   if (G.phase !== 'run') return;
   if (G.jumps >= BAL.maxJumps) return;
   const first = G.jumps === 0, mul = curJumpMul();
-  G.vz = (first ? BAL.jumpV : BAL.jump2V) * mul; G.jumps++; G.sliding = false; G.hasJumped = true;
+  G.vz = (first ? BAL.jumpV : BAL.jump2V) * Math.sqrt(mul); G.jumps++; G.sliding = false; G.hasJumped = true;
   const sy = gY(G.px);
   if (first) { burst(G.px, sy, 6, '#fff', 90, 'puff'); sfx('jump'); } else { fx({ x: G.px, y: sy - G.z, kind: 'ring', size: 16, color: '#fff', life: 0.35 }); sfx('jump2'); }
   if (G.ev && G.ev.id === 'animal') G.animalFail = true;
 }
-function gainSp(v) { if (!G) return; const was = G.sp; G.sp = Math.min(1, G.sp + v); if (was < 1 && G.sp >= 1 && G.sprint <= 0) { sfx('heal'); banner('스퍼트 준비! → 오른쪽으로 쓸기', 1.6, '#ffe08a'); } }
-function startSprint() {
-  if (!G || G.paused || G.phase !== 'run' || G.sprint > 0) return;
-  if (G.sp < 0.3) { popText(G.px, gY(G.px) - 130, '스퍼트 게이지가 모자라요', '#ffd1dc', false, 20); sfx('nope'); return; }
-  G.sprint = 1.2 + 3.6 * G.sp; G.sprintMax = G.sprint; G.sp = 0; G.sprintUsed++; G.invuln = Math.max(G.invuln, 0.2);
-  sfx('whoosh'); sfx('summit'); banner('스퍼트!!', 1.2, '#ffcf6a'); burst(G.px, gY(G.px) - G.z - 30, 14, '#ffe27a', 260, 'spark'); G.shake = 0.15;
-}
-function slideDown(v) { if (!G) return; if (v && G.phase === 'fork') { chooseFork('L'); return; } G.slideHeld = v; if (v) G.slideT = 0; }
+/* 쉼터·분리수거장처럼 멈추는 구간에 들어갈 때: 땅에 서서 속도·점프 횟수·숙이기를 모두 비운다(공중에서 들어와도 jumps 가 남지 않게) */
+function haltPlayer() { G.vx = 0; G.vz = 0; G.z = floorAt(G.px); G.jumps = 0; G.sliding = false; G.slideHeld = false; G.slideT = 0; G.swipeT = 0; G.glide = G.ST.abt === 'glide' ? G.ST.abv : 0; }
+/* 멈춘 구간 → 달리기로 돌아오는 단 하나의 문. 입력 잔상(숙이기 유지·쓸기 타이머·눌린 손가락)을 비우고 무적 시간을 준다 */
+function enterRun(inv) { haltPlayer(); TP.clear(); G.phase = 'run'; G.invuln = Math.max(G.invuln, inv); }
+function slideDown(v) { if (!G) return; if (v && G.phase === 'fork') { chooseFork('L'); return; } if (v && G.phase !== 'run') return; G.slideHeld = v; if (v) G.slideT = 0; }
 function hitP(dmg, kind, o) {
   if (G.invuln > 0 || G.phase !== 'run') return;
-  if (G.sprint > 0) { burst(G.px, gY(G.px) - G.z - 40, 6, '#fff3a0', 200, 'spark'); gainSp(0.02); return; }
   G.combo = 0;
   if (G.ST.abt === 'frost' && G.sliding && G.frostLeft > 0 && (kind === 'frost' || kind === 'rock' || kind === 'branch')) { G.frostLeft--; G.invuln = 0.5; popText(G.px, gY(G.px) - 100, '무효!', '#a9d6f5'); sfx('heal'); return; }
   let mul = 1; { const F = G.ST.fx; if (F.hazardCut && (kind === 'rock' || kind === 'fall' || kind === 'roll')) mul -= F.hazardCut; if (F.rollCut && kind === 'roll') mul -= F.rollCut; } if (G.ST.abt === 'roll' && (kind === 'roll')) mul -= 0.5;
@@ -359,7 +352,7 @@ function updatePlay(rdt) {
   G.landV = Math.max(0, (G.landV || 0) - dt * 5); G.invuln = Math.max(0, G.invuln - dt); G.stumble = Math.max(0, G.stumble - dt); G.shake = Math.max(0, G.shake - rdt); G.flash = Math.max(0, G.flash - rdt); G.slow = Math.max(0, G.slow - dt);
   if (G.phase === 'fork') { G.forkT -= rdt; if (G.forkT <= 0) chooseFork('L'); }
   if (G.phase === 'sort') { updateCam(rdt); return; }
-  if (G.phase === 'rest') { if (!G.restChoice) { updateCam(rdt); return; } G.phaseT += dt; if (G.phaseT >= BAL.restTime) { const hv = BAL.restHeal * (ST.g.has('flask') ? BAL.flaskRest : 1) * (1 + (ST.fx.shelterHeal || 0)); heal(hv); G.phase = 'run'; G.invuln = Math.max(G.invuln, 0.8); } updateCam(rdt); return; }
+  if (G.phase === 'rest') { if (!G.restChoice) { updateCam(rdt); return; } G.phaseT += dt; if (G.phaseT >= BAL.restTime) { const hv = BAL.restHeal * (ST.g.has('flask') ? BAL.flaskRest : 1) * (1 + (ST.fx.shelterHeal || 0)); heal(hv); enterRun(0.8); } updateCam(rdt); return; }
   if (G.phase === 'summit') { G.phaseT += dt; if (G.phaseT < 1.6 && Math.random() < 0.7) { const cs = ['#ff7a6b', '#ffc94d', '#4fd1b0', '#6aa8ff', '#b784ff']; fx({ x: G.px + (Math.random() - 0.5) * 360, y: gY(G.px) - 360 - Math.random() * 60, vx: (Math.random() - 0.5) * 120, vy: 60, g: 140, kind: 'conf', size: 12, color: cs[Math.floor(Math.random() * 5)], vr: 6, life: 2.2 }); } if (G.phaseT >= BAL.summitT) finishPlay('clear'); updateCam(rdt); return; }
   if (G.phase === 'down') { G.phaseT += dt * (G.fallRes ? 1.25 : 1); const rt = G.phaseT; G.rs = G.rs || {}; if (!G.rs.a) { G.rs.a = 1; G.vx = 0; sfx('siren'); banner(G.fallRes ? '앗! 실족 추락! 구조 헬기 출동!' : '체력이 바닥났어요! 구조대 출동!', 2.6, '#ffb3a7'); } if (rt > 0.9 && !G.rs.b) { G.rs.b = 1; sfx('heli'); } if (rt > 3.1 && !G.rs.b2) { G.rs.b2 = 1; sfx('heli'); } if (rt > 4.0 && !G.rs.h) { G.rs.h = 1; heal(0.001); for (let i = 0; i < 6; i++) fx({ x: G.px - 30 + i * 12, y: gY(G.px) - 80, vy: -90 - i * 12, kind: 'heart', size: 9, life: 1 }); } if (rt > 4.4 && !G.rs.c) { G.rs.c = 1; sfx('rescued'); if (G.fallRes) payAirlift(); } if (rt >= 6.2) { if (G.fallRes) endFallRescue(); else finishPlay('rescue'); } updateCam(rdt); return; }
   if (G.phase === 'retreat') { G.phaseT += dt; G.vx = -170; G.px = Math.max(0, G.px + G.vx * dt); if (G.phaseT > BAL.gateSlideT && !G.msgShown) { G.msgShown = true; $('#gateIcon').innerHTML = glyphSvg(st.gate.icon, 90); $('#gateTxt').textContent = st.gate.msg; $('#gateMsg').style.display = 'flex'; sfx('nope'); } if (G.phaseT > BAL.gateSlideT + 2.6) finishPlay('retreat'); updateCam(rdt); return; }
@@ -388,7 +381,6 @@ function updatePlay(rdt) {
   if (G.sliding) target *= BAL.slideSpeed;
   if (G.stumble > 0) target *= 0.55;
   if (G.slow > 0) target *= 0.5;
-  if (G.sprint > 0) { G.sprint -= dt; target *= 1.6; if (G.sprint <= 0) { G.sprint = 0; popText(G.px, gY(G.px) - 130, '스퍼트 끝', '#fff', false, 20); } }
   if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
   if (G.pitStop > 0) { G.pitStop -= dt; target = 0; }
   if (G.slipBack > 0) { G.slipBack -= dt; target -= 110; } if (G.slipFwd > 0) { G.slipFwd -= dt; target += 120; }
@@ -396,7 +388,7 @@ function updatePlay(rdt) {
   G.vx += (target - G.vx) * Math.min(1, k * dt);
   G.px = Math.max(0, G.px + G.vx * dt);
   const fl = floorAt(G.px);
-  if (fl > 0 && G.z < fl - 12 && G.phase === 'run') { if (G.sprint > 0) { G.vz = Math.max(G.vz, 1000); G.jumps = 1; } else { const Lg = st.ledges.find(l => G.px >= l.x && G.px <= l.x + l.w); if (Lg) { G.px = Lg.x - 14; G.vx = -40; } hitP(BAL.hit, 'rock'); } }
+  if (fl > 0 && G.z < fl - 12 && G.phase === 'run') { const Lg = st.ledges.find(l => G.px >= l.x && G.px <= l.x + l.w); if (Lg) { G.px = Lg.x - 14; G.vx = -40; } hitP(BAL.hit, 'rock'); }
   // 수직
   const wasAir = !grounded;
   if (!grounded || G.z > fl + 0.5) { G.vz -= BAL.gravity * dt; G.z += G.vz * dt; if (G.z <= fl) { G.z = fl; if (fl > 0) sfx('land'); G.vz = 0; G.jumps = 0; G.landV = 1; G.glide = ST.abt === 'glide' ? ST.abv : 0;
@@ -412,7 +404,7 @@ function updatePlay(rdt) {
   if (G.wind > 0) { let w = BAL.windDrain; if (F.windDrain) w = Math.min(w, F.windDrain); if (F.coldCut) w = cutF(w, 1 - F.coldCut); else if (ST.g.has('hotpack')) w = cutF(w, 1 - BAL.hotpackCut); dps *= w; }
   if (G.blizz > 0) { let b = ST.abt === 'blizzard' ? ST.abv : BAL.blizDrain; if (F.blizDrain) b = Math.min(b, F.blizDrain); if (F.coldCut) b = cutF(b, 1 - F.coldCut); else if (ST.g.has('hotpack')) b = cutF(b, 1 - BAL.hotpackCut); dps *= b; }
   const inTunnel = st.tunnels.some(t => G.px > t[0] && G.px < t[1]); G.tunnelOn = inTunnel; if (inTunnel) dps = 0;
-  G.hp -= dps * (G.sprint > 0 ? 1.25 : 1) * dt; if (G.hp <= 0 && G.phase === 'run') onHpZero();
+  G.hp -= dps * dt; if (G.hp <= 0 && G.phase === 'run') onHpZero();
   // 충돌
   const h = G.sliding ? BAL.slideH : BAL.standH, pz0 = G.z, pz1 = G.z + h;
   for (const o of st.obs) {
@@ -445,7 +437,7 @@ function updatePlay(rdt) {
   // 분리수거장 통과: 모아 둔 쓰레기를 내려놓는다
   for (const sc of st.stations) if (!sc.done && G.phase === 'run' && G.px >= sc.x - 150) { startSort(sc); }
   // 쉼터·정상 (쉼터에서 분실물도 전달)
-  if (!G.restTaken && G.phase === 'run' && G.px >= st.restX) { G.restTaken = true; G.phase = 'rest'; G.phaseT = 0; G.restChoice = null; G.vx = 0; G.z = 0; G.vz = 0; G.sliding = false; G.invuln = BAL.restTime + 0.5; G.px = st.restX; sfx('click'); banner('쉼터예요! 어떻게 할까요?', 1.6, '#ffe08a'); if (G.bag.lost.length) startLost(); else showRestUi(); }
+  if (!G.restTaken && G.phase === 'run' && G.px >= st.restX) { G.restTaken = true; G.phase = 'rest'; G.phaseT = 0; G.restChoice = null; G.px = st.restX; haltPlayer(); G.invuln = BAL.restTime + 0.5; sfx('click'); banner('쉼터예요! 어떻게 할까요?', 1.6, '#ffe08a'); if (G.bag.lost.length) startLost(); else showRestUi(); }
   if (st.gate && !G.gatePassed && G.phase === 'run' && G.px >= st.gate.x) {
     if (ST.g.has(st.gate.gear)) { G.gatePassed = true; banner(`${st.gate.label} 착용! 통과`, 2.2, '#c9f5e6'); burst(G.px, gY(G.px) - 90, 14, '#ffe27a', 220, 'spark'); fx({ x: G.px, y: gY(G.px) - 140, kind: 'text', text: st.gate.label, size: 54, color: '#fff', vy: -50, life: 1.2 }); sfx('summit'); G.evLog.push(`필수 구간 통과: ${st.gate.label}`); }
     else { G.phase = 'retreat'; G.phaseT = 0; G.msgShown = false; G.invuln = 99; banner(`${st.gate.label}이(가) 없어서 미끄러져요!`, 2, '#ffd5cf'); sfx('nope'); }
@@ -459,8 +451,7 @@ function updateCam(rdt) {
 }
 function collect(p) {
   p.got = true; const sy = gY(p.x) - p.z, ST = G.ST;
-  if (p.k === 'acorn') { G.combo++; G.comboT = 2.2; const v = (G.sprint > 0 ? 2 : 1) * (G.combo >= 10 ? 2 : 1); G.money += v; sfx('coin'); popText(p.x, sy - 22, '+' + v + (G.combo >= 10 ? ' 콤보!' : ''), G.combo >= 10 ? '#ff9a3c' : '#ffe27a', false, 20); burst(p.x, sy, 3, '#ffe27a', 90, 'spark'); gainSp(0.05); return; }
-  gainSp(0.03);
+  if (p.k === 'acorn') { G.combo++; G.comboT = 2.2; const v = G.combo >= 10 ? 2 : 1; G.money += v; sfx('coin'); popText(p.x, sy - 22, '+' + v + (G.combo >= 10 ? ' 콤보!' : ''), G.combo >= 10 ? '#ff9a3c' : '#ffe27a', false, 20); burst(p.x, sy, 3, '#ffe27a', 90, 'spark'); return; }
   if (p.k === 'litter') {
     if (G.bag.trash.length < G.bagCap) { G.bag.trash.push(p.kind); sfx('coin'); popText(p.x, sy - 20, '♻ ' + LITTER_NAME[p.kind], '#cfe8ff', false, 20); burst(p.x, sy, 4, '#cfe8ff', 80, 'spark'); }
     else if (G.fullT <= 0) { G.fullT = 1.4; sfx('nope'); popText(p.x, sy - 26, '배낭이 가득! 분리수거장으로', '#ffb7c5', false, 24); }
@@ -658,9 +649,8 @@ function drawPlay(c) {
     if (G.phase === 'rest') { pose = 'idle'; item = 'bowl'; } if (G.phase === 'summit') pose = 'cheer'; if (G.phase === 'down') { pose = 'tired'; face = 'tired'; } if (G.phase === 'retreat') { pose = 'tired'; face = 'tired'; }
     let al = (G.invuln > 0 && G.invuln < 90 && G.phase === 'run') ? (Math.floor(G.t * 14) % 2 ? 0.35 : 1) : 1;
     let yoff = 0; if (G.phase === 'rest') yoff = -8; if (G.phase === 'down') yoff = (G.fallRes ? 96 * Math.min(1, G.phaseT / 0.35) : 0) - rescueLift();
-    const tt = G.phase === 'run' ? G.t * (G.vx > 20 ? 0.9 + G.vx / 700 : 0.4) * (G.sprint > 0 ? 1.5 : 1) : G.t;
+    const tt = G.phase === 'run' ? G.t * (G.vx > 20 ? 0.9 + G.vx / 700 : 0.4) : G.t;
     if (G.phase === 'rest') { c.beginPath(); c.roundRect(sx - 40, sy - 24, 80, 14, 6); /* 벤치는 먼저 */ }
-    if (G.sprint > 0) { c.save(); c.globalAlpha = 0.5; c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const ly = sy - 150 + ((i * 53 + G.t * 900) % 190), lx = sx - 40 - ((i * 97 + G.t * 1400) % 260); c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx - 50 - (i % 3) * 20, ly); c.stroke(); } c.globalAlpha = 0.28 + Math.sin(G.t * 20) * 0.08; c.fillStyle = '#ffe27a'; c.beginPath(); c.ellipse(sx, sy - G.z - 55, 70, 80, 0, 0, 7); c.fill(); c.restore(); }
     drawHiker(c, sx, sy - G.z + yoff, BAL.playScale * 0.94, { gender: state.save.gender || 'm', set: SET[state.save.equipped.set], pose, t: tt, shadow: false, alpha: al, face, item, vz: G.vz, land: G.z > 0 ? 0 : G.landV });
     if (G.phase === 'rest') drawPet(c, { x: sx + 64, y: sy, h: 46, pose: 'sit', t }); else if (G.phase === 'summit') drawPet(c, { x: sx + 54, y: sy - G.z, h: 46, pose: 'hop', t });
     if (G.phase === 'rest') { c.beginPath(); c.roundRect(sx - 44, sy - 22, 88, 14, 6); outlineFill(c, PAL.wood, 3.5); for (let i = 0; i < 3; i++) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(sx + 22 + i * 7, sy - 62); c.quadraticCurveTo(sx + 14 + i * 7, sy - 74 - Math.sin(G.t * 4 + i) * 3, sx + 22 + i * 7, sy - 88); c.stroke(); } }
@@ -846,9 +836,8 @@ function drawWeatherAir(c) {
   }
 }
 function updateHud() {
-  { const sb = $('#spBtn'); if (sb) { const on = G && G.phase === 'run' && G.sprint <= 0 && G.sp >= 0.3; sb.style.display = on ? 'flex' : 'none'; sb.classList.toggle('full', G && G.sp >= 1); } }
   const st = G.st, ratio = clamp(G.hp / G.hpMax, 0, 1);
-  { const sp = G.sprint > 0 ? G.sprint / G.sprintMax : G.sp, sb = $('#spBar'), sw = $('#spWrap'); sb.style.width = (sp * 100) + '%'; sb.style.background = G.sprint > 0 ? 'linear-gradient(#fff3a0,#ff9a3c)' : G.sp >= 1 ? 'linear-gradient(#ffe27a,#ffb02e)' : 'linear-gradient(#ffd98a,#ffc94d)'; sw.classList.toggle('rdy', G.sp >= 0.3 && G.sprint <= 0); sw.classList.toggle('go', G.sprint > 0); $('#spTxt').textContent = G.sprint > 0 ? '스퍼트 중!' : G.sp >= 0.3 ? '→ 쓸어서 스퍼트' : '스퍼트'; const ct = $('#comboTxt'); ct.textContent = G.combo >= 3 ? G.combo + ' 콤보' : ''; ct.style.opacity = G.combo >= 3 ? 1 : 0; }
+  { const ct = $('#comboTxt'); ct.textContent = G.combo >= 3 ? G.combo + ' 콤보' : ''; ct.style.opacity = G.combo >= 3 ? 1 : 0; }
   $('#hpBar').style.width = (ratio * 100) + '%'; $('#hpBar').style.background = ratio < 0.25 ? 'linear-gradient(#ff8a8a,#ff3b4e)' : 'linear-gradient(#9af0c8,#3fd19a)';
   $('#hpTxt').textContent = `체력 ${Math.ceil(Math.max(0, G.hp))}`;
   const mEl = $('#hAc'); if (mEl) mEl.textContent = Math.floor(G.money);
@@ -883,7 +872,6 @@ function finishPlay(kind) {
   const base = Math.round(G.money * D.acorn) + G.bonus;
   if (kind === 'clear') { starsN = 1 + (hpPct >= BAL.starHp ? 1 : 0) + (acPct >= BAL.starAcorn ? 1 : 0); gain = base + BAL.clearAcorns + BAL.perStar * starsN; }
   else if (kind === 'rescue') gain = Math.round(base * BAL.failKeep); else gain = base;
-  if (kind === 'clear') gain += G.sprintUsed * 8;
   gain = Math.round(gain * (1 + (G.ST.fx.acornBonus || 0)));
   sv.acorns += gain;
   if (kind === 'clear') { const prev = stars(m.id, dk); if (starsN > prev) { shards += (starsN - prev) * BAL.shardPerStar; sv.shards += (starsN - prev) * BAL.shardPerStar; sv.cleared[m.id] = sv.cleared[m.id] || {}; sv.cleared[m.id][dk] = starsN; } }
@@ -894,17 +882,15 @@ function finishPlay(kind) {
 }
 /* ===== 놀이 입력: 터치 제스처(탭=점프, 아래로 쓸기=숙이기, 갈림길 위/아래) ===== */
 const TP = new Map(), touch = $('#touch');
-/* 터치: 왼쪽 화면 탭 = 점프(두 번 = 2단 점프), 오른쪽 화면 누르고 있기 = 슬라이드. 아래로 쓸기 = 슬라이드, 왼쪽에서 오른쪽으로 쓸기·⚡버튼 = 스퍼트 */
+/* 터치: 왼쪽 화면 탭 = 점프(두 번 = 2단 점프), 오른쪽 화면 누르고 있기 = 슬라이드. 아래로 쓸기 = 슬라이드 */
 touch.addEventListener('pointerdown', e => { e.preventDefault(); audioWake(); if (!G || G.paused) return; try { touch.setPointerCapture(e.pointerId); } catch (x) { }
   const r = STAGE.getBoundingClientRect(), zone = (e.clientX - r.left) < r.width / 2 ? 'L' : 'R', p = { x0: e.clientX, y0: e.clientY, cls: null, zone }; TP.set(e.pointerId, p);
   if (G.phase !== 'run') return;
   if (zone === 'L') jumpPress('tap'); else { p.cls = 'hold'; slideDown(true); G.swipeT = BAL.swipeSlide; if (G.z > 0) G.vz = Math.min(G.vz, -900); } });
-touch.addEventListener('pointermove', e => { const p = TP.get(e.pointerId); if (!p || p.cls || !G) return; const k = STAGE.getBoundingClientRect().width / W, dy = (e.clientY - p.y0) / k;
+touch.addEventListener('pointermove', e => { const p = TP.get(e.pointerId); if (!p || p.cls || !G || G.paused || (G.phase !== 'run' && G.phase !== 'fork')) return; const k = STAGE.getBoundingClientRect().width / W, dy = (e.clientY - p.y0) / k;
   if (dy >= BAL.swipeMin) { p.cls = 'down'; if (G.phase === 'fork') chooseFork('L'); else { slideDown(true); G.swipeT = BAL.swipeSlide; if (G.z > 0) G.vz = Math.min(G.vz, -900); } }
-  else if (dy <= -BAL.swipeMin) { p.cls = 'up'; if (G.phase === 'fork') chooseFork('S'); }
-  else if ((e.clientX - p.x0) / k >= BAL.swipeMin) { p.cls = 'right'; startSprint(); } });
+  else if (dy <= -BAL.swipeMin) { p.cls = 'up'; if (G.phase === 'fork') chooseFork('S'); } });
 ['pointerup', 'pointercancel'].forEach(n => touch.addEventListener(n, e => { const p = TP.get(e.pointerId); TP.delete(e.pointerId); if (p && (p.cls === 'down' || p.cls === 'hold') && G) G.slideHeld = false; }));
-$('#spBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioWake(); startSprint(); });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };

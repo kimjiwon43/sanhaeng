@@ -5,7 +5,7 @@ const BAL = {
   W: 960, H: 540, dtMax: 0.05,
   speedByLv: [280, 295, 310, 325, 340],
   gravity: 2400, jumpV: 900, jump2V: 760, maxJumps: 2,
-  standH: 78, slideH: 39, halfW: 15, slideSpeed: 0.8, slideMin: 0.28,
+  bigW: 64, bigH: 72, standH: 78, slideH: 39, halfW: 15, slideSpeed: 0.8, slideMin: 0.28,
   hpMax: 100, drain: 1.25, hit: 10, rockfallHit: 20, rollHit: 10, frostHit: 10, invuln: 1.0, stumbleT: 0.3,
   shakeT: 0.25, shakeAmp: 7,
   water: 6, snack: 15, spring: 20, restHeal: 40, restTime: 1.5, flaskRest: 1.3, snackMul: 1.3,
@@ -67,7 +67,7 @@ const TERRAIN = {
   wetRock:    { name: '젖은 바위',  jump: 0.8, slip: true, rain: true, color: '#7f94a8' },
   stones:     { name: '징검다리',   water: true },
   leaf:       { name: '낙엽 미끄럼', jump: 0.8, slip: true, color: '#e8863a' },
-  ice:        { name: '빙판',     jump: 0.65, slip: true, color: '#bfe6ff' },
+  ice:        { name: '빙판',     jump: 0.75, slip: true, color: '#bfe6ff' },
   deepSnow:   { name: '깊은 눈',   speed: 0.8, jump: 0.85, color: '#ffffff' },
   gate:       { name: '필수 구간', color: '#d9d2e6' }
 };

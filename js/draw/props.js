@@ -90,12 +90,12 @@ function drawObs(c, o, t) {
   const sx = o.x - CAM.x; if (sx < -200 || sx > W + 200) return; const gyv = gY(o.x) - CAM.y; c.save(); c.translate(sx, gyv);
   const S = G.S;
   if (o.k === 'rock' && !o.root && Sprites.stand(c, 'props-obs', 0, 0, 3, o.w * 1.25, o.z1 * 1.3)) { /* 이끼 돌 스프라이트 */ }
-  else if (o.k === 'big' && Sprites.stand(c, 'props-obs', 1, 0, 3, o.w * 1.15, o.z1 * 1.25)) { /* 큰 돌 스프라이트 */ }
+  else if (o.k === 'big' && Sprites.stand(c, 'props-obs', 1, 0, 3, o.w * 1.35, o.z1)) { /* 큰 돌 스프라이트: 그려진 높이 = 충돌 높이(z1) */ }
   else if (o.k === 'roll' && Sprites.center(c, 'props-obs', 3, 0, -27, 70, { rot: o.rot })) { /* 굴러오는 둥근 돌 */ }
   else if ((o.k === 'branch' || o.k === 'frost') && Sprites.get('props-obs')) {
     c.strokeStyle = PAL.line; c.lineWidth = 2.8; c.lineCap = 'round'; for (const dx of [-o.w * 0.35, o.w * 0.35]) { c.beginPath(); c.moveTo(dx, -o.z1 - 30); c.lineTo(dx, -o.z1 - 300); c.stroke(); }
-    Sprites.stand(c, 'props-obs', 4, 0, -o.z1 + 50, o.w * 1.15, 90);
-    if (o.k === 'frost') { c.fillStyle = 'rgba(200,235,255,.45)'; c.beginPath(); c.roundRect(-o.w * 0.5, -o.z1 + 4, o.w, 46, 20); c.fill(); }
+    Sprites.stand(c, 'props-obs', 4, 0, -o.z0 - 4, o.w * 1.15, 90); /* 가지 아래쪽 = 충돌 아래쪽(z0): 서 있으면 닿고 숙이면 지나간다 */
+    if (o.k === 'frost') { c.fillStyle = 'rgba(200,235,255,.45)'; c.beginPath(); c.roundRect(-o.w * 0.5, -o.z0 - 50, o.w, 46, 20); c.fill(); }
   }
   else if (o.k === 'rock' && !o.root) { drawBoulder(c, o.w, o.z1, S, '#7a768f', false, 4.8); const mc = S.id === 'winter' ? '#ffffff' : '#8ed081'; c.beginPath(); c.ellipse(2, -o.z1 + 3, o.w * 0.3, 8, 0, Math.PI, 0); c.quadraticCurveTo(o.w * 0.12, -o.z1 + 12, 0, -o.z1 + 6); c.quadraticCurveTo(-o.w * 0.12, -o.z1 + 12, -o.w * 0.28, -o.z1 + 3); c.closePath(); outlineFill(c, mc, 3.2); c.fillStyle = PAL.eye; for (const q of [-1, 1]) { c.beginPath(); c.ellipse(q * 8 + 3, -o.z1 * 0.36, 2.2, 3, 0, 0, 7); c.fill(); } }
   else if (o.k === 'rock') { const pa = () => { c.beginPath(); c.moveTo(-o.w / 2, 0); c.bezierCurveTo(-o.w / 4, -o.z1 * 1.8, o.w / 4, -o.z1 * 1.8, o.w / 2, 0); };

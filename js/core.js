@@ -259,7 +259,6 @@ addEventListener('keydown', e => {
   if (state.screen === 'play' && G) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); jumpPress(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); slideDown(true); }
-    else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'ShiftLeft') { e.preventDefault(); startSprint(); }
     else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
     return;
   }
