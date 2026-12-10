@@ -297,7 +297,7 @@ function jumpPress(src) {
   if (G.phase === 'fork') { if (src !== 'tap') chooseFork('S'); return; }
   if (G.phase !== 'run') return;
   if (G.jumps >= BAL.maxJumps) { G.jbuf = 0.22; return; }   /* 공중에서 연타한 탭은 버리지 않고 잠깐 들고 있다가 착지 직후 점프로 쓴다 */
-  G.jbuf = 0;
+  G.jbuf = 0; IN.jmp++; IN.dirty = true;
   G.slideHeld = false; G.swipeT = 0; for (const q of TP.values()) if (q.cls === 'hold') q.cls = 'spent';   /* 점프하면 얹어 둔 슬라이드 누름은 풀어서 점프가 잘리지 않게 한다 */
   const first = G.jumps === 0, mul = curJumpMul();
   G.vz = (first ? BAL.jumpV : BAL.jump2V) * Math.sqrt(mul); G.jumps++; G.sliding = false; G.hasJumped = true;
@@ -888,15 +888,44 @@ const TP = new Map(), touch = $('#touch');
 /* 탭이 화면에 닿았다는 걸 바로 보여 준다(입력이 들어왔는지 눈으로 확인 가능) */
 function tapRipple(x, y) { const d = document.createElement('div'); d.className = 'tapRipple'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 360); }
 /* 터치: 왼쪽 화면 탭 = 점프(두 번 = 2단 점프), 오른쪽 화면 누르고 있기 = 슬라이드. 아래로 쓸기 = 슬라이드 */
-touch.addEventListener('pointerdown', e => { e.preventDefault(); audioWake(); tapRipple(e.clientX, e.clientY); if (!G || G.paused) return; try { touch.setPointerCapture(e.pointerId); } catch (x) { }
-  const r = STAGE.getBoundingClientRect(), zone = (e.clientX - r.left) < r.width / 2 ? 'L' : 'R', p = { x0: e.clientX, y0: e.clientY, cls: null, zone }; TP.set(e.pointerId, p);
+/* ===== 놀이 입력 (v1.0.5) =====
+   예전: #touch 요소가 눌림을 받아야만 반응했다 → 그 위에 뭔가(앱 컨테이너·SDK·투명 레이어)가 덮이거나 포인터 이벤트가 안 오면 입력이 통째로 사라졌다.
+   지금: window 캡처 단계에서 받는다(요소 위치와 무관). pointer → touch → mouse 순으로, 먼저 온 하나만 처리한다(중복 제거).
+   왼쪽 탭 = 점프(손가락이 미끄러져도 점프로 유지), 오른쪽 누르기 = 슬라이드, 갈림길은 탭/쓸기. */
+const IN = { pd: 0, ts: 0, md: 0, cn: 0, jmp: 0, lastP: -1e9, lastT: -1e9, dirty: false };
+const UI_SEL = 'button,a,input,select,label,#pauseOv,#restUi,#sortUi,#gateMsg,#modal,#navbar,#btnPause,[data-ui]';
+const inPlay = () => state.screen === 'play' && !!G;
+const isUi = t => !!(t && t.closest && t.closest(UI_SEL));
+function inputDown(key, cx, cy) {
+  tapRipple(cx, cy); if (!G || G.paused) return;
+  const r = STAGE.getBoundingClientRect(), zone = (cx - r.left) < r.width / 2 ? 'L' : 'R', p = { x0: cx, y0: cy, cls: null, zone }; TP.set(key, p);
   if (G.phase !== 'run') return;   /* 갈림길은 뗄 때(탭) 또는 쓸 때 정한다 */
-  /* 왼쪽 탭 = 점프. 한 번 점프로 시작한 터치는 손가락이 미끄러져도 슬라이드로 바뀌지 않는다(예전: 탭하다 25px만 밀려도 점프가 통째로 취소됐다) */
-  if (zone === 'L') { p.cls = 'jump'; jumpPress('tap'); } else { p.cls = 'hold'; slideDown(true); G.swipeT = BAL.swipeSlide; if (G.z > 0) G.vz = Math.min(G.vz, -900); } });
-/* 쓸기는 갈림길에서만 쓴다(위 = 지름길, 아래 = 둘레길). 달리는 중에는 터치가 중간에 다른 동작으로 바뀌지 않는다 */
-touch.addEventListener('pointermove', e => { const p = TP.get(e.pointerId); if (!p || p.cls || !G || G.paused || G.phase !== 'fork') return; const k = STAGE.getBoundingClientRect().width / W, dy = (e.clientY - p.y0) / k;
-  if (dy >= BAL.swipeMin) { p.cls = 'down'; chooseFork('L'); } else if (dy <= -BAL.swipeMin) { p.cls = 'up'; chooseFork('S'); } });
-['pointerup', 'pointercancel'].forEach(n => touch.addEventListener(n, e => { const p = TP.get(e.pointerId); TP.delete(e.pointerId); if (!p || !G) return; if (p.cls === 'hold') G.slideHeld = false; else if (p.cls === null && G.phase === 'fork' && n === 'pointerup') chooseFork(p.zone === 'L' ? 'S' : 'L'); }));
+  if (zone === 'L') { p.cls = 'jump'; jumpPress('tap'); } else { p.cls = 'hold'; slideDown(true); G.swipeT = BAL.swipeSlide; if (G.z > 0) G.vz = Math.min(G.vz, -900); }
+}
+function inputMove(key, cx, cy) {
+  const p = TP.get(key); if (!p || p.cls || !G || G.paused || G.phase !== 'fork') return;
+  const k = STAGE.getBoundingClientRect().width / W, dy = (cy - p.y0) / k;   /* 쓸기는 갈림길에서만 */
+  if (dy >= BAL.swipeMin) { p.cls = 'down'; chooseFork('L'); } else if (dy <= -BAL.swipeMin) { p.cls = 'up'; chooseFork('S'); }
+}
+function inputUp(key, cancel) {
+  const p = TP.get(key); TP.delete(key); if (!p || !G) return;
+  if (p.cls === 'hold') G.slideHeld = false; else if (p.cls === null && G.phase === 'fork' && !cancel) chooseFork(p.zone === 'L' ? 'S' : 'L');
+}
+const now_ = () => performance.now();
+const CAP = { capture: true, passive: true };
+addEventListener('pointerdown', e => { IN.pd++; IN.lastP = now_(); IN.dirty = true; if (!inPlay() || isUi(e.target)) return; audioWake(); inputDown('p' + e.pointerId, e.clientX, e.clientY); }, CAP);
+addEventListener('pointermove', e => { if (inPlay()) inputMove('p' + e.pointerId, e.clientX, e.clientY); }, CAP);
+addEventListener('pointerup', e => inputUp('p' + e.pointerId, false), CAP);
+addEventListener('pointercancel', e => { IN.cn++; IN.dirty = true; inputUp('p' + e.pointerId, true); }, CAP);
+addEventListener('touchstart', e => { IN.ts++; IN.dirty = true; if (now_() - IN.lastP < 80) return; IN.lastT = now_(); if (!inPlay() || isUi(e.target)) return; audioWake(); for (const t of e.changedTouches) inputDown('t' + t.identifier, t.clientX, t.clientY); }, CAP);
+addEventListener('touchmove', e => { if (now_() - IN.lastP < 400 || !inPlay()) return; for (const t of e.changedTouches) inputMove('t' + t.identifier, t.clientX, t.clientY); }, CAP);
+['touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { for (const t of e.changedTouches) inputUp('t' + t.identifier, n === 'touchcancel'); }, CAP));
+addEventListener('mousedown', e => { IN.md++; IN.dirty = true; if (now_() - Math.max(IN.lastP, IN.lastT) < 700) return; if (!inPlay() || isUi(e.target) || e.button !== 0) return; audioWake(); inputDown('m', e.clientX, e.clientY); }, CAP);
+addEventListener('mousemove', e => { if (e.buttons && now_() - Math.max(IN.lastP, IN.lastT) > 700 && inPlay()) inputMove('m', e.clientX, e.clientY); }, CAP);
+addEventListener('mouseup', e => inputUp('m', false), CAP);
+/* 입력 진단: 화면 아래 가운데에 "P(포인터) T(터치) M(마우스) X(취소) 점프" 누적 횟수를 작게 보여 준다. 탭할 때 이 숫자가 오르면 입력이 앱까지 도착한 것이다. */
+const inDbg = document.createElement('div'); inDbg.id = 'inDbg'; document.body.appendChild(inDbg);
+stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };
