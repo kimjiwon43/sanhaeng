@@ -1,5 +1,5 @@
 /* 산행 서비스워커: 한 번 받으면 오프라인·빠른 재실행. 코드는 네트워크 우선, 이미지는 캐시 우선 */
-const V = 'sanhaeng-v1';
+const V = 'sanhaeng-v2';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

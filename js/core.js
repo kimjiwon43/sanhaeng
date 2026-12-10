@@ -271,3 +271,7 @@ addEventListener('pointerdown', audioWake, { passive: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.screen === 'play' && G && !G.paused) togglePause(true); });
 addEventListener('blur', () => { if (state.screen === 'play' && G && !G.paused) togglePause(true); });
 addEventListener('resize', fit);
+/* 앱 전환·복귀(원스토어 뒤로가기 등) 뒤에 눌림 상태가 남아 입력이 먹통이 되지 않게 비운다 */
+function resetInput() { try { if (typeof TP !== 'undefined') TP.clear(); if (G) G.slideHeld = false; } catch (e) { } }
+['pageshow', 'focus', 'os-resume'].forEach(n => addEventListener(n, resetInput));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) resetInput(); });

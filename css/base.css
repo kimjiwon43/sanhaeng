@@ -86,3 +86,5 @@ button{font-family:inherit}
 #rotateHint div{font-size:80px}
 @media (orientation:portrait) and (max-width:900px){#rotateHint{display:flex}}
 html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#buildTag{position:fixed;left:6px;bottom:4px;z-index:99998;font:10px/1 sans-serif;color:#fff;background:rgba(0,0,0,.35);padding:2px 5px;border-radius:4px;pointer-events:none;animation:buildfade 8s forwards}
+@keyframes buildfade{0%,70%{opacity:.9}100%{opacity:0;visibility:hidden}}
