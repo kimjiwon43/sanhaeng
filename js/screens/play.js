@@ -296,6 +296,7 @@ function jumpPress(src) {
   if (!G || G.paused) return;
   if (G.phase === 'fork') { if (src !== 'tap') chooseFork('S'); return; }
   if (G.phase !== 'run') return;
+  if (G.jumps > 0 && G.vz <= 0 && G.z <= floorAt(G.px) + 0.5) G.jumps = 0;   /* 땅에 서 있는데 점프 횟수가 남은 상태는 있을 수 없다 */
   if (G.jumps >= BAL.maxJumps) { G.jbuf = 0.22; return; }   /* 공중에서 연타한 탭은 버리지 않고 잠깐 들고 있다가 착지 직후 점프로 쓴다 */
   G.jbuf = 0; IN.jmp++; IN.dirty = true;
   G.slideHeld = false; G.swipeT = 0; for (const q of TP.values()) if (q.cls === 'hold') q.cls = 'spent';   /* 점프하면 얹어 둔 슬라이드 누름은 풀어서 점프가 잘리지 않게 한다 */
@@ -398,6 +399,8 @@ function updatePlay(rdt) {
     if (lt === 'ice' && !ST.g.has('spikes')) G.slipBack = ST.g.has('boots') ? 0.2 : 0.4; if ((lt === 'wetRock' || G.shower > 0) && !ST.g.has('boots')) G.slipFwd = 0.2;
     if (lt === 'rainMud' || lt === 'thawMud') for (let i = 0; i < 5; i++) fx({ x: G.px, y: gY(G.px), vx: (Math.random() - 0.3) * 160, vy: -120 - Math.random() * 80, g: 600, kind: 'puff', size: 4, color: TERRAIN[lt].color, life: 0.5 }); } }
   else if (G.z < fl) G.z = fl;
+  /* 바닥 0.5px 위에서 멈춘 채 '땅에 섰다'로 판정되면 위 착지 처리가 건너뛰어져 jumps 가 남는다(v1.0.6 수정: 이 경우에도 착지로 친다) */
+  if (G.jumps > 0 && G.z <= fl + 0.5 && G.vz <= 0) { G.z = fl; G.vz = 0; G.jumps = 0; G.landV = 1; }
   if (G.jbuf > 0) { G.jbuf -= dt; if (G.phase === 'run' && G.jumps < BAL.maxJumps && G.jbuf > 0) jumpPress('buf'); }
   if (grounded && !G.sliding && (tid === 'rainMud') && Math.floor(G.t * 8) !== Math.floor((G.t - dt) * 8)) fx({ x: G.px - 10, y: gY(G.px), vx: -40, vy: -80, g: 500, kind: 'puff', size: 3.5, color: TERRAIN.rainMud.color, life: 0.4 });
   if (grounded && !G.sliding && Math.floor(G.t * 9) !== Math.floor((G.t - dt) * 9) && Math.abs(G.vx) > 100) fx({ x: G.px - 14, y: gY(G.px) - 2, kind: 'puff', size: 3, color: 'rgba(255,255,255,.7)', vx: -30, vy: -20, life: 0.35 });
@@ -925,7 +928,7 @@ addEventListener('mousemove', e => { if (e.buttons && now_() - Math.max(IN.lastP
 addEventListener('mouseup', e => inputUp('m', false), CAP);
 /* 입력 진단: 화면 아래 가운데에 "P(포인터) T(터치) M(마우스) X(취소) 점프" 누적 횟수를 작게 보여 준다. 탭할 때 이 숫자가 오르면 입력이 앱까지 도착한 것이다. */
 const inDbg = document.createElement('div'); inDbg.id = 'inDbg'; document.body.appendChild(inDbg);
-stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
+stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.6 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };

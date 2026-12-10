@@ -3,7 +3,7 @@
 (function boot() {
   const css = { '--ink': PAL.ui }; for (const k in css) document.documentElement.style.setProperty(k, css[k]);
   $('#btnMute').textContent = muted ? '🔇' : '🔊'; fit();
-  window.__dbg = { state, DBG, get G() { return G; }, get RESULT() { return RESULT; }, go, startPlay, jumpPress, slideDown, togglePause, gY, genStage, SETS, GEAR, MOUNTAINS, BAL, DIFF, stageLen, stageSec,
+  window.__dbg = { state, DBG, get G() { return G; }, get RESULT() { return RESULT; }, go, startPlay, jumpPress, floorAt, slideDown, togglePause, gY, genStage, SETS, GEAR, MOUNTAINS, BAL, DIFF, stageLen, stageSec,
     sim(sec) { for (let i = 0; i < sec * 60; i++) step(1 / 60); return G ? { px: Math.round(G.px), hp: Math.round(G.hp), ph: G.phase } : state.screen; }, step, tp(x) { G.px = x; G.camX = x - CAMLEAD; G.camY = gY(x) - BAL.camBaseY; if (x > G.st.restX) G.restTaken = true; G.st.events.forEach(e => { if (e.x < x - 50) e.done = true; }); }, setHp(v) { G.hp = v; } };
   const h = location.hash.slice(1), P = h ? Object.fromEntries(h.split('&').map(s => s.split('=').map(decodeURIComponent))) : {};
   if (P.shot) {
