@@ -71,8 +71,11 @@ const GEAR = [
   { id: 'tongs', name: '쓰레기 집게', icon: '🥢', price: 500, desc: '줍는 범위 +40px' }
 ];
 const GEARBY = Object.fromEntries(GEAR.map(g => [g.id, g]));
-const ANIMALS = { spring: ['hare', '산토끼'], summer: ['tit', '박새'], fall: ['squirrel', '다람쥐'], winter: ['goat', '산양'] };
-const ANIMAL_NAME = { hare: '산토끼', tit: '박새', squirrel: '다람쥐', goat: '산양' };
+/* 계절별로 만날 수 있는 동물(3종씩 12종). 처음 보는 동물을 우선해서 만난다. */
+const ANIMALS = { spring: ['hare', 'roe', 'magpie'], summer: ['tit', 'frog', 'boar'], fall: ['squirrel', 'fox', 'owl'], winter: ['goat', 'deer', 'badger'] };
+const ANIMAL_NAME = { hare: '산토끼', roe: '고라니', magpie: '까치', tit: '박새', frog: '청개구리', boar: '멧돼지', squirrel: '반달가슴곰', fox: '여우', owl: '부엉이', goat: '산양', deer: '사슴', badger: '오소리' };
+const ANIMAL_NOTE = { hare: '귀를 쫑긋! 봄 언덕을 폴짝폴짝', roe: '날카로운 송곳니 대신 순한 눈망울', magpie: '아침부터 까악까악 소식 전하는 새', tit: '작지만 노래는 크게, 숲의 가수', frog: '비 오는 날이면 더 신나요', boar: '꿀꿀! 가을 도토리를 제일 좋아해요', squirrel: '도토리 숲을 어슬렁, 가슴의 하얀 반달이 매력', fox: '꼬리 끝이 하얀 영리한 길잡이', owl: '밤의 등산로를 지키는 눈 큰 파수꾼', goat: '가파른 바위도 가볍게 오르는 산악 대장', deer: '눈 덮인 숲에서 만나는 뿔 달린 친구', badger: '줄무늬 얼굴이 매력, 겨울잠 준비 중' };
+const ANIMAL_LIST = [].concat(ANIMALS.spring, ANIMALS.summer, ANIMALS.fall, ANIMALS.winter);
 
 /* == map/camp (dev2) == 월드맵 좌표·구역·마을 데이터 (SCREENS 5-1, 6-1, 6-3) */
 /* 산의 실제 위치(경도, 위도). 한반도 지도에 그대로 찍는다 */

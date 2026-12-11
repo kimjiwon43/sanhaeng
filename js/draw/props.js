@@ -42,6 +42,56 @@ function drawAnimal(c, kind, x, y, s, t, o) {
     ell(17, -33, 16, 14.5, '#fff7e8'); ell(23, -29, 8, 6.5, '#f1e6d0', 0, 2.2); eye(13, -35, 3.6); eye(24, -35, 3.6); cheek(8, -28, 3.2); cheek(29, -28, 3.2); ell(23, -29, 2, 1.5, '#4a3b47', 0, 1.2); smile(23, -27, 2.8);
     ell(12, -45, 3.2, 5, '#fff7e8', -0.9, 2.6); ell(24, -45, 3.2, 5, '#fff7e8', 0.9, 2.6); ell(18, -18, 3, 5, '#fff7e8', 0.2, 2.4);
   }
+  else if (kind === 'roe') {
+    for (const lx of [-14, -6, 8, 15]) { c.beginPath(); c.roundRect(lx, -14, 5.5, 14, 2.7); outlineFill(c, '#b88a55', 2.6); }
+    ell(-3, -24, 21, 13, '#d2ad76'); ell(0, -19, 14, 7, '#f1e0c0', 0, 2); ell(-22, -28, 5, 4, '#fff', 0, 2.4); shine(-9, -30, 5, 2.6);
+    ell(16, -41, 13, 12, '#d9b680'); ell(23, -36, 7.5, 6, '#f1e0c0', 0, 2); ell(10, -53, 3.6, 8, '#d2ad76', -0.3); ell(21, -53, 3.6, 8, '#d2ad76', 0.3); ell(10, -53, 1.6, 5, '#ffb3b3', -0.3, 0.01); ell(21, -53, 1.6, 5, '#ffb3b3', 0.3, 0.01);
+    eye(12, -43, 3.3); eye(22, -43, 3.3); cheek(8, -37, 2.8); ell(27, -37, 2.3, 1.7, '#4a3b47', 0, 1.2); smile(22, -34, 2.6);
+  }
+  else if (kind === 'magpie') {
+    const fl = Math.sin(t * 8) * 0.25; ell(-22, -16, 15, 4.4, '#31507a', -0.25, 3); ell(0, -15, 17, 15, '#2b2d38'); ell(3, -10, 10, 9, '#fff', 0, 2.2); shine(-8, -22, 4, 2.4);
+    ell(-3, -15, 10, 6, '#3c6aa0', -0.5 + fl, 3); ell(11, -32, 14, 13, '#2b2d38'); eye(15, -34, 3.4); cheek(21, -27, 2.4);
+    c.fillStyle = '#555'; c.beginPath(); c.moveTo(23, -33); c.quadraticCurveTo(32, -31, 23, -27); c.closePath(); outlineFill(c, '#666', 2.2); shine(6, -40, 4, 2.2);
+    c.strokeStyle = L; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-3, -1); c.lineTo(-3, 3); c.moveTo(5, -1); c.lineTo(5, 3); c.stroke();
+  }
+  else if (kind === 'frog') {
+    const jp = -Math.abs(Math.sin(t * 4)) * 3; c.translate(0, jp);
+    ell(-13, -4, 10, 5.5, '#62c545'); ell(15, -3, 8, 4.5, '#62c545'); ell(0, -15, 19, 14, '#7ed957'); ell(3, -10, 12, 8, '#e9ffd0', 0, 2.2); shine(-8, -22, 5, 2.6);
+    ell(9, -29, 8, 8, '#7ed957'); ell(24, -29, 8, 8, '#7ed957'); eye(9, -30, 3.4); eye(24, -30, 3.4); cheek(6, -17, 3); cheek(29, -17, 3);
+    c.strokeStyle = L; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.arc(17, -19, 7, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+  }
+  else if (kind === 'boar') {
+    for (const lx of [-15, -7, 5, 12]) { c.beginPath(); c.roundRect(lx, -10, 6.5, 10, 3); outlineFill(c, '#6e5240', 2.6); }
+    ell(-4, -19, 21, 14, '#9a7456'); for (const sx of [-14, -6, 2]) { c.strokeStyle = '#e8c887'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(sx, -30); c.lineTo(sx - 2, -16); c.stroke(); }
+    shine(-10, -28, 5, 2.6); ell(18, -26, 14, 12.5, '#ad8564'); ell(27, -22, 8, 6.5, '#f0b6a8', 0, 2.2); ell(25, -22, 1.2, 1.8, '#4a3b47', 0, 0.01); ell(30, -22, 1.2, 1.8, '#4a3b47', 0, 0.01);
+    ell(10, -37, 4.2, 5.2, '#8a6648', -0.5); ell(22, -38, 4.2, 5.2, '#8a6648', 0.4); eye(15, -29, 3.1); cheek(10, -23, 2.8); smile(27, -18, 2.4);
+  }
+  else if (kind === 'fox') {
+    const tw = Math.sin(t * 3) * 0.1; c.save(); c.translate(-14, -14); c.rotate(-0.6 + tw); ell(0, -14, 10, 22, '#f08a3c', 0, 3.4); ell(0, -30, 6, 7, '#fff', 0, 2.4); c.restore();
+    ell(-5, -2.5, 6, 3.5, '#4a3b47'); ell(7, -2.5, 6, 3.5, '#4a3b47'); ell(0, -15, 15, 13, '#f08a3c'); ell(3, -11, 9, 8, '#fff2de', 0, 2.2); shine(-6, -21, 4, 2.4);
+    for (const ex of [10, 24]) { c.beginPath(); c.moveTo(ex - 5, -37); c.lineTo(ex, -51); c.lineTo(ex + 6, -37); c.closePath(); outlineFill(c, '#f08a3c', 3); }
+    ell(17, -28, 15.5, 13, '#f39a4d'); ell(23, -22, 9, 6.5, '#fff', 0, 2.2); eye(12, -31, 3.3); eye(24, -31, 3.3); cheek(8, -24, 2.8); ell(29, -24, 2.3, 1.8, '#3a2a30', 0, 1.2);
+  }
+  else if (kind === 'owl') {
+    ell(0, -20, 18, 20, '#9a7b5b'); ell(2, -15, 11, 13, '#f1dfc0', 0, 2.2); for (const [qx, qy] of [[-1, -19], [4, -13], [-2, -10], [6, -19]]) { c.strokeStyle = 'rgba(150,110,70,.55)'; c.lineWidth = 2; c.beginPath(); c.arc(qx, qy, 2.4, 0.1, Math.PI - 0.1); c.stroke(); }
+    ell(-13, -20, 6, 14, '#86694a', 0.2, 3);
+    for (const ex of [-8, 12]) { c.beginPath(); c.moveTo(ex - 4, -35); c.lineTo(ex + (ex < 0 ? -2 : 2), -49); c.lineTo(ex + 6, -37); c.closePath(); outlineFill(c, '#9a7b5b', 3); }
+    ell(2, -33, 17, 12, '#e7d2ac'); for (const ex of [-5, 10]) { ell(ex, -33, 7, 7.5, '#fff', 0, 2.6); c.fillStyle = PAL.eye; c.beginPath(); c.arc(ex + 1, -33, 3.4, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, -34.5, 1.3, 0, 7); c.fill(); }
+    c.fillStyle = '#f3a33c'; c.beginPath(); c.moveTo(1, -29); c.lineTo(6, -29); c.lineTo(3.5, -23); c.closePath(); outlineFill(c, '#f3a33c', 2); cheek(-12, -27, 2.6); cheek(18, -27, 2.6);
+    c.strokeStyle = L; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-5, 0); c.lineTo(-5, -3); c.moveTo(8, 0); c.lineTo(8, -3); c.stroke();
+  }
+  else if (kind === 'deer') {
+    for (const lx of [-15, -8, 8, 15]) { c.beginPath(); c.roundRect(lx, -17, 4.8, 17, 2.4); outlineFill(c, '#8e6540', 2.6); }
+    ell(-3, -29, 22, 13, '#b98558'); ell(0, -24, 14, 7, '#f0dcc0', 0, 2); for (const [dx, dy] of [[-12, -34], [-4, -37], [5, -34], [-9, -29], [2, -30]]) { c.fillStyle = '#fff'; c.beginPath(); c.arc(dx, dy, 1.9, 0, 7); c.fill(); }
+    ell(14, -49, 11, 10, '#c89868'); ell(21, -45, 6.5, 5, '#f0dcc0', 0, 2); c.strokeStyle = '#6e4b2c'; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const ax of [8, 17]) { c.beginPath(); c.moveTo(ax, -57); c.lineTo(ax - 4, -70); c.moveTo(ax - 2, -63); c.lineTo(ax - 9, -66); c.moveTo(ax - 3, -67); c.lineTo(ax + 2, -73); c.stroke(); }
+    ell(8, -58, 3.2, 5, '#c89868', -0.7, 2.4); ell(21, -58, 3.2, 5, '#c89868', 0.7, 2.4); eye(10, -51, 3); eye(19, -51, 3); cheek(6, -46, 2.6); ell(24, -46, 2, 1.5, '#3a2a30', 0, 1.2);
+  }
+  else if (kind === 'badger') {
+    for (const lx of [-14, -6, 6, 13]) { c.beginPath(); c.roundRect(lx, -9, 6.5, 9, 3); outlineFill(c, '#3b3b44', 2.6); }
+    ell(-3, -17, 21, 12, '#8f8f98'); shine(-9, -25, 5, 2.4); ell(19, -21, 13, 10.5, '#fff'); ell(14, -23, 3.2, 9, '#3b3b44', 0.15, 0.01); ell(25, -23, 3.2, 9, '#3b3b44', -0.15, 0.01);
+    ell(12, -31, 3.5, 4, '#6f6f78', -0.3, 2.4); ell(24, -31, 3.5, 4, '#6f6f78', 0.3, 2.4); eye(14, -23, 2.6); eye(25, -23, 2.6); ell(29, -18, 3, 2.3, '#2a2a30', 0, 1.2); smile(26, -15, 2.2);
+  }
   c.restore();
 }
 /* 이모지 대신 코드로 그리는 아이콘(32x32 path). SVG(HTML)와 Canvas 가 같은 path 를 쓴다. */
@@ -166,6 +216,9 @@ function drawPick(c, p, t) {
     c.beginPath(); c.ellipse(0, 4, 13, 11, 0, 0, 7); outlineFill(c, '#ffe27a', 2.8);
     const col = p.kind === 'glove' ? '#ff9aa2' : p.kind === 'necklace' ? '#ffe27a' : '#c98a5a';
     if (p.kind === 'glove') { c.beginPath(); c.roundRect(-6, -8, 12, 12, 4); outlineFill(c, col, 2.4); c.beginPath(); c.roundRect(-6, 2, 4, 7, 2); outlineFill(c, col, 2); }
+    else if (p.kind === 'hat') { c.beginPath(); c.ellipse(0, 2, 11, 4, 0, 0, 7); outlineFill(c, '#f6d9a6', 2.2); c.beginPath(); c.ellipse(0, -2, 6.5, 6, 0, Math.PI, 0); outlineFill(c, '#f6d9a6', 2.2); c.fillStyle = '#ff8fa3'; c.beginPath(); c.arc(-2, -3, 1.8, 0, 7); c.arc(3, -1, 1.5, 0, 7); c.fill(); }
+    else if (p.kind === 'camera') { c.beginPath(); c.roundRect(-9, -6, 18, 12, 3); outlineFill(c, '#6b7a8f', 2.4); c.beginPath(); c.arc(0, 0, 4.2, 0, 7); outlineFill(c, '#cfe3f5', 2); c.fillStyle = '#334'; c.beginPath(); c.arc(0, 0, 1.8, 0, 7); c.fill(); }
+    else if (p.kind === 'key') { c.beginPath(); c.arc(-4, -1, 4.2, 0, 7); outlineFill(c, '#ffd23f', 2.4); c.strokeStyle = PAL.line; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, 0); c.lineTo(9, 3); c.moveTo(6, 2); c.lineTo(6, 6); c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = 1.2; c.stroke(); }
     else if (p.kind === 'necklace') { c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(0, -2, 7, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); c.fillStyle = '#ff6b8a'; c.beginPath(); c.arc(0, 5, 3.2, 0, 7); c.fill(); }
     else { c.beginPath(); c.roundRect(-8, -6, 16, 11, 2); outlineFill(c, col, 2.4); c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(0, 0, 2, 0, 7); c.fill(); }
     c.fillStyle = '#fff'; c.save(); c.translate(-12, -12); star4(c, 6); c.fill(); c.restore();

@@ -78,7 +78,7 @@ function genStage(m, dk) {
       if (x + ext > len - BAL.endFree) continue;
       if (st.courses.some(q => overl(x - 150, x + ext + 150, q.x0, q.x1))) continue;
       if (st.zones.some(z => overl(x - 100, x + ext + 100, z.x, z.x + z.w) && (id === 'tunnel' || id === 'animal' || id === 'helper' || id === 'fork' || id === 'trash'))) continue;
-      used.push(x); st.events.push({ id, x, ext, done: false, state: 0, t: 0 }); blocked.push([x - 100, id === 'tunnel' || id === 'animal' ? x + ext + 100 : x + 300]); break;
+      used.push(x); st.events.push({ id, x, ext, done: false, state: 0, t: 0, kind: id === 'animal' ? pickAnimal(S.id, rng) : null }); blocked.push([x - 100, id === 'tunnel' || id === 'animal' ? x + ext + 100 : x + 300]); break;
     }
   }
   st.events.sort((a, b) => a.x - b.x);
@@ -155,10 +155,13 @@ function genStage(m, dk) {
   st.stations = [BAL.stationPos, 0.86].map(f => ({ x: Math.round(len * f), done: false }));
   st.station = st.stations[0]; /* 이벤트·그리기에서 쓰는 대표값 */
   st.stations.forEach(sc => { st.obs = st.obs.filter(o => !(o.x > sc.x - 260 && o.x < sc.x + 420)); });
-  const LP = [['glove', '한 짝 장갑'], ['necklace', '목걸이'], ['wallet', '지갑']];
+  const LP = [['glove', '한 짝 장갑'], ['necklace', '목걸이'], ['wallet', '지갑'], ['hat', '꽃무늬 모자'], ['camera', '카메라'], ['key', '자동차 열쇠']];
+  for (let i = LP.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [LP[i], LP[j]] = [LP[j], LP[i]]; }   /* 판마다 다른 물건·다른 주인 */
   for (let i = 0; i < BAL.lostN; i++) {
-    const kd = LP[i % LP.length], lx = Math.round(len * (i === 0 ? 0.3 : 0.8) + R(-700, 700));
-    if (Math.abs(lx - st.restX) < 500 || (st.gate && Math.abs(lx - st.gate.x) < 900)) continue;
+    const kd = LP[i % LP.length]; let lx = Math.round(len * (i === 0 ? 0.3 : 0.8) + R(-700, 700));
+    if (Math.abs(lx - st.restX) < 500) lx += lx < st.restX ? -700 : 700;
+    if (st.gate && Math.abs(lx - st.gate.x) < 900) lx = st.gate.x - 1100 - i * 300;
+    if (lx < 600) continue;
     st.picks.push({ k: 'lost', kind: kd[0], name: kd[1], x: lx, z: 30, got: false });
   }
   st.trashTotal = st.picks.filter(p => p.k === 'litter').length;
@@ -482,17 +485,25 @@ function sortTrash() {
 const LOST_INFO = {
   glove: { ico: '🧤', who: '🧓', na: '할아버지', say: '장갑 한 짝을 잃어버렸는데…' },
   necklace: { ico: '📿', who: '👩', na: '아주머니', say: '소중한 목걸이가 없어졌어요!' },
-  wallet: { ico: '👛', who: '🧑', na: '청년', say: '지갑이 안 보여요 ㅠㅠ' }
-}, LOST_ORDER = ['glove', 'necklace', 'wallet'];
+  wallet: { ico: '👛', who: '🧑', na: '청년', say: '지갑이 안 보여요 ㅠㅠ' },
+  hat: { ico: '👒', who: '👵', na: '할머니', say: '꽃무늬 모자가 바람에 날아갔어요' },
+  camera: { ico: '📷', who: '👧', na: '꼬마', say: '아빠 카메라를 떨어뜨렸어요!' },
+  key: { ico: '🔑', who: '🧔', na: '아저씨', say: '차 열쇠가 어디 갔지…' }
+}, LOST_ORDER = ['glove', 'necklace', 'wallet', 'hat', 'camera', 'key'];
 function startLost() {
   G.lostSt = { ok: 0, sum: 0, msg: '', miss: 0 }; sfx('click'); banner('분실물 주인을 찾아 주세요!', 1.6, '#ffe9a8'); showLostUi();
+}
+/* 보기는 정답 1 + 오답 2(물건마다 한 번 섞어 고정) */
+function lostOpts(cur) {
+  if (!cur.opts) { const others = LOST_ORDER.filter(k => k !== cur.kind).sort(() => Math.random() - 0.5).slice(0, 2); cur.opts = others.concat(cur.kind).sort(() => Math.random() - 0.5); }
+  return cur.opts;
 }
 function showLostUi() {
   const u = $('#sortUi'), s = G.lostSt, cur = G.bag.lost[0]; if (!s || !cur) return; u.style.display = 'flex';
   const info = LOST_INFO[cur.kind] || LOST_INFO.wallet;
   u.innerHTML = '<div class="sbox"><div class="stitle">🔎 분실물 센터</div><div class="sinfo' + (s.msg.charAt(0) === '앗' ? ' bad' : '') + '">' + (s.msg || '이 물건의 주인은 누구일까요?') + '</div>' +
     '<div class="sitem"><span>' + info.ico + '</span><small>' + cur.name + ' · 남은 분실물 ' + G.bag.lost.length + '개</small></div>' +
-    '<div class="sbins">' + LOST_ORDER.map(k => '<button class="sbin owner" data-owner="' + k + '"><span class="who">' + LOST_INFO[k].who + '</span><b>' + LOST_INFO[k].na + '</b><em>' + LOST_INFO[k].say + '</em></button>').join('') + '</div>' +
+    '<div class="sbins">' + lostOpts(cur).map(k => '<button class="sbin owner" data-owner="' + k + '"><span class="who">' + LOST_INFO[k].who + '</span><b>' + LOST_INFO[k].na + '</b><em>' + LOST_INFO[k].say + '</em></button>').join('') + '</div>' +
     '<button class="sskip" data-lskip="1">다음에 돌려줄게요 · 계속 들고 가요</button></div>';
 }
 function endLost() {
@@ -533,6 +544,11 @@ function returnLost() {
   popText(G.px, gY(G.px) - 140, `사례금 +${sum}원`, '#ffe27a', false, 28);
   sfx('summit'); banner(`관리인에게 전달 · ${names}`, 2.2, '#ffe9a8'); G.evLog.push(`분실물 ${n}건 (${names}) · 사례금 ${sum}원`);
 }
+function pickAnimal(sid, rnd) {
+  const list = ANIMALS[sid] || ANIMALS.spring, seen = (state.save && state.save.stickers) || [], fresh = list.filter(k => !seen.includes(k));
+  const pool = fresh.length && (rnd ? rnd() : Math.random()) < 0.75 ? fresh : list;   /* 처음 보는 동물을 우선(75%) */
+  return pool[Math.floor((rnd ? rnd() : Math.random()) * pool.length)];
+}
 function giveSticker(kind, x, y) {
   G.stickers[kind] = (G.stickers[kind] || 0) + 1; sfx('sticker'); const sx = x - G.camX, sy = y - G.camY;
   fx({ kind: 'sticker', animal: kind, x: sx, y: sy, x0: sx, y0: sy, tx: 118, ty: 82, life: 1.1, screen: true, rot: 0 }); popText(x, y - 60, '관찰!', '#fff');
@@ -553,7 +569,7 @@ function updateEvents(dt, rdt) {
     else if (ev.id === 'alarm') { if (!ev.state && G.px >= ev.x) { ev.state = 1; ev.t = 0; ev.n = 0; G.alarm = { hit: false }; banner('낙석 경보! 위를 조심하세요', 2.2, '#ffd23f'); sfx('warn'); }
       if (ev.state === 1) { ev.t += dt; const tms = [2, 6, 10]; if (ev.n < BAL.alarmN && ev.t >= tms[ev.n]) { ev.n++; st.obs.push({ k: 'fall', x: G.px + G.speed * (BAL.rockWarn + BAL.rockLead), w: 58, z0: 0, z1: 82, state: 0, t: 0, rz: 520 }); } if (ev.t >= BAL.alarmT) { ev.done = true; const ok = !G.alarm.hit; if (ok) { G.bonus += BAL.alarmAcorns; popText(G.px, gY(G.px) - 130, `모두 피했어요! +${BAL.alarmAcorns}`, '#ffe27a', false, 26); sfx('summit'); } G.evLog.push('낙석 경보' + (ok ? ' 모두 피함' : ' 일부 맞음')); G.alarm = null; } } }
     else if (ev.id === 'tunnel') { if (!ev.state && G.px >= ev.x) { ev.state = 1; banner(G.S.tunnel + '! 잠깐 숨 고르기', 2.4, '#fff3b0'); sfx('summit'); } if (ev.state === 1 && G.px >= ev.x + ev.ext) { ev.done = true; G.evLog.push(G.S.tunnel); } }
-    else if (ev.id === 'animal') { if (!ev.state && G.px >= ev.x) { ev.state = 1; G.animalFail = false; G.ev = ev; banner('동물 발견! 점프하지 말고 조용히', 2.2, '#e1f7d5'); } if (ev.state === 1) { if (G.hasJumpedInAnimal) { } if (G.animalFail && !ev.fail) { ev.fail = true; popText(ev.ax, gY(ev.ax) - 80, '앗, 숨었어요', '#fff'); } if (G.px >= ev.x + ev.ext) { ev.done = true; if (!ev.fail) { const kind = ANIMALS[G.S.id][0]; giveSticker(kind, ev.ax, gY(ev.ax) - 40); G.evLog.push(`동물 만남: ${ANIMAL_NAME[kind]} 관찰 스티커`); } else G.evLog.push('동물 만남: 놀라서 숨었어요'); if (G.ev === ev) G.ev = null; } } }
+    else if (ev.id === 'animal') { if (!ev.state && G.px >= ev.x) { ev.state = 1; G.animalFail = false; G.ev = ev; banner('동물 발견! 점프하지 말고 조용히', 2.2, '#e1f7d5'); } if (ev.state === 1) { if (G.hasJumpedInAnimal) { } if (G.animalFail && !ev.fail) { ev.fail = true; popText(ev.ax, gY(ev.ax) - 80, '앗, 숨었어요', '#fff'); } if (G.px >= ev.x + ev.ext) { ev.done = true; if (!ev.fail) { const kind = ev.kind || ANIMALS[G.S.id][0]; giveSticker(kind, ev.ax, gY(ev.ax) - 40); G.evLog.push(`동물 만남: ${ANIMAL_NAME[kind]} 관찰 스티커`); } else G.evLog.push('동물 만남: 놀라서 숨었어요'); if (G.ev === ev) G.ev = null; } } }
   }
 }
 
@@ -643,7 +659,7 @@ function drawPlay(c) {
     if (ev.id === 'trash' && ev.state === 0) drawSign(c, ev.x, '줍기 챌린지', '🗑️', '#e3f1ff');
     if (ev.id === 'spring') { const sx = ev.x - G.camX, sy = gY(ev.x) - G.camY; if (sx > -100 && sx < W + 100) { c.beginPath(); c.roundRect(sx - 30, sy - 46, 60, 46, 14); outlineFill(c, '#c9c6d6'); c.fillStyle = PAL.water; c.beginPath(); c.ellipse(sx, sy - 44, 24, 7, 0, 0, 7); c.fill(); c.strokeStyle = '#9fe0ff'; c.lineWidth = 5; c.beginPath(); c.moveTo(sx, sy - 70); c.quadraticCurveTo(sx + 8, sy - 56, sx, sy - 44); c.stroke(); c.font = `900 18px ${FONT}`; c.textAlign = 'center'; c.fillStyle = PAL.ui; c.fillText('약수터', sx, sy - 80); } }
     if (ev.id === 'tunnel') { for (let x = ev.x; x <= ev.x + ev.ext; x += ev.ext / 4) { const sx = x - G.camX, sy = gY(x) - G.camY; if (sx < -120 || sx > W + 120) continue; const cols = G.S.id === 'fall' ? ['#e8505b', '#ff9f43', '#ffd56b'] : G.S.id === 'winter' ? ['#ffffff', '#cdeaff', '#a9d6f5'] : ['#ff7a6b', '#ffc94d', '#4fd1b0', '#6aa8ff', '#b784ff']; cols.forEach((cl, i) => { c.strokeStyle = cl; c.lineWidth = 9; c.beginPath(); c.ellipse(sx, sy, 130 - i * 9, 200 - i * 12, 0, Math.PI, 0); c.stroke(); }); } }
-    if (ev.id === 'animal' && !ev.done) { const sx = ev.ax - G.camX, sy = gY(ev.ax) - G.camY; if (sx > -100 && sx < W + 100) { const k = ANIMALS[G.S.id][0]; c.fillStyle = 'rgba(80,160,80,.35)'; c.beginPath(); c.ellipse(sx, sy, 100, 12, 0, 0, 7); c.fill(); if (!ev.fail) drawAnimal(c, k, sx + 20, sy - (k === 'tit' ? 6 : 0) + (k === 'tit' ? -8 * Math.abs(Math.sin(t * 3)) : 0), 1.15, t, { flip: true }); else { c.font = `900 20px ${FONT}`; c.fillStyle = '#fff'; c.fillText('…', sx, sy - 30); } } }
+    if (ev.id === 'animal' && !ev.done) { const sx = ev.ax - G.camX, sy = gY(ev.ax) - G.camY; if (sx > -100 && sx < W + 100) { const k = ev.kind || ANIMALS[G.S.id][0]; c.fillStyle = 'rgba(80,160,80,.35)'; c.beginPath(); c.ellipse(sx, sy, 100, 12, 0, 0, 7); c.fill(); if (!ev.fail) drawAnimal(c, k, sx + 20, sy - (k === 'tit' ? 6 : 0) + (k === 'tit' ? -8 * Math.abs(Math.sin(t * 3)) : 0), 1.15, t, { flip: true }); else { c.font = `900 20px ${FONT}`; c.fillStyle = '#fff'; c.fillText('…', sx, sy - 30); } } }
     if (ev.id === 'helper' && !ev.done) { const sx = ev.npc - G.camX, sy = gY(ev.npc) - G.camY; if (sx > -100 && sx < W + 100) { drawHiker(c, sx, sy, 0.62, { gender: state.save.gender === 'm' ? 'f' : 'm', set: SET.fa1, pose: 'tired', face: 'tired', npc: true, t }); c.beginPath(); c.roundRect(sx + 34, sy - 28, 34, 26, 6); outlineFill(c, '#fff', 3); c.fillStyle = '#ff5a78'; c.fillRect(sx + 48, sy - 24, 6, 18); c.fillRect(sx + 42, sy - 18, 18, 6); if (ev.help > 0) { c.fillStyle = PAL.mintBar || '#4fd1b0'; c.fillRect(sx - 30, sy - 110, 60 * (ev.help / BAL.helpTime), 8); c.strokeStyle = PAL.line; c.lineWidth = 2; c.strokeRect(sx - 30, sy - 110, 60, 8); } } }
   }
   drawLedges(c, t);
@@ -701,19 +717,25 @@ function drawBonusLook(c, psx, psy, prog, lamp) {
 /* ===== 발판(바위 계단) ===== */
 function floorAt(x) { if (!G || !G.st || !G.st.ledges) return 0; for (const l of G.st.ledges) if (x >= l.x && x <= l.x + l.w) return l.h; return 0; }
 /* ===== 돌담 코스: 이끼 낀 유적 발판 + 사이의 낭떠러지. 떨어지면 실족 추락 → 구조 헬기 → 운송비 ===== */
-let _ruin = null;
+const _ruin = {}, RUIN_FILTER = { winter: 'saturate(.3) brightness(1.15)', fall: 'hue-rotate(-58deg) saturate(1.1)' };
+/* 색 보정(c.filter)은 폰에서 매우 느리다 → 시즌마다 한 번만 작은 캔버스에 구워 두고, 매 프레임에는 그 캔버스만 그린다 */
+function bakeRuin(im, flt, maxSide) {
+  const k = Math.min(1, maxSide / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); if (flt) g.filter = flt; g.drawImage(im, 0, 0, w, h); return cv;
+}
 function ruinSet() {
-  if (_ruin) return _ruin; const l = Sprites.get('ruins'); if (!l || l.length < 4) return null;
+  const sid = G && G.S ? G.S.id : 'spring'; if (_ruin[sid]) return _ruin[sid]; const l = Sprites.get('ruins'); if (!l || l.length < 4) return null;
   const ar = im => im.width * im.height, rt = im => im.height / im.width, a = l.slice();
   const pillar = a.reduce((m, q) => rt(q) > rt(m) ? q : m, a[0]), rest = a.filter(q => q !== pillar).sort((p, q) => ar(q) - ar(p));
-  const two = rest.slice(0, 2).sort((p, q) => rt(p) - rt(q)); return (_ruin = { ledge: two[0], arch: two[1], step: rest[2] || two[0], pillar });
+  const two = rest.slice(0, 2).sort((p, q) => rt(p) - rt(q)), f = RUIN_FILTER[sid] || '', bk = (im, m) => bakeRuin(im, f, m);
+  return (_ruin[sid] = { ledge: bk(two[0], 520), arch: bk(two[1], 520), step: bk(rest[2] || two[0], 360), pillar: bk(pillar, 420) });
 }
 function ruinDraw(c, im, cx, baseY, w, h, o) { c.drawImage(im, cx - w / 2, baseY - h, w, h); }
 function drawRuinCourses(c, t) {
   const st = G.st, R = ruinSet(); if (!R || !st.courses || !st.courses.length) return false;
-  const id = G.S.id, flt = id === 'winter' ? 'saturate(.3) brightness(1.15)' : id === 'fall' ? 'hue-rotate(-58deg) saturate(1.1)' : 'none';
+  const id = G.S.id;
   const cx0 = G.camX - 80, cx1 = G.camX + W + 80;
-  c.save(); if (flt !== 'none') c.filter = flt;
+  c.save();
   for (const cr of st.courses) {
     if (cr.x1 < cx0 - 300 || cr.x0 > cx1 + 300) continue;
     const L = st.ledges.filter(l => l.ci === st.courses.indexOf(cr));
@@ -723,10 +745,12 @@ function drawRuinCourses(c, t) {
     { const gx = L[0].x + 10, nx = L[L.length - 1].x + L[L.length - 1].w - 10;
       if (!(nx < cx0 || gx > cx1)) {
         const N = Math.max(6, Math.round((nx - gx) / 90)), pts = []; for (let k = 0; k <= N; k++) { const wx = gx + (nx - gx) * k / N; pts.push([wx - G.camX, gY(wx) - G.camY]); }
-        const depth = 260, ty = Math.min(...pts.map(p => p[1]));
+        const depth = 300, ty = Math.min(...pts.map(p => p[1]));
         c.save(); c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1] + 2) : c.moveTo(p[0], p[1] + 2)); c.lineTo(pts[N][0], pts[N][1] + depth); c.lineTo(pts[0][0], pts[0][1] + depth); c.closePath();
-        const g = c.createLinearGradient(0, ty, 0, ty + depth); g.addColorStop(0, '#a9bfd6'); g.addColorStop(0.35, '#5a6a8e'); g.addColorStop(1, '#1f2442'); c.fillStyle = g; c.fill(); c.lineWidth = 4; c.strokeStyle = PAL.line; c.stroke();
+        const CH = { winter: ['#e3edf8', '#a4b8d6', '#5d6d96'], fall: ['#f6dcbc', '#c79a8e', '#675070'], spring: ['#dcf0fa', '#9fbdda', '#5b7099'], summer: ['#d3f1e1', '#86b9b4', '#456a80'] }[id] || ['#dcf0fa', '#9fbdda', '#5b7099'];
+        const g = c.createLinearGradient(0, ty, 0, ty + depth); g.addColorStop(0, CH[0]); g.addColorStop(0.45, CH[1]); g.addColorStop(1, CH[2]); c.fillStyle = g; c.fill(); c.lineWidth = 4; c.strokeStyle = PAL.line; c.stroke();
         c.clip();
+        for (const [ex, dir] of [[pts[0][0], 1], [pts[N][0], -1]]) { const wg = c.createLinearGradient(ex, 0, ex + dir * 46, 0); wg.addColorStop(0, 'rgba(30,38,70,.5)'); wg.addColorStop(1, 'rgba(30,38,70,0)'); c.fillStyle = wg; c.fillRect(Math.min(ex, ex + dir * 46), ty - 10, 46, depth + 20); }   /* 절벽 양끝 그림자: 단면이 뚝 잘려 보이지 않게 */
         for (let i = 0; i < L.length - 1; i++) {
           const mx = (L[i].x + L[i].w + L[i + 1].x) / 2 - G.camX, ph = 210, pw = ph * R.pillar.width / R.pillar.height; ruinDraw(c, R.pillar, mx, ty + depth - 4, pw, ph);
         }
@@ -928,7 +952,7 @@ addEventListener('mousemove', e => { if (e.buttons && now_() - Math.max(IN.lastP
 addEventListener('mouseup', e => inputUp('m', false), CAP);
 /* 입력 진단: 화면 아래 가운데에 "P(포인터) T(터치) M(마우스) X(취소) 점프" 누적 횟수를 작게 보여 준다. 탭할 때 이 숫자가 오르면 입력이 앱까지 도착한 것이다. */
 const inDbg = document.createElement('div'); inDbg.id = 'inDbg'; document.body.appendChild(inDbg);
-stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.6 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
+stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.7 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };

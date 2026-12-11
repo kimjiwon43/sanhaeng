@@ -53,7 +53,7 @@ function renderSheet() {
     if (!has && owned) goLabel = '끼고 출발'; else if (!owned) needBuy = g.gear; }
   else html += S.rec.map(id => `<span class="chip ${eq.has(id) ? 'ok' : ''}">${GEARBY[id].icon} ${GEARBY[id].name}${eq.has(id) ? ' ✔' : ''}</span>`).join('') + '<span style="font-size:15px">추천</span>';
   html += '</div>'; $('#shInfo').innerHTML = html;
-  if (needBuy) { const b = el('button', 'btn sun', '상점에서 사기'); b.id = 'btnBuyGear'; b.onclick = () => { SHOP.tab = 'gear'; SHOP.focus = needBuy; go('shop'); }; $('#shGear').appendChild(b); }
+  if (needBuy) { const b = el('button', 'btn sun', '상점에서 사기'); b.id = 'btnBuyGear'; b.onclick = () => { sfx('click'); go('shop', { tab: 'shop', from: 'worldmap' }); }; $('#shGear').appendChild(b); }
   const go_ = $('#btnGo'); go_.textContent = goLabel; go_.className = 'btn' + (goLabel === '오르기' ? '' : ' sun');
   go_.onclick = () => { audioWake(); if (goLabel === '끼고 출발') { const g = GATES[m.season].gear; sg.equipped.gear = sg.equipped.gear.filter(x => x !== g); if (sg.equipped.gear.length >= 3) sg.equipped.gear.pop(); sg.equipped.gear.push(g); persist(); } sfx('click'); startPlay(m.id, d); };
 }

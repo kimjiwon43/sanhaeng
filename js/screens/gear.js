@@ -55,7 +55,7 @@ Screens.register('gear', {
 </div>
 <div class="pop" id="gPop"></div>`,
   enter(life, args) {
-    GR.tab = (args && args.tab) || 'own'; GR.filter = 'all'; GR.from = (args && args.from) || 'worldmap'; GR.sel = null; GR.t = 0;
+    GR.tab = (args && args.tab) || 'own'; GR.filter = (args && args.filter) || 'all'; GR.from = (args && args.from) || 'worldmap'; GR.sel = null; GR.t = 0;
     const r = Screens.get('gear').root;
     r.querySelector('#gBack').onclick = () => { sfx('click'); Screens.get('gear').back(); };
     r.querySelectorAll('.tab').forEach(b => b.onclick = () => { sfx('click'); GR.tab = b.dataset.t; gearRender(); });

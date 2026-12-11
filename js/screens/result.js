@@ -24,7 +24,7 @@ function renderResult(life) {
   const btns = $('#resBtns'); btns.innerHTML = ''; const again = el('button', 'btn sun', '다시 오르기'), map = el('button', 'btn mint', '지도로');
   const dex = el('button', 'btn mint', '도감'); dex.onclick = () => { sfx('click'); openDex(); }; btns.appendChild(dex);
   again.onclick = () => { audioWake(); sfx('click'); startPlay(R.m.id, R.dk); }; map.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go(Screens.has('worldmap') ? 'map' : 'title'); }; btns.append(again, map);
-  if (R.kind === 'retreat') { const sb = el('button', 'btn plum', '상점'); sb.onclick = () => { SHOP.tab = 'gear'; SHOP.focus = R.gate.gear; go('shop'); }; btns.appendChild(sb); }
+  if (R.kind === 'retreat') { const sb = el('button', 'btn plum', '상점'); sb.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go('shop', { tab: 'shop', from: 'worldmap', filter: ['boots'].includes(R.gate.gear) ? 'shoes' : 'tool' }); }; btns.appendChild(sb); }
   if (R.kind === 'clear') sfx('summit');
 }
 /* 보상형 광고: 오늘 수입(도토리)을 한 번 더 받는다(=2배). 안드로이드 앱에서만 Ads.available() 가 true 라 웹에는 그려지지 않는다. 지급은 시청 완료 콜백에서만. */

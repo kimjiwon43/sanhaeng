@@ -14,7 +14,7 @@
     if (P.clear) { const m = MTN[P.clear]; state.save.cleared[m.id] = { easy: 3 }; }
     const sh = P.shot;
     if (sh === 'gender') go('gender'); else if (sh === 'lobby') go('lobby'); else if (sh === 'map') { if (P.m) state.sel = { m: P.m, d: P.d || 'easy' }; go('map'); }
-    else if (sh === 'shop') { SHOP.tab = P.tab || 'set'; go('shop'); if (P.prev) { SHOP.prev = P.prev; renderShop(); } }
+    else if (sh === 'shop') { go('shop', { tab: P.tab || 'shop' }); }
     else if (sh === 'play') { state.season = MTN[P.m].season; startPlay(P.m, P.d || 'easy'); if (P.tp) { const ev = G.st.events.find(e => e.id === P.tp); const zt = P.tp.startsWith('zone:') ? G.st.zones.find(z => z.t === P.tp.slice(5)) : null; const x = zt ? zt.x - 250 : P.tp === 'gate' ? G.st.gate.x - 900 : P.tp === 'x' ? +P.x : ev ? ev.x - 350 : 3000; __dbg.tp(x); } }
     else if (sh === 'result') { const m = MTN[P.m || 'bukhan']; RESULT = { kind: P.kind || 'clear', m, dk: P.d || 'easy', stars: 3, hpPct: 0.7, acPct: 0.9, gain: 168, shards: 6, stickers: { squirrel: 1, hare: 1 }, badges: 1, evLog: ['갈림길: 완만한 둘레길', '약수터에서 물 한 모금', '동물 만남: 산토끼 관찰 스티커'], sec: 83, date: new Date(), gate: GATES[m.season] }; state.season = m.season; go('result'); }
     if (P.sim && G) __dbg.sim(+P.sim);
