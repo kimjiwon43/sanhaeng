@@ -86,14 +86,8 @@ const HeroSprite = (() => {
     let m = tintCache.get(sp); if (!m) tintCache.set(sp, m = {});
     const ck = (top ? top.id : '') + '|' + (bot ? bot.id : '') + '|' + (sho ? sho.id : '');
     if (m[ck]) return m[ck];
-    const o = document.createElement('canvas'); o.width = sp.width; o.height = sp.height;
-    const g = o.getContext('2d'), w = sp.width, h = sp.height, A = ANCH[key];
-    g.drawImage(sp, 0, 0); g.globalCompositeOperation = 'source-atop';
-    const blob = (a, rx, ry, col, al) => { g.beginPath(); g.ellipse(a[0] * w, a[1] * h, rx * w, ry * h, 0, 0, 7); g.fillStyle = col; g.globalAlpha = al; g.fill(); g.globalAlpha = 1; };
-    if (bot) blob([A.belly[0], Math.min(0.92, A.belly[1] + 0.13)], 0.15, 0.06, bot.look.color || '#6b8fd6', 0.9);
-    if (top) { blob(A.belly, 0.17, 0.15, top.look.color || '#4a8fe0', 0.7); blob([A.belly[0] + 0.06, A.belly[1] - 0.04], 0.05, 0.06, top.look.color2 || '#fff', 0.55); }
-    if (sho) { blob(A.feetL, 0.07, 0.05, sho.look.color || '#8a5230', 0.95); blob(A.feetR, 0.07, 0.05, sho.look.color || '#8a5230', 0.95); }
-    o.y1 = sp.y1; o.lift = sp.lift; m[ck] = o; return o;
+    const o = HeroWear.paint(sp, { top, bottom: bot, shoes: sho }, key);
+    m[ck] = o; return o;
   }
   /* 모자·배낭·도구는 아이콘을 얹는다. 기본 모자·기본 배낭은 시트에 이미 그려져 있다. */
   function accessories(c, key, eq, w, h) {
@@ -124,12 +118,12 @@ function drawHiker(c, x, y, scale, o) {
   o = o || {};
   if (!HeroSprite.isReady()) return HeroSprite.fallback ? HeroSprite.fallback(c, x, y, scale, o) : undefined;
   const pose = o.pose || 'idle', H = 118 * scale * 1.15, t = o.t || 0;
-  const key = pose === 'run' ? 'run' : pose === 'jump' ? 'jump' : pose === 'slide' ? 'slide' : (pose === 'hit' || pose === 'tired') ? 'hit' : 'idle';
+  const key = (o.face === 'hit' && (pose === 'run' || pose === 'jump')) ? 'hit' : pose === 'run' ? 'run' : pose === 'jump' ? 'jump' : pose === 'slide' ? 'slide' : (pose === 'hit' || pose === 'tired') ? 'hit' : 'idle';
   let sp = HeroSprite.spr[key];
   let bob = 0, rot = 0, sx = 1, sy = 1, wig = 0.6;
   if (pose === 'run') {
     const F = HeroSprite.runF;
-    if (F.length) sp = F[Math.floor(t * 13) % F.length];
+    if (F.length && key === 'run') sp = F[Math.floor(t * 13) % F.length];
     const ph = t * 13 * Math.PI;                           /* 프레임 주기에 맞춘 통통 튀기 */
     bob = -Math.abs(Math.sin(ph)) * H * 0.045; sy = 1 + Math.cos(ph * 2) * 0.03; sx = 1 - Math.cos(ph * 2) * 0.018; rot = 0.04; wig = 1.0;
   } else if (pose === 'jump') {
@@ -139,7 +133,7 @@ function drawHiker(c, x, y, scale, o) {
   else if (pose === 'cheer' || pose === 'hop') { const ph = t * 8; bob = -Math.abs(Math.sin(ph)) * H * 0.09; sy = 1 + Math.cos(ph * 2) * 0.05; wig = 1.4; }
   else if (pose === 'hit' || pose === 'tired') { rot = Math.sin(t * 20) * 0.04; wig = 1.2; }
   else { /* 대기: 숨쉬기 + 살짝 좌우 */ const br = Math.sin(t * 2.6); sy = 1 + br * 0.022; sx = 1 - br * 0.012; rot = Math.sin(t * 1.3) * 0.015; wig = 0.8; }
-  if (o.land && o.land > 0) { sy *= 1 - Math.min(0.12, o.land * 0.0002); sx *= 1 + Math.min(0.1, o.land * 0.0002); }
+  if (o.land && o.land > 0) { const lv = Math.min(1, o.land); sy *= 1 - 0.16 * lv; sx *= 1 + 0.12 * lv; }          /* 착지 눌림(G.landV 1→0) */
   const eq = (o.npc || o.gear === false) ? null : (o.equip || (typeof state !== 'undefined' && state.save && state.save.equip));
   if (eq) sp = HeroSprite.dressed(sp, key, eq);
   HeroSprite.blit(c, sp, x, y + bob, H, { rot, sx, sy, alpha: o.alpha, wig, t, after: eq ? (cc, w, h) => HeroSprite.accessories(cc, key, eq, w, h) : null });

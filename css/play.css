@@ -71,3 +71,14 @@
 .tapRipple{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.22);pointer-events:none;z-index:99997;animation:tapr .34s ease-out forwards}
 @keyframes tapr{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
 #inDbg{position:fixed;left:50%;bottom:3px;transform:translateX(-50%);z-index:99996;font:10px/1 monospace;color:#fff;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:4px;pointer-events:none;opacity:.55;display:none}
+
+/* 튜토리얼 */
+#tut{position:absolute;inset:0;display:none;pointer-events:none;z-index:6}
+#tut .tutHalf{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,rgba(255,226,122,.0),rgba(255,226,122,.22));border:4px dashed rgba(255,255,255,.85);box-sizing:border-box;animation:tutPulse 1s infinite}
+#tut.l .tutHalf{left:0}#tut.r .tutHalf{right:0}
+#tut .tutCard{position:absolute;top:58px;left:50%;transform:translateX(-50%);min-width:300px;white-space:nowrap;text-align:center;background:#fff8e6;border:5px solid var(--ink,#4a3b47);border-radius:30px;padding:6px 24px 10px;box-shadow:0 8px 0 rgba(74,59,71,.35)}
+#tut.l .tutCard{left:25%}#tut.r .tutCard{left:73%}
+#tut .tutHand{font-size:38px;animation:bob .7s infinite;line-height:1.1}
+#tut .tutTitle{font-size:34px;font-weight:900;color:#e8613a;-webkit-text-stroke:0}
+#tut .tutSub{font-size:20px;color:#6a5a66;margin-top:4px}
+@keyframes tutPulse{0%,100%{opacity:.55}50%{opacity:1}}

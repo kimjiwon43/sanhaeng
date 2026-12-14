@@ -11,6 +11,7 @@ Screens.register('play', {
  <div id="banner"></div>
  <div id="forkUi"><div class="forkB l">↑ 위로 쓸기<small>계단 지름길 · 빠르지만 체력이 많이 들어요</small></div><div class="forkB r">↓ 아래로 쓸기<small>둘레길(기본) · 느리지만 도토리가 많아요</small></div></div>
  <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div>왼쪽 화면 탭 : 점프 (두 번 = 2단) &nbsp;·&nbsp; 오른쪽 화면 꾹 : 슬라이드</div></div>
+ <div id="tut"><div class="tutHalf"></div><div class="tutCard"><div class="tutHand">👆</div><div class="tutTitle"></div><div class="tutSub"></div></div></div>
  <div id="gateMsg"><div style="font-size:90px" id="gateIcon">${glyphSvg('⛓️', 90)}</div><p id="gateTxt"></p></div>
  <div id="restUi"></div>
  <div id="sortUi"></div>
@@ -199,7 +200,7 @@ function startPlay(mid, dk) {
   state.screen = 'play'; go('play');
   banner(`${m.name} · ${DIFF[dk].name}`, 2); if (dk === 'night') setTimeout(() => G && G.dk === 'night' && banner('🔦 헤드랜턴 불빛 앞만 보여요!', 2.2, '#c8d0ff'), 2100); else if (dk === 'dawn') setTimeout(() => G && G.dk === 'dawn' && banner('🌅 해 뜨기 전에 정상까지!', 2.2, '#ffd0a8'), 2100);
   $('#restUi').style.display = 'none'; $('#sortUi').style.display = 'none'; $('#forkUi').style.display = 'none'; $('#gateMsg').style.display = 'none'; $('#pauseOv').style.display = 'none';
-  { let seen = false; try { seen = localStorage.getItem('sanhaeng_app_hint') === '1'; } catch (e) { } if (!seen && !NOSAVE) { const h = $('#hint'); h.style.display = 'flex'; setTimeout(() => h.style.display = 'none', 2800); try { localStorage.setItem('sanhaeng_app_hint', '1'); } catch (e) { } } }
+  tutHide(); { let seen = tutDone('jump'); try { seen = seen || localStorage.getItem('sanhaeng_app_hint') === '1'; } catch (e) { } if (!seen && !NOSAVE) { const h = $('#hint'); h.style.display = 'flex'; setTimeout(() => h.style.display = 'none', 2800); try { localStorage.setItem('sanhaeng_app_hint', '1'); } catch (e) { } } }
   const mk = $('#mkRest'); mk.style.left = `calc(14px + (100% - 28px) * ${BAL.restPos})`;
   /* HUD: 도토리 → 수입(원) + 들고 있는 분리수거/분실물 */
   const p0 = document.querySelector('#hudRow .pill');
@@ -350,7 +351,33 @@ function chooseFork(c) {
   sfx('click');
 }
 /* ===== 업데이트 ===== */
+/* ===== 튜토리얼: 처음 만나는 장애물 앞에서 시간을 늦추고 "해 보세요"를 보여 준다. 한 번 해내면 다시 안 나온다. ===== */
+const TUT_STEPS = {
+  jump: { half: 'l', hand: '👆', title: '탭해서 점프!', sub: '화면 왼쪽을 톡 눌러요', done: () => G.jumps >= 1 || G.z > 4 },
+  dbl:  { half: 'l', hand: '👆👆', title: '공중에서 한 번 더!', sub: '점프 중에 왼쪽을 또 탭하면 2단 점프', done: () => G.jumps >= 2 },
+  slide:{ half: 'r', hand: '👇', title: '꾹 눌러 슬라이드!', sub: '화면 오른쪽을 누르고 있어요', done: () => G.sliding }
+};
+function tutDone(k) { try { return (localStorage.getItem('sanhaeng_tut') || '').split(',').includes(k); } catch (e) { return false; } }
+function tutMark(k) { try { const a = (localStorage.getItem('sanhaeng_tut') || '').split(',').filter(Boolean); if (!a.includes(k)) a.push(k); localStorage.setItem('sanhaeng_tut', a.join(',')); } catch (e) { } }
+function tutShow(k) { const T = TUT_STEPS[k], el = $('#tut'); if (!el) return; el.className = 'on ' + T.half; el.querySelector('.tutHand').textContent = T.hand; el.querySelector('.tutTitle').textContent = T.title; el.querySelector('.tutSub').textContent = T.sub; el.style.display = 'block'; }
+function tutHide() { const el = $('#tut'); if (el) { el.style.display = 'none'; el.className = ''; } }
+function tutorialTick(rdt) {
+  if (NOSAVE || !G || G.phase !== 'run') { if (G && G.tutK) { G.tutK = null; G.ts = 1; tutHide(); } return; }
+  if (G.tutK) {                                                       /* 진행 중: 시간은 느리게, 해내면 풀어 준다 */
+    const T = TUT_STEPS[G.tutK]; G.tutT += rdt; G.ts = 0.1;
+    if (T.done() || G.tutT > 7) { if (T.done()) { tutMark(G.tutK); popText(G.px, gY(G.px) - 150, '잘했어요!', '#ffe27a'); sfx('coin'); } G.tutK = null; G.ts = 1; tutHide(); }
+    return;
+  }
+  if (G.tutCool > 0) { G.tutCool -= rdt; return; }
+  const ob = G.st.obs.find(o => !o.hit && o.x + o.w / 2 > G.px && o.x - o.w / 2 - G.px < 330 && o.x - o.w / 2 - G.px > 60);
+  if (!ob) return;
+  const ov = ob.k === 'branch' || ob.k === 'frost', want = ov ? 'slide' : (tutDone('jump') ? (tutDone('dbl') ? null : (ob !== G.tutOb ? 'dbl' : null)) : 'jump');
+  if (!want || tutDone(want)) return;
+  if (want === 'dbl' && G.hp < 1) return;
+  G.tutK = want; G.tutT = 0; G.tutOb = ob; G.tutCool = 2; G.ts = 0.1; tutShow(want);
+}
 function updatePlay(rdt) {
+  tutorialTick(rdt);
   if (!G || G.paused) return;
   const dt = rdt * G.ts; G.t += dt; const st = G.st, ST = G.ST, S = G.S;
   if (G.bannerT > 0) { G.bannerT -= rdt; if (G.bannerT <= 0) $('#banner').style.display = 'none'; }
@@ -952,7 +979,7 @@ addEventListener('mousemove', e => { if (e.buttons && now_() - Math.max(IN.lastP
 addEventListener('mouseup', e => inputUp('m', false), CAP);
 /* 입력 진단: 화면 아래 가운데에 "P(포인터) T(터치) M(마우스) X(취소) 점프" 누적 횟수를 작게 보여 준다. 탭할 때 이 숫자가 오르면 입력이 앱까지 도착한 것이다. */
 const inDbg = document.createElement('div'); inDbg.id = 'inDbg'; document.body.appendChild(inDbg);
-stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.7 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
+stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.8 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };
