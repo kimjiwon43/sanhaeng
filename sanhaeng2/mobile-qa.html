@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><title>북한산 모바일 QA</title>
+<style>iframe{border:none}pre{white-space:pre-wrap}</style>
+<pre id="results"></pre><iframe width="390" height="844"></iframe>
+<script>
+const f=document.querySelector('iframe'),out=document.querySelector('pre');
+const log=t=>out.textContent+=t+'\n';
+const runChecks=()=>{
+ if(key!=='san2.qa')throw Error('QA profile only');
+ const errors=[],scroll=[],check=(v,name)=>{if(!v)errors.push(name)};
+ const press=code=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:code,code,bubbles:true}));
+ const click=id=>ui.querySelector('[data-id="'+id+'"]').click();
+ const ptr=kind=>canvas.dispatchEvent(new PointerEvent('pointer'+kind,{pointerType:'touch',pointerId:7,clientX:innerWidth*.65,clientY:innerHeight*.65}));
+ const stub=canvas.setPointerCapture;canvas.setPointerCapture=()=>{};
+ save.sound=false;delete save.trip;start();
+ ptr('down');ptr('cancel');check(!aim&&!fly,'cancel');
+ ptr('down');window.dispatchEvent(new Event('blur'));check(mode==='pause'&&!aim,'blur');
+ click('resume');ptr('up');check(mode==='play'&&!fly,'stale release');
+ for(let i=0;i<7;i++)press('ArrowRight');
+ press('Space');check(!!fly,'keyboard');press('Escape');check(mode==='pause','pause in flight');
+ press('Escape');check(mode==='play','resume');
+ for(let i=0;i<55;i++)update(1/60);
+ check(run.i===1,'keyboard landing');canvas.setPointerCapture=stub;
+ const saved=JSON.parse(localStorage.getItem(key));check(saved.trip.run.i===1,'persist');
+ const score=run.score;run.i=0;restoreTrip();check(run.i===1&&run.score===score,'restore');
+ const timings=[];
+ for(let i=0;i<80;i++){
+   const t=performance.now();update(1/60);now+=1/60;render();
+   if(i>=10)timings.push(performance.now()-t)
+ }
+ timings.sort((a,b)=>a-b);
+ const audit=name=>{
+   const nodes=[...ui.querySelectorAll('button')],panel=ui.querySelector('.panel');
+   if(panel&&panel.scrollHeight>panel.clientHeight+1)scroll.push(name);
+   if(ui.scrollWidth>innerWidth+1||panel&&panel.scrollWidth>panel.clientWidth+1)errors.push(name+' overflow');
+   nodes.forEach((b,i)=>{
+     b.scrollIntoView({block:'nearest'});
+     const r=b.getBoundingClientRect();
+     check(r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,name+' clipped '+b.dataset.id);
+     for(const s of nodes.slice(i+1).map(x=>x.getBoundingClientRect()))check(Math.min(r.right,s.right)-Math.max(r.left,s.left)<1||Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top)<1,name+' overlap')
+   })
+ };
+ return {errors,scroll,timing:[timings[35],timings[66]].map(x=>x.toFixed(2)),inspect:()=>{
+   resize();Object.assign(save,{wins:5,seorakWins:1,hallaWins:1,jiriWins:1,wolWins:1});delete save.trip;
+   run.gear={boots:3,rope:3,pouch:3};run.charges=[3,3,3];
+   for(const name of ['home','quests','boss','goals','album','town','store','routes','trek','sky','book','daily','hut','pets','shop','play','pause','path','power','lost','win','photo']){
+     screens(name);render();audit(name)
+   }
+   run.i=12;screens('camp');audit('camp');run.i=1;save.bonds.hare=1;screens('trek');click('trek-hare');audit('puzzle');screens('home')
+ }}
+};
+f.onload=async()=>{
+ const w=f.contentWindow;
+ try{
+   await w.document.fonts.ready;
+   log("Loaded");
+   const result=w.eval('('+runChecks.toString()+')()');
+   log('Input/save errors '+JSON.stringify(result.errors)+' · update/render CPU ms median/p95 '+result.timing);
+   for(const [x,y] of [[320,568],[360,740],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430]]){
+     f.width=x;f.height=y;void f.offsetWidth;
+     result.errors.length=result.scroll.length=0;
+     result.inspect();
+     log(w.innerWidth+'x'+w.innerHeight+' '+(result.errors.join(',')||'PASS')+' scroll '+result.scroll.join(','))
+   }
+ }catch(e){log(e.stack)}
+};
+f.src='/?qa';
+</script>

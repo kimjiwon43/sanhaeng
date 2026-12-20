@@ -1,0 +1,19 @@
+.hikeMap{--leaf:#71c176;--soil:#386c51;--path:#967355}
+.terrain1{--leaf:#e9ffff;--soil:#4c7598;--path:#597490}
+.terrain2{--leaf:#91db65;--soil:#22746b;--path:#565165}
+.terrain3{--leaf:#ffae44;--soil:#a04a32;--path:#81513b}
+.terrain4{--leaf:#af9dff;--soil:#513d83;--path:#514671}
+.hikeMap p{font-size:14px;margin:6px auto;word-break:keep-all}
+.hikeMap small{display:block;color:#ffe188;min-height:28px}
+.hikeMap h2{font-size:19px}
+.maze{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:min(100%,260px);margin:8px auto}
+.maze button{aspect-ratio:1;min-height:0;padding:0;margin:0;background:var(--path);font-size:21px;box-shadow:inset 0 -4px #25152855;border:2px solid #1b253b;color:#ffe06a;border-radius:6px}
+.maze button:disabled{opacity:1}
+.maze button:enabled{border-color:#98ffe2;background:#247862}
+.maze button.gold{background:#e07727;border-color:#ffe86a}
+.maze button.cave{color:#a5f7ff;background:#393061}
+.maze canvas{position:static;width:85%;height:auto;vertical-align:middle}
+.maze .pine{background:var(--soil)}
+.maze .pine:before{content:'';display:block;margin:auto;width:70%;height:80%;background:var(--leaf);clip-path:polygon(40% 0,60% 0,60% 18%,75% 18%,75% 35%,87% 35%,87% 52%,75% 52%,75% 63%,100% 63%,100% 86%,58% 86%,58% 100%,42% 100%,42% 86%,0 86%,0 63%,25% 63%,25% 52%,13% 52%,13% 35%,25% 35%,25% 18%,40% 18%)}
+.hikeMap footer{display:flex;gap:6px}
+@media(max-height:500px) and (min-width:520px){.panel.hikeMap{display:grid;grid-template-columns:1fr 228px;gap:8px;align-items:center}.maze{grid-column:2;grid-row:1/3;margin:0}}

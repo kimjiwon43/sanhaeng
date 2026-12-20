@@ -1,0 +1,298 @@
+<meta charset="utf-8"><style>*{margin:0;border:0}iframe{width:100vw;height:100vh}</style><iframe src="/?qa"></iframe>
+<script>
+const f=document.querySelector('iframe');
+f.onload=()=>setTimeout(()=>{
+ const w=f.contentWindow,d=w.document; const [width,height]=location.hash==='#qaWide'?[844,390]:location.hash==='#qaSmall'?[320,667]:[390,844];f.style.width=width+'px';f.style.height=height+'px';
+ try{
+ const test=['#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
+ if(test==='home')return;
+ const log=w.eval(`(()=>{
+ resize();Object.assign(save,{nuts:0,hut:0,bird:false,wins:0,flags:[],tools:null,bonds:null,wood:0,ore:0,pet:'',equipped:'',built:0});Village.init();const out=[],click=id=>ui.querySelector('[data-id="'+id+'"]').click();
+ const back=()=>{if(mode!=='town')click('town');click('home')};
+ const walk=i=>{
+   let next,t=performance.now(),raf=window.requestAnimationFrame;
+   window.requestAnimationFrame=fn=>{next=fn};
+   try{
+     click('town');ui.querySelectorAll('footer button')[i].click();
+     for(let f=0;mode==='town'&&f<75;f++)next(t+=50);
+     if(mode!==['hut','shop','pets','store','routes'][i])throw Error('walk'+i+' '+mode);
+   }finally{window.requestAnimationFrame=raf}
+ };
+ const hut=()=>{if(mode==='home'||mode==='win')walk(0);else click('hut')};
+ const check=(x,t)=>{if(!x)throw Error(t);out.push(t)};
+ const ptr=(kind,x)=>canvas.dispatchEvent(new PointerEvent('pointer'+kind,{pointerType:'touch',isPrimary:true,pointerId:101,clientX:(W/2+x)*S,clientY:innerHeight*.8}));
+ canvas.setPointerCapture=()=>{};
+ delete save.trip;delete save.daily;localStorage.removeItem(key);if('${test}'==='town'){click('town');return 'town'}click('routes');click('start');
+ if('${test}'==='play')return 'play';
+ const step=()=>{for(let i=0;i<54&&mode==='play';i++)update(1/60);render()};
+ const jump=x=>{ptr('down',0);ptr('move',x);ptr('up',x);step()};
+ ptr('down',4);ptr('cancel',4);check(!aim,'cancel');
+ click('pause');check(mode==='pause','pause');click('resume');
+ for(let j=0;j<4;j++)jump(-185);
+ check(mode==='lost','rescue');click('retry');
+ jump(69);click('pause');back();click('continue');check(run.i===1,'resume');
+ ptr('down',-37);ptr('up',-37);for(let j=0;j<27;j++)update(1/60);
+ ptr('down',80);ptr('up',80);step();check(run.i===3,'buffer');
+ const goal=arrival();ptr('down',goal+55);ptr('up',goal+55);update(.18);
+ const before=airPosition(fly.t);ptr('down',goal);ptr('up',goal);
+ check(fly.glide&&Math.abs(fly.end-goal-13)<.01&&before[0]===airPosition(fly.t)[0],'glide');
+ ptr('down',goal+80);ptr('up',goal+80);step();check(run.i===4,'single');
+ jump(arrival());jump(arrival());const nuts=run.nuts;
+ ptr('down',arrival());ptr('up',arrival());update(.2);ptr('down',fly.end);step();
+ check(run.flowers===1&&run.nuts>=nuts+6,'flower');
+ click('pause');click('abandon');click('routes');click('start');
+ function finale(){
+   const k=course(run);
+   for(let j=0;j<18;j++){
+     if(j===5&&'${test}'==='ridge'){render();return 'preview'}
+     
+     if(j===7){click('pause');back();click('continue')}
+     const b=run.levels[run.i+1];
+     if(lift()){ptr('down',0);ptr('up',0);update(.18);ptr('down',0);ptr('up',0);step()}
+     else if(b.bridge||b.fork){
+       const x=b.fork||pos(run.i+1,clock)+bell(b);ptr('down',x);ptr('up',x);step()
+     }else jump(arrival()-drift());
+     if(run.i!==Ridge.base(run)+j+1)throw Error('ridge'+k+' '+j)
+   }
+   if('${test}'==='event')return 'preview';
+   check(mode==='boss','boss'+k);
+   click('boss-home');click('continue');
+   for(let j=0;j<90&&mode==='boss';j++)click('boss-'+Boss.hint());
+   check(run.seals===6&&save.ridges[k]===6,'ridge'+k)
+ }
+ for(const route of ['forest','cliff']){
+  for(let j=0;j<36;j++){
+   if(j===34&&'${test}'==='peak')return 'peak';if(j===8&&'${test}'==='ring')return 'ring';if(mode==='path'){
+     click('explore');
+     for(let turn=0;turn<100&&!run.maps[12].done;turn++)click('trail-'+Explore.hint());
+     check(run.maps[12].done&&save.rare[0]>=1,'explore');click('trail-back');
+     click('camp');
+     if('${test}'==='camp')return 'camp';
+     const startWood=run.wood;
+     for(let t=0;t<5;t++){
+       const site=run.camps[12];site.phase=Math.asin((site.targets[t]*1.2-60)/59);click('strike')
+     }
+     click('leave-camp');check(run.wood===startWood+5&&!ui.querySelector('[data-id=camp]'),'timing');click(route)
+   }
+   if(mode==='power')click(route==='forest'?'boots':'bag');
+   if(j===25&&route==='forest'){
+     const old=[run.hp,run.rope];run.hp=1;run.rope=0;miss();
+     check(run.evacuated&&run.hp===1&&run.rope===1,'support');[run.hp,run.rope]=old
+   }
+   if(j===8&&route==='forest'){
+     const baseRate=ropeRate();clock=run.land+Math.PI/2/baseRate;jump(0);
+     check(assist()===1&&ropeRate()<baseRate,'assist')
+   }
+   if(grip())clock=run.land+Math.PI/ropeRate();const end=pos(j+1,clock+flightTime)-drift();
+   if(bloom(j)){
+     ptr('down',end);ptr('up',end);update(.16);ptr('down',fly.end);ptr('up',fly.end);
+     if(j===6&&'${test}'==='glide'){update(.15);requestAnimationFrame=()=>{};render();return 'glide'}
+     step();if(j===28)check(run.flowers===3,'allFlowers');continue
+   }
+   if(route==='forest'&&rescueAt(j+1)){
+     const tx=pos(j+1,clock)+rescueAt(j+1).offset;
+     ptr('down',tx);ptr('up',tx);step();continue
+   }
+   jump(end+(j===5?run.levels[6].star*(run.levels[6].w/2-11):0));if(j===5)check(run.stars===1,'star');if(j===8)check(!assist(),'reset');
+   if(run.i!==j+1)throw Error(j+' '+mode);
+  }
+ if(finale()==='preview')return 'ridge';
+  if(route==='forest')check(run.rescued.length===3&&(save.patrolFlags&1),'bukhanPatrol');
+  check(mode==='win'&&save.wins>0&&save.flags.includes(3),route);
+  click('photo');click('win');hut();
+  if(save.hut===0){
+    click('build');hut();click('shop');
+    const before=save.nuts;click('make-boots');check(save.equipped==='boots'&&save.nuts===before-12,'craft');
+    click('pets');click('pet-tit');check(save.pet==='tit','select');
+    back();
+  }else back();
+  if(route==='forest'){click('routes');click('start')}
+ }
+ hut();
+ const stockBefore=JSON.stringify(save);click('preview');check(JSON.stringify(save)===stockBefore&&ui.innerText.includes('미리보기'),'preview');hut();
+ if('${test}'==='village')return 'hut';
+ click('pets');if('${test}'==='pets')return 'pets';
+ check(save.bonds.fox&&save.bonds.hare&&save.bonds.tit===3,'bonds');
+ click('shop');if('${test}'==='shop')return 'shop';
+ click('make-boots');check(save.tools.boots===2,'upgrade');back();
+ check(JSON.parse(localStorage.getItem(key)).hut===1&&save.bird,'persist');
+ click('daily');click('night');
+ for(let j=0;j<36;j++){
+   if(mode==='path')click('cliff');if(mode==='power')click('wind');
+   if(grip())clock=run.land+Math.PI/ropeRate();
+   if(j===1&&'${test}'==='night')return 'night';
+   if(bloom(j)){
+     const x=arrival();ptr('down',x);ptr('up',x);update(.2);ptr('down',x);ptr('up',x);step()
+   }else if(j===7){const x=pos(8,clock);ptr('down',x);ptr('up',x);check(Math.abs(fly.end-arrival())<.01,'tracking');step()}
+   else jump(isLight(j+1)?lightX(j+1,clock+flightTime):arrival());
+   if(j===4){click('pause');back();click('continue');check(run.night&&run.lights===2,'nightResume')}
+ }
+ check(mode==='win'&&save.lights===9&&run.flowers===3,'nineLights');hut();back();
+ let xs;
+ for(let k=0;k<2;k++){
+   click('daily');click('challenge');const layout=run.levels.map(l=>l.x).join(',');
+   if(k)check(layout===xs,'seed');xs=layout;
+   for(let j=0;j<36;j++){
+     if(mode==='path')click('cliff');if(mode==='power')click('wind');
+     if(grip())clock=run.land+Math.PI/ropeRate();
+     jump(pos(j+1,clock+flightTime)-drift())
+   }
+   check(mode==='win'&&!!run.firstDaily===!k&&!save.trip,'daily'+k);
+   hut();back()
+ }
+ Object.assign(save,{nuts:5000,wood:500,ore:500});
+ for(let i=0;i<5;i++){hut();click('build');render()}
+ check(save.hut===3&&save.built===3,'town');
+ hut();if('${test}'==='room')return 'room';click('shop');
+ for(const id of ['boots','rope','pouch']){
+  for(let i=save.tools[id];i<3;i++)click('make-'+id);
+  check(save.tools[id]===3,'max'+id)
+ }
+ for(const k of ['boots','rope','pouch'])click('mod-'+k);
+ if('${test}'==='smith')return 'smith';
+ click('equip-boots');check(save.slots.length===2,'unequip');click('equip-boots');click('equip-pouch');click('equip-pouch');
+ click('pets');click('pet-fox');back();click('routes');click('start');render();
+ check(run.charges.join(',')==='3,3,3','kit');
+ click('skill-1');click('skill-2');click('skill-0');step();
+ check(run.i===1&&run.charges.join(',')==='2,2,2','actions');
+ if('${test}'==='skills')return 'skills';
+ click('pause');back();click('continue');check(run.magnet===6&&run.anchor===4,'activeRestore');
+ for(let i=1;i<6;i++)jump(arrival());
+ check(run.rescued.length===1&&run.stars===1,'magnet');
+ check(run.pet==='fox'&&run.tool==='pouch'&&run.rank===3,'loadout');
+ click('pause');click('abandon');
+ if('${test}'==='follow'){click('town');return 'follow'}walk(1);back();const oldNuts=save.nuts;delete save.greet;walk(2);back();walk(2);check(save.nuts===oldNuts+8,'giftOnce');back();walk(3);if('${test}'==='wares')return 'wares';
+ const ores=save.ore;click('buy-ore');check(save.ore===ores+3,'materials');
+ const money=save.nuts;click('buy-cord');click('buy-tea');click('buy-snack');check(save.supplies.length===2,'capacity');click('refund-tea');
+ check(save.nuts===money-18&&save.pack==='cord','purchase');back();walk(4);click('seorak');
+ check(!save.pack&&run.pack==='cord'&&run.seorak,'walk5');
+ for(let j=0;j<42;j++){
+   if(mode==='path')click('forest');if(mode==='power')click('wind');
+   if(j===4&&'${test}'==='rescue'||j===3&&'${test}'==='fall'||j===38&&'${test}'==='snow')return 'vista';
+   if(grip())clock=run.land+Math.PI/ropeRate();
+   if(lift()){
+     if(j===3){jump(arrival());step();step();check(!fly&&run.i===j,'retryLift')}
+     const second=()=>{if([3,13,29].includes(j))document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}));else{ptr('down',163);ptr('up',163)}};
+     second();for(let n=0;n<(j===13||j===37?72:j===9?1:14);n++)update(1/60);
+     if(j===13){click('pause');click('resume')}
+     second();step();check(!fly&&run.i===j+1,'lift'+j)
+   }else if(rescueAt(j+1)){
+     const tx=pos(j+1,clock)+rescueAt(j+1).offset;
+     ptr('down',tx);ptr('up',tx);step()
+   }else jump(arrival());
+   if(run.i!==j+1)throw Error('seorak '+j+' '+mode);
+   if(j===15){click('pause');back();click('continue');check(run.seorak&&run.i===16,'restore42')}
+ }
+ finale();
+ check(run.rescued.length===3&&(save.patrolFlags&2),'patrol');check(mode==='win'&&save.seorakWins&&height(run.i)===1708,'summit42');click('photo');render();
+ click('win');click('routes');click('season3');click('halla');
+ for(let j=0;j<45;j++){
+  if(mode==='path')click('cliff');if(mode==='power')click('wind');
+  if(grip())clock=run.land+Math.PI/ropeRate();
+  if(grove())clock=run.land+.36;
+  if(j===32&&'${test}'==='winter')return 'winter';
+  if(j===2&&'${test}'==='jeju'||j===42&&'${test}'==='lake')return 'view';
+  jump(arrival());
+  if(run.i!==j+1)throw Error('halla'+j);
+  if(j===20){click('pause');back();click('continue');check(run.halla&&run.i===21,'resume31')}
+ }
+ finale();
+ check(run.season===3&&run.weather===3,'winter');check(mode==='win'&&save.hallaWins&&run.citrus===7&&save.bonds.deer&&height(run.i)===1947,'halla45');
+ click('photo');render();click('win');walk(2);click('pet-deer');delete save.playDate;const xp=save.bonds.deer;click('playfriend');click('playfriend');check(save.pet==='deer'&&save.bonds.deer===xp+1,'deer');
+ if('${test}'==='deer'){click('town');return 'deer'}
+ back();click('routes');click('start');check(run.pet==='deer'&&limit()===3.5,'perk');
+ click('pause');click('abandon');click('routes');click('jiri');
+ for(let j=0;j<48;j++){
+   if(mode==='path')click('cliff');if(mode==='power')click('wind');
+   if(j===2&&'${test}'==='jiri'||j===46&&'${test}'==='peak32')return 'vista';
+   if(grip())clock=run.land+Math.PI/ropeRate();
+   const b=run.levels[j+1];jump(b.fork||arrival());
+   if(run.i!==j+1)throw Error('jiri'+j);
+   if(j===17){click('pause');back();click('continue');check(run.jiri&&run.honey===4,'resume32')}
+ }
+ finale();
+ check(mode==='win'&&save.jiriWins&&run.honey===10&&height(run.i)===1915&&save.bonds.bear,'summit48');
+ click('photo');render();click('win');walk(2);click('pet-bear');delete save.honeyDate;
+ const total=save.nuts;click('honey');click('honey');check(save.nuts===total+10&&save.pet==='bear','apiary');
+ if('${test}'==='bear'){click('town');return 'bear'}
+ back();click('routes');click('wol');
+ for(let j=0;j<39;j++){
+   if(mode==='path')click('cliff');if(mode==='power')click('wind');
+   if(grip())clock=run.land+Math.PI/ropeRate();
+   const b=run.levels[j+1];
+   if(j===36&&'${test}'==='moon')return 'moon';
+   if(b.bridge){const u=pos(j+1,clock)+bell(b);ptr('down',u);ptr('up',u);step()}
+   else jump(arrival());
+   if(run.i!==j+1)throw Error('wol'+j);
+   if(j===18){click('pause');back();click('continue');check(run.wol&&run.feat===5,'save33')}
+ }
+ finale();
+ check(mode==='win'&&save.wolWins&&save.medals[4]===10&&height(run.i)===809&&save.bonds.owl,'summit39');
+ click('photo');render();click('win');walk(2);click('pet-owl');delete save.starDate;
+ const ore=save.ore;click('observe');click('observe');check(save.ore===ore+2&&save.pet==='owl','owl');
+ if('${test}'==='owl'){click('town');return 'owl'}
+ click('story-owl');if('${test}'==='story')return 'story';
+ const nuts0=save.nuts;click('gift-owl-0');check(save.nuts===nuts0+3,'story');click('pets');back();click('book');click('album');
+ check(Object.keys(save.album).length>=5,'pics');if('${test}'==='album')return 'album';
+ click('pic'+Object.keys(save.album)[0]);check(ui.querySelector('img').src.startsWith('data:image'),'openpic');click('album');click('book');click('goals');click('claim2');check(save.claimed[2],'reward');click('ending');render();check(save.ended,'ending');if('${test}'==='ending')return 'end';
+ click('town');ui.querySelector('#dress').click();ui.querySelector('[data-decor="1"]').click();check(save.garden[2]===1,'garden');ui.querySelector('.done').click();
+ screens('town');click('quests');if('${test}'==='requests')return 'requests';
+ const wood0=save.wood;click('request0');Quests.act('request0');check(save.wood===wood0+2&&save.requests[0].done===1,'quests');
+ screens('routes');click('trek');click('trek-hare');click('trek-reset');
+ check(ui.querySelectorAll('.trekGrid button').length===16,'trek');
+ if('${test}'==='trek')return 'trek';
+ click('trek-list');click('trek-back');
+ screens('pets');click('trek');click('trek-back');check(mode==='pets','trekReturn');click('trek');
+ for(const pet of ['hare','tit','fox','deer','bear','owl']){
+   const old=save.treks?.[pet]||0;
+   click('trek-'+pet);
+   for(let round=0;round<3;round++){
+     const tiles=[...ui.querySelectorAll('.trekGrid button')];
+     const start=tiles.findIndex(t=>t.querySelector('canvas')),end=tiles.findIndex(t=>t.querySelector('strong'));
+     const q=[[start]],seen=new Set([start]);
+     for(const path of q){
+       const u=path.at(-1);
+       if(u===end){path.slice(1).forEach(i=>click('step-'+i));break}
+       tiles.forEach((t,i)=>{
+         if(seen.has(i)||t.querySelector('i'))return;
+         const x=Math.abs(u%4-i%4),y=Math.abs((u>>2)-(i>>2));
+         if(({hare:x*y===0&&x+y<=2,tit:y===1&&x<=1,fox:x+y===1,deer:x+y===1||x*y===4,bear:x===1&&y<=1,owl:x*y===2})[pet]){
+           seen.add(i);q.push([...path,i])
+         }
+       })
+     }
+   }
+   check(save.treks?.[pet]===old+1,'walk-'+pet);click('trek-list')
+ }
+ screens('goals');const balance=save.nuts;click('claim10');click('claim11');Journal.act('claim11');check(save.claimed[10]&&save.claimed[11]&&save.nuts===balance+60,'prizes');
+ click('epilogue');render();check(mode==='epilogue'&&ui.textContent.includes('여섯 갈래'),'after');
+ if('${test}'==='epilogue')return 'epilogue';
+ if('${test}'==='festival'){save.hut=3;save.built=3;screens('town');return 'festival'}
+ for(let k=0;k<5;k++){
+   screens('routes');click('sky');click('sky'+k);
+   const total=Ridge.base(run);
+   for(let j=0;j<total;j++){
+     if(mode==='path')click('cliff');
+     if(mode==='power')click('boots');
+     if(grip())clock=run.land+Math.PI/ropeRate();
+     if(k===0&&j===7&&'${test}'==='sky'){render();return 'sky'}
+     const b=run.levels[j+1];
+     if(lift()){
+       ptr('down',0);ptr('up',0);update(.19);ptr('down',0);ptr('up',0);step()
+     }else if(b.star){
+       const x=pos(j+1,clock)+b.star*(b.w/2-11);
+       ptr('down',x);ptr('up',x);step();
+       if(!run.combo)throw Error('star combo '+k+' '+j)
+     }else jump(arrival()-drift());
+     if(run.i!==j+1)throw Error('sky step '+k+' '+j)
+   }
+   finale();
+   check(mode==='win'&&save.sky[k]===8,'sky'+k)
+ }
+ screens('goals');click('claim12');check(save.claimed[12],'skyReward');
+ return innerWidth+'x'+innerHeight+' '+out.join(' ');
+ })()`);
+ document.body.dataset.result=log
+ }catch(e){document.body.dataset.error=e.message}
+},650)
+</script>

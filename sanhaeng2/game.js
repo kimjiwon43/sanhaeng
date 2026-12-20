@@ -1,0 +1,738 @@
+'use strict';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),ui=document.querySelector('#ui'),bg=new Image();
+bg.src='ridges.png';
+let queue=null,W,H,S,mode='home',now=0,clock=0,run,aim,fly,toast=0,fx=[],face=1,ac,beat=0,seq=0;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),key=location.search==='?qa'?'san2.qa':'san2.bukhan.1';
+let save={nuts:0,hut:0,wins:0,best:0,bird:false,sound:true,flags:[],records:[]};
+try{Object.assign(save,JSON.parse(localStorage.getItem(key)))}catch{}
+Village.init();
+let volatile=false;
+function store(){try{localStorage.setItem(key,JSON.stringify(save))}catch{volatile=true}}
+function resize(){
+ const w=innerWidth,h=innerHeight;
+ S=Math.min(w/400,h/670);W=Math.round(w/S);H=Math.round(h/S);
+ canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
+ aim=null;queue=null;
+}
+resize();addEventListener('resize',resize);
+function unlock(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
+function ping(n,d=.22,v=.055,delay=0){
+ if(!ac||!save.sound)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+ o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.01)
+}
+function music(){
+ if(now<beat||!ac||!save.sound)return;
+ beat=now+(mode==='play'?.36:.49);
+ const i=seq++%16,root=mode==='play'&&run.night?-5:mode==='play'&&run.i>=24?5:0;
+ if(i%4===0)ping([48,45,41,43][i/4]+root,1,.032);
+ const note=(mode==='town'?[76,79,84,0,83,79,76,0,74,76,79,0,72,0,0,0]:mode==='play'&&run.wol?[69,74,76,81,0,79,76,0,72,76,79,84,0,81,79,0]:mode==='play'&&run.jiri?[67,71,74,78,79,0,74,0,71,74,76,79,83,79,0,0]:mode==='play'&&run.halla?[76,0,79,81,83,81,79,0,74,76,0,79,74,72,0,0]:mode==='play'&&run.seorak?[69,72,76,79,0,76,74,0,69,74,77,81,79,0,76,0]:[72,76,79,0,81,79,76,0,72,74,76,79,74,0,67,0])[i];if(note)ping(note+root,.51,.019)
+}
+const btn=(label,id,g=false)=>'<button data-id="'+id+'" class="'+(g?'gold':'')+'">'+label+'</button>';
+const row=(...b)=>'<div class=row>'+b.join('')+'</div>';
+const sound=()=>btn(save.sound?'소리 켬':'소리 끔','sound');
+const bar=(l,r)=>'<div id=bar>'+l+r+'</div>';
+const tag=s=>'<div class=tag>'+s+'</div>';
+const panel=(title,text,...buttons)=>'<div class=panel><h2>'+title+'</h2><p>'+text+'</p>'+buttons.join('')+'</div>';
+const cost=[18,40,70],names=['숲속 야영지','다람쥐 산장','도토리 카페','별빛 전망대'];
+const info=['작은 산장을 짓고 매번 안전줄 1개 추가','카페를 열고 출발 체력 1칸 추가','전망대를 세워 완등 보너스 +10','마을을 모두 완성했어요'];
+const topStep=(a=run)=>a?Ridge.base(a)+(a.ridge?18:0):36;
+const height=(i,a=run)=>{const k=course(a),lo=[120,230,750,420,100][k];return Math.round(lo+([836,1708,1947,1915,809][k]-lo)*i/topStep(a))};
+const lift=(i=run.i)=>run.seorak&&([3,9,13,21,29,37].includes(i)||Ridge.gate(run,i));
+const badges=[['북한산','속공',20],['설악산','금빛 도약',6],['한라산','감귤',7],['지리산','벌꿀',10],['월출산','풍경종',10]];
+const course=a=>a.wol?4:a.jiri?3:a.halla?2:a.seorak?1:0;
+function badgeLine(i,n){
+ const [name,task,max]=badges[i],stars=[.3,.65,1].filter(x=>n>=Math.ceil(max*x)).length;
+ return name+' '+task+' '+n+'/'+max+' '+ '★'.repeat(stars)+'☆'.repeat(3-stars)
+}
+const bell=b=>b.x>0?-32:32;
+const rescuePads={5:'hare',13:'tit',26:'fox'};
+function rescueAt(i){
+ if(!run?.patrol||!rescuePads[i])return null;
+ const b=run.levels[i];if(!b)return null;
+ return {id:rescuePads[i],offset:(b.x>0?-1:1)*(b.w/2-12),radius:13+Math.min(3,run.bond||0)}
+}
+const zone=i=>run.wol?(i<12?'영암 들녘':i<25?'구름다리':'천황봉'):run.jiri?(i<12?'지리산 계곡':i<30?'장터목':'천왕봉'):run.halla?(i<12?'제주 오름':i<27?'구상나무 숲':'백록담 능선'):run.seorak?(i<12?'설악 계곡':i<24?'울산바위':'대청봉'):i<12?'북한산성 숲길':i<24?'노적봉 바윗길':'백운대 암릉';
+const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const dailyLabel=()=>save.daily?.day===dayKey()?'오늘 '+save.daily.score+'점':'오늘의 도전';
+function randomStep(a){
+ a.seed=(Math.imul(1664525,a.seed)+1013904223)>>>0;
+ return a.seed/4294967296
+}
+function checkpoint(m){
+ if(!run||run.done)return;
+ save.trip={mode:m,clock,run:JSON.parse(JSON.stringify(run))};store()
+}
+function restoreTrip(){
+ const t=save.trip;if(!t)return;
+ run=JSON.parse(JSON.stringify(t.run));clock=t.clock;fly=null;fx=[];toast=0;
+ run.cam=run.i;run.land=clock;run.offset=0;
+ screens(t.mode)
+}
+// Eight deliberate edge landings, clear of mandatory rope and lift destinations.
+const constellations=[
+ [2,6,8,11,16,21,27,34],
+ [2,6,11,16,28,29,33,41],
+ [3,6,11,17,21,29,36,42],
+ [2,6,11,16,27,29,37,45],
+ [2,6,10,16,22,27,34,38]
+];
+function expeditionMenu(){
+ const wins=Journal.wins();
+ return panel('별길 원정','완등한 산에서 열려요. 움직이는 별 8개 중 6개를 모아 정상에 오르세요.<small>첫 성공 +40 · 여덟 별 완성 +30 도토리</small>',
+ ...badges.map(([name],k)=>wins[k]>0?btn(name+'　★ '+(save.sky?.[k]||0)+'/8'+(save.sky?.[k]>=6?'　완료':''),'sky'+k):'<small>'+name+' · 완등 필요</small>'),btn('돌아가기','routes'))
+}
+function screens(m){
+ if(m==='play'&&['path','power'].includes(mode))run.cam=run.i;
+ if(m==='trek'&&mode!=='trek')Trek.origin(mode);
+ mode=m;aim=null;queue=null;keyboard=0;
+ ui.dataset.mode=m;
+ if(['path','power'].includes(m))run.cam=run.i;
+ if(['play','path','power'].includes(m)){Journal.climate(run);checkpoint(m)}
+ let a=run,h=save.hut,n=save.nuts;
+ if(Journal.screen(m))return;
+ switch(m){
+ case 'home':
+ ui.innerHTML=bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot>'+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
+ case 'town':Town.enter();break;
+ case 'store':Kit.shop();break;
+ case 'quests':Quests.show();break;
+ case 'explore':Explore.show();break;
+ case 'camp':Camp.show();break;
+ case 'boss':Boss.show();break;
+ case 'trek':Trek.show();break;
+ case 'sky':ui.innerHTML=expeditionMenu();break;
+ case 'routes':
+ ui.innerHTML=save.trip?panel('진행 중인 산행',(save.trip.run.wol?'월출산':save.trip.run.jiri?'지리산':save.trip.run.halla?'한라산':save.trip.run.seorak?'설악산':'북한산')+' · '+height(save.trip.run.i,save.trip.run)+'m',btn('이어 오르기','continue',true),btn('산행을 포기하고 새로 선택','discard'),btn('마을로','town')):
+ panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',btn('북한산 · 백운대 836 m<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),btn('마을 산책','town'),btn('홈','home'));break;
+ case 'daily':
+ ui.innerHTML=panel('오늘의 북한산','매일 새 코스 · 로프 재도전 보정 없음\n당일 최고 점수를 여권에 남깁니다.\n오늘 첫 완등 보너스 +20 도토리'+(save.daily?.day===dayKey()?'<small>오늘 최고 '+save.daily.score+'점 · 보상 수령 완료</small>':'')+(save.trip?'\n시작하면 진행 중인 산행이 종료됩니다.':''),btn('오늘의 도전 시작','challenge',true),save.wins?btn('달빛 산행 · 반딧불 최고 '+(save.lights||0)+'/9','night'):'',btn('돌아가기','home'));break;
+ case 'hut':case 'pets':case 'shop':Village.show(m);break;
+ case 'book':
+ ui.innerHTML=panel('산행 여권','<small>다섯 봉우리의 기록</small>',row(btn('사진첩','album'),btn('도전 과제','goals')),Journal.ready()?btn('별빛 귀환 · 엔딩','ending',true)+(Journal.after()?btn('여섯 갈래의 봄 · 후일담','epilogue'):''):'', '<p>'+badges.map((_,i)=>badgeLine(i,save.medals?.[i]||0)).join('\n')+'\n\n구조대 깃발 · '+(save.patrolFlags&1?'★':'☆')+' 북한산 '+(save.patrolFlags&2?'★':'☆')+' 설악산 '+(save.patrolFlags&4?'★':'☆')+' 한라산 '+(save.patrolFlags&8?'★':'☆')+' 지리산 '+(save.patrolFlags&16?'★':'☆')+' 월출산\n천황봉 '+(save.wolWins||0)+'회\n천왕봉 '+(save.jiriWins||0)+'회 · 벌꿀 최고 '+(save.honeyBest||0)+'/10\n백운대 '+(save.wins-(save.seorakWins||0)-(save.hallaWins||0)-(save.jiriWins||0)-(save.wolWins||0))+'회 · 대청봉 '+(save.seorakWins||0)+'회\n백록담 '+(save.hallaWins||0)+'회 · 감귤 최고 '+(save.citrusBest||0)+'/7\n최고 점수 '+save.best+'  ·  별 '+(save.stars||0)+'개\n'+(save.bird?'박새와 친구가 되었어요':'박새를 만나 완등하면 동료가 돼요')+'\n'+['숲길','암벽','무실수','꽃길'].map((v,i)=>(save.flags.includes(i)?'★ ':'☆ ')+v).join('  ')+'<small>'+save.records.map(v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>')+'</small></p>',btn('돌아가기','home'));break;
+ case 'play':
+ ui.innerHTML=bar(tag('♥ '+a.hp+' · 줄 '+a.rope),'<div class=hud>'+(a.sky?'★ '+(a.stars||0)+'/8':a.night?'반딧불 '+a.lights+'/9':zone(a.i))+'  '+height(a.i)+'m<progress max='+topStep()+' value='+a.i+'></progress></div>'+'<button aria-label="일시정지" data-id="pause">Ⅱ</button>')+'<div id=tip></div><div id=foot>'+tag(Ridge.active(a,a.i)?Ridge.hint(a):a.sky&&a.levels[a.i+1]?.star?'별을 짧게 탭 · 키보드 A 후 ← → 로 조준':a.levels[a.i+1]?.bridge?'흔들다리 · 종이 있는 쪽 끝에 착지!':a.levels[a.i+1]?.fork?'벌꿀 '+a.honey+'/10 · 좁은 꿀단지 발판 +400점':grove()?'귤 '+a.citrus+'/7 · 수확! 표시가 뜨면 점프':rescueAt(a.i+1)?'구조 '+a.rescued.length+'/3 · '+(globalThis.matchMedia?.('(pointer:coarse)').matches?'동물을 탭하세요':'민트 선에 착지 (A 후 ← →)'):lift()?'두 번 탭 또는 스페이스 두 번 · 금색 +180':grip()?(assist()?'로프 속도 완화 · 초록에서 놓기':'로프 · 초록 구간에서 손을 떼세요'):isLight(a.i+1)?'민트빛 원에 착지 · 반딧불 +250점':a.i===0?'누른 채 좌우로 조준하고 놓아 점프':a.i===1?'금빛 중앙 5연속 착지 → 안전줄 +1':a.i===2&&sprint()?'금색 막대가 남을 때 중앙 착지 +100점':a.i===2?'빨간 발판에선 숫자가 끝나기 전에 점프':a.i===3?'점프 중 한 번 더 탭하면 방향 보정':bloom(a.i)?'꽃길 · 공중에서 발판을 다시 탭!':a.i===5?'가장자리의 별을 노리면 +300점':a.i===4?'민트 발판 중앙을 짧게 탭하면 자동 추적':('도토리 '+a.nuts+'　·　연속 '+a.combo+'　·　'+a.score+'점'))+'</div>'+Kit.bar();break;
+ case 'path':ui.innerHTML=panel(a.wol?'구름다리 갈림길':a.jiri?'계곡 갈림길':a.halla?'사라오름 갈림길':a.seorak?'단풍 계곡 갈림길':'산성 갈림길','현재 목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n필요한 재료에 맞춰 길을 골라요.',btn('솔숲길 · 넓은 발판 · 박새와 목재','forest',true),btn('화강암길 · 좁은 발판 · 여우와 광석','cliff'),Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):'');break;
+ case 'power':ui.innerHTML=panel(a.wol?'달빛 쉼터':a.jiri?'장터목 대피소':a.halla?'진달래밭 대피소':a.seorak?'설악 대피소':'노적봉 쉼터','마지막 암릉에는 옆바람이 불어요.\n정상까지 쓸 장비 하나를 골라요.',btn('등산화 · 착지 범위 확대','boots',true),btn('바람막이 · 돌풍 무시','wind'),btn('도토리 주머니 · 수집량 두 배','bag'),Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):'');break;
+ case 'pause':ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+'\n'+Village.loadout(a)+'\n목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n조준선을 발판 위에 맞춰 손을 떼세요.\n점프 중 탭 또는 ← → 로 한 번 보정\n꽃길 보정 착지 보상 · 세 번 성공 시 도장\nH 꿀길 조준 · 스페이스 자동 조준 · ← → 수동 조절\n마을에서 이어 오를 수 있어요.',btn('계속 오르기','resume',true),row(sound(),btn('마을로','town')),btn('이번 산행 포기','abandon'));break;
+ case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>',btn('다시 도전','retry',true),row(btn('마을 산책','town'),btn('홈','home')));break;
+ case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',btn('정상 사진 보기','photo',true),btn('다른 산 오르기','routes'),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
+ case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
+ }
+}
+ui.onclick=e=>{
+ const id=e.target.closest('button')?.dataset.id;if(!id)return;unlock();ping(76);if(mode==='play'&&/^skill-[0-2]$/.test(id)){Kit.use(+id.at(-1));return}
+ if(mode==='explore'&&Explore.act(id)||mode==='camp'&&Camp.act(id)||mode==='boss'&&Boss.act(id)||mode==='quests'&&Quests.act(id)||mode==='store'&&Kit.trade(id))return;
+ if((mode==='trek'&&Trek.act(id))||Journal.act(id)||Village.action(id))return;
+ if(/^sky[0-4]$/.test(id)){
+   const k=Number(id[3]);
+   if(!save.trip&&Journal.wins()[k]>0)start(false,false,k===1,k===2,k===3,k===4,true);
+   return
+ }
+ switch(id){
+ case 'sound':save.sound=!save.sound;store();screens(mode);break;
+ case 'discard':delete save.trip;store();screens('routes');break;
+ case 'wol':if(!save.trip)start(false,false,false,false,false,true);break;
+ case 'jiri':if(!save.trip)start(false,false,false,false,true);break;
+ case 'halla':if(!save.trip)start(false,false,false,true);break;
+ case 'seorak':if(!save.trip)start(false,false,true);break;
+ case 'start':start();break;
+ case 'continue':restoreTrip();break;
+ case 'night':if(save.wins)start(false,true);break;
+ case 'challenge':start(true);break;
+ case 'abandon':delete save.trip;store();screens('home');break;
+ case 'retry':start(!!run.day,!!run.night,!!run.seorak,!!run.halla,!!run.jiri,!!run.wol,!!run.sky);break;
+ case 'resume':screens('play');break;
+ case 'forest':case 'cliff':run.route=id;generate(13,24);screens('play');break;
+ case 'boots':case 'wind':case 'bag':run.power=id;generate(25,topStep());screens('play');break;
+ case 'download':{render();const a=document.createElement('a');a.download=run.wol?'Wolchulsan.png':run.jiri?'Jirisan.png':run.halla?'Hallasan.png':run.seorak?'Seoraksan.png':'Bukhansan.png';a.href=canvas.toDataURL();a.click();break}
+ default:screens(id);
+ }
+};
+function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=false,sky=false){
+ clock=0;keyboard=0;fly=null;fx=[];face=1;toast=0;
+ run={ridge:!daily&&!night,seals:0,sky,wol,feat:0,jiri,honey:0,halla,citrus:0,patrol:!daily&&!night,rescued:[],seorak,night,lights:0,day:daily?dayKey():0,seed:daily?dayKey():Math.floor(Math.random()*4294967296),i:0,hp:3+(save.hut>=2?1:0),rope:1+(save.hut>=1?1:0),nuts:0,score:0,max:0,combo:0,misses:0,cam:0,land:-1,levels:[{x:0,w:175}]};
+ run.phase=run.seed%3;Village.setup(run);Kit.prepare();generate(1,12);screens('play')
+}
+function generate(lo,hi){
+ const a=run,l=a.levels;
+ for(let i=lo;i<=hi;i++){
+   const hard=i>24||a.route==='cliff',safe=i===12||i===24||i===topStep();
+   const x=safe?0:i<4?(a.wol?[0,-67,102,-88]:a.jiri?[0,98,-72,113]:a.halla?[0,-92,52,-61]:[0,69,-37,80])[i]:clamp(l[i-1].x+(l[i-1].x>0?-1:1)*(75+randomStep(a)*95),-119,119);
+   l[i]={x,moss:a.jiri,basalt:a.halla,heath:a.halla&&i>=13&&i<=30,maple:a.seorak&&i<25,snow:a.seorak&&i>=25,star:[6,11,16,21,27,30,34].includes(i)?(i%2?1:-1):0,w:safe?155:i<4?108:hard?(i>24?76:74):94,moving:!safe&&!lift(i-1)&&i>4&&i%3===2,crack:!(a.halla&&i===30)&&!safe&&!lift(i)&&i>3&&i%5===0,bird:i===18&&a.route==='forest'&&!save.bird};
+   if(a.sky){
+     const index=constellations[course(a)].indexOf(i);
+     l[i].star=0;
+     if(index>=0){
+       Object.assign(l[i],{moving:true,x:clamp(x,-94,94),star:index%2?1:-1,w:88});
+     }
+   }
+   if(a.wol&&[3,8,11,14,17,21,25,30,33,37].includes(i)){
+     Object.assign(l[i],{bridge:true,moving:true,crack:false,star:0,w:100,x:clamp(x,-100,100)})
+   }
+   if(a.jiri&&[3,8,14,17,21,25,33,38,42,46].includes(i)){
+     l[i].fork=x>0?-112:112;l[i].moving=false;l[i].crack=false
+   }
+   Ridge.build(a,l[i],i)
+ }
+}
+const pos=(i,t)=>{const b=run.levels[i];return b.x+(b.bridge?Math.sin(t*1.55+i)*43:b.moving?Math.sin(t*1.8+i)*26:0)};
+// At fixed rings the safety line carries the squirrel up on a timed release.
+function grip(){return !!run&&((run.jiri?[9,22,31,39,43]:run.halla?[8,22,31,39,43]:run.seorak?[8,22,31,34,39]:[8,22,31,34]).includes(run.i)||(run.route==='cliff'&&[14,17,19].includes(run.i)))}
+function assist(){return run.day?0:Math.min(3,run.slips||0)}
+function ropeRate(){return (run.i<12?2.35:3.15)*(run.weather===1?.84:1)*(run.calm>run.i?.72:1)*(1-.11*assist())*(Kit.rank('rope')?1-.06*(Kit.rank('rope')+1):1)}
+function limit(){return 3+(run.weather===3?.65:0)+(Kit.has('tea')?1:0)+(run.pet==='deer'?.5*run.bond:run.pet==='hare'?.4*run.bond:0)}
+function tension(){return Math.sin((clock-run.land)*ropeRate())}
+const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
+let keyboard=0;
+const flightTime=.53;
+const grove=()=>run.halla&&([2,7,11,16,23,30,36].includes(run.i)||Ridge.gate(run,run.i));
+const ripe=()=>Math.sin(Math.max(0,clock-run.land-.24)*2.8);
+const canPick=()=>Math.abs(ripe())<=.61;
+
+function arrival(){
+ const i=run.i+1;
+ return pos(i,clock+flightTime);
+}
+function landingWidth(b){return b.w/2+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
+function feet(){
+ const elapsed=clock-run.land;
+ return pos(run.i,clock)+(run.offset||0)*Math.max(0,1-Math.max(0,elapsed-.12)/.28)**2
+}
+function inputX(e){return clamp(e.clientX/S-W/2,-190,190)}
+function launchOrBuffer(){
+ if(fly){queue={...aim,auto:!aim,released:true};aim=null}
+ else launch()
+}
+
+function target(){
+ // Lift pads are timing challenges. Their destination is fixed, including in wind.
+ if(lift())return arrival();
+ const raw=clamp((aim?.x??keyboard)+drift(),-190,190);
+ if(isLight(run.i+1)){
+   const beacon=lightX(run.i+1,clock+flightTime);
+   if(Math.abs(raw-beacon)<8)return beacon
+ }
+ const goal=arrival(),delta=raw-goal;
+ const next=run.levels[run.i+1];
+ if(next.fork&&aim?.quick&&Math.abs(aim.x-next.fork)<20)return next.fork;
+ if(aim?.quick&&next.bridge&&Math.abs(aim.x-pos(run.i+1,clock)-bell(next))<19)return goal+bell(next);
+ if(aim?.quick&&next.star){
+   const edge=next.star*(next.w/2-11);
+   if(Math.abs(aim.x-pos(run.i+1,clock)-edge)<=12)return goal+edge
+ }
+ const friend=rescueAt(run.i+1);
+ if(friend&&aim?.quick&&Math.abs(aim.x-pos(run.i+1,clock)-friend.offset)<14)return goal+friend.offset;
+ // A quick tap on the moving center tracks it. Dragging retains precise edge aim.
+ if(aim?.quick&&(run.levels[run.i+1].moving||Ridge.active(run,run.i))&&Math.abs(aim.x-pos(run.i+1,clock))<13)return goal;
+ return Math.abs(delta)<7?goal:raw
+}
+function launch(){
+ if(mode!=='play'||fly)return;
+ let x=feet(),end=target();
+ if(grip()){
+   const u=tension(),b=run.levels[run.i+1];
+   end=arrival()+u*b.w*.98;
+ }face=end<x?-1:1;
+ fly={x,end,t:0,quick:sprint()&&run.i>0&&clock-run.land<=1.15,fruit:grove()&&canPick(),lift:lift(),rope:grip(),time:clock+flightTime};aim=null;keyboard=0;ping(67);ping(74,.2,.04,.07)
+}
+// Keep the final quarter of flight for buffering the next jump.
+const sprint=()=>run.patrol&&!run.wol&&!run.jiri&&!run.halla&&!run.seorak;
+const bloom=i=>[6,18,28].includes(i);
+function glide(x){
+ if(!fly||fly.returning||fly.rope||fly.glide||fly.t>=.75)return;
+ fly.glide={start:fly.t,old:fly.end,boost:fly.lift?84*fly.t*fly.t:0};
+ if(!fly.lift)fly.end+=clamp(x-fly.end,-42,42);
+ ping(81,.18,.04);ping(86,.12,.04,.06)
+}
+function airPosition(k){
+ const {x,end,glide:g,rope}=fly;
+ const u=g?clamp((k-g.start)/(1-g.start),0,1):0;
+ const smooth=u*u*(3-2*u);
+ return [x+((g?g.old:end)-x)*k+(g?end-g.old:0)*smooth,
+ -120*k+(fly.lift&&!g?84*k*k:(g?.boost||0)*(1-smooth))-(rope?85:290)*k*(1-k)-26*Math.sin(u*Math.PI)**2]
+}
+canvas.onpointerdown=e=>{
+ if(fly?.returning)return;
+ if(mode==='play'&&fly?.lift){
+   if(e.button===0&&e.isPrimary!==false)glide(fly.end);
+   return
+ }
+ if(mode==='play'&&fly&&fly.t<.75&&e.button===0&&e.isPrimary!==false){glide(inputX(e));return}
+ if(mode!=='play'||(fly&&fly.t<.75)||queue||aim||e.button>0)return;
+ unlock();canvas.setPointerCapture(e.pointerId);
+ aim={id:e.pointerId,x:inputX(e),origin:inputX(e),down:clock}
+};
+canvas.onpointermove=e=>{if(aim?.id===e.pointerId)aim.x=inputX(e)};
+canvas.onpointerup=e=>{
+ if(aim?.id!==e.pointerId)return;
+ if(e.clientY<0||e.clientY>innerHeight){aim=null;return}
+ canvas.onpointermove(e);
+ aim.quick=clock-aim.down<.18&&Math.abs(aim.x-aim.origin)<5;
+ launchOrBuffer()
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(aim?.id===e.pointerId)aim=null};
+addEventListener('keydown',e=>{
+ if(mode==='camp'&&e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)Camp.act('strike');return}
+ if(mode==='play'&&/^Digit[123]$/.test(e.code)){if(!e.repeat)Kit.use(+e.code.at(-1)-1);return}
+ if(e.target.closest?.('button')&&e.code==='Space')return;
+ if(e.code==='Escape'&&['pause','play'].includes(mode)){screens(mode==='play'?'pause':'play');return}
+ if(fly?.returning)return;
+ if(mode==='play'&&fly?.lift){
+   if(e.code==='Space'){e.preventDefault();if(!e.repeat)glide(fly.end)}
+   return
+ }
+ if(mode==='play'&&fly&&fly.t<.75&&e.code==='Space'&&bloom(run.i)){
+   e.preventDefault();if(!e.repeat)glide(fly.end);return
+ }
+ if(mode==='play'&&fly&&fly.t<.75&&!e.repeat&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();glide(fly.end+(e.key==='ArrowLeft'?-20:20));return
+ }
+ if(mode!=='play'||(fly&&fly.t<.75)||queue||aim?.id!=null)return;
+ 
+ if(e.code==='KeyB'&&!fly&&run.levels[run.i+1]?.bridge){aim={x:arrival()+bell(run.levels[run.i+1])-drift()};launch();return}
+ if(e.code==='KeyH'&&!fly&&run.levels[run.i+1]?.fork){
+   keyboard=run.levels[run.i+1].fork-drift();aim={x:keyboard};return
+ }
+ if(e.code==='KeyA'&&!fly&&!grip()){
+   keyboard=clamp(arrival()-drift(),-190,190);aim={x:keyboard};return
+ }
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat){
+   unlock();
+   if(!aim&&!fly&&!grip()&&!lift()){keyboard=clamp(arrival()-drift(),-190,190);aim={x:keyboard}}
+   launchOrBuffer()
+ }}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();keyboard=clamp(keyboard+(e.key==='ArrowLeft'?-10:10),-185,185);aim={x:keyboard}}
+});
+function blurGame(){if(mode==='play')screens('pause')}
+addEventListener('blur',blurGame);document.onvisibilitychange=()=>{if(document.hidden){blurGame();ac?.suspend()}else ac?.resume()};
+function message(t){toast=clock+.82;document.querySelector('#tip').textContent=t}
+function finish(win){
+ const a=run;if(a.done)return;a.done=true;
+ delete save.trip;
+ a.reward=win?a.nuts+(a.pet==='bear'?5*a.bond:0)+(a.wol?30:a.jiri?38:a.halla?32:a.seorak?24:8)+(save.hut===3?10:0):Math.floor(a.nuts/2);
+ if(win&&a.day){
+   const best=save.daily?.day===a.day?save.daily.score:0;
+   if(!best){a.reward+=20;a.firstDaily=true}
+   save.daily={day:a.day,score:Math.max(best,a.score)}
+ }
+ if(win&&a.rescued?.length===3){
+   a.reward+=15;
+   save.patrolFlags=(save.patrolFlags||0)|(a.wol?16:a.jiri?8:a.halla?4:a.seorak?2:1)
+ }
+ if(win&&a.patrol){
+   const id=course(a),m=save.medals??=[0,0,save.citrusBest||0,save.honeyBest||0,0];
+   const value=Math.min(badges[id][2],a.halla?a.citrus:a.jiri?a.honey:a.feat||0);
+   const tiers=n=>[.3,.65,1].filter(q=>n>=Math.ceil(q*badges[id][2])).length;
+   const extra=Math.max(0,tiers(value)-tiers(m[id]))*20;
+   a.reward+=extra;m[id]=Math.max(m[id],value);
+   a.mark=badgeLine(id,value)+(extra?' · 첫 달성 +'+extra:'')
+ }
+ if(win&&a.ridge)Ridge.finish(a);
+ if(win&&a.sky){
+   const id=course(a),records=save.sky??={},old=records[id]||0,n=a.stars||0;
+   const bonus=(old<6&&n>=6?40:0)+(old<8&&n===8?30:0);
+   records[id]=Math.max(old,n);
+   a.reward+=bonus;
+   a.mark='★ 별길 '+n+'/8 · '+(n===8?'전부 수집':n>=6?'성공':'다음 목표 6개')+(bonus?' +'+bonus:'')+'<br>'+a.mark
+ }
+ save.nuts+=a.reward;
+ if(win){
+   if(a.wol)save.wolWins=(save.wolWins||0)+1;
+   if(a.jiri){save.jiriWins=(save.jiriWins||0)+1;save.honeyBest=Math.max(save.honeyBest||0,a.honey)}
+   if(a.halla){save.hallaWins=(save.hallaWins||0)+1;save.citrusBest=Math.max(save.citrusBest||0,a.citrus)}
+   if(a.seorak)save.seorakWins=(save.seorakWins||0)+1;
+   if(a.night)save.lights=Math.max(save.lights||0,a.lights);
+   save.wins++;save.stars=(save.stars||0)+(a.stars||0);save.best=Math.max(a.score,save.best);
+   if(a.bird)save.bird=true;
+   save.flags=[...new Set([...save.flags,a.route==='forest'?0:1,...(a.misses?[]:[2]),...(a.flowers===3?[3]:[])])];
+   Journal.capture(a);
+   save.records.unshift((a.wol?'월출 ':a.jiri?'지리 ':a.halla?'한라 ':a.seorak?'설악 ':a.night?'달빛 ':a.day?'도전 ':'북한 ')+new Date().toLocaleDateString('ko-KR')+' · '+a.score+'점');save.records.length=Math.min(4,save.records.length);
+   [72,76,79,84].forEach((n,i)=>ping(n,.6,.08,i*.14));
+ }
+ Quests.finish(a,win);Village.finish(a,win);store();screens(win?'win':'lost')
+}
+function miss(){
+ const a=run;if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
+ const caught=a.rope>0;if(caught)a.rope--;else a.hp--;
+ ping(41,.4);
+ if(!a.hp&&a.ridge&&!a.sky&&a.i>=24&&!a.evacuated&&!Journal.wins()[course(a)]){
+   a.evacuated=true;a.hp=1;a.rope=1;screens('play');message('첫 완등 지원 · 체력 1, 안전줄 1');return
+ }
+ if(!a.hp)return finish(false);
+ screens('play');message(caught?'안전줄로 복귀':'다시 조준해요')
+}
+function update(dt){
+ const a=run;clock+=dt;
+ if(a.cam<a.i)a.cam=a.i-Math.max(0,1-(clock-a.land)/.24)**3;
+ if(!fly){
+   if(!(a.juice>a.i||a.anchor>a.i)&&a.levels[a.i].crack&&clock-a.land>limit()){a.levels[a.i].crack=false;miss()}
+   return;
+ }
+ if(fly.returning){
+   fly.t=Math.max(0,fly.t-dt/.29);
+   if(!fly.t){fly=null;a.land=clock;a.offset=0;message('두 번 탭 또는 스페이스 두 번')}
+   return
+ }
+ if(fly.lift&&!fly.glide){
+   fly.t=Math.min(.44,fly.t+dt/flightTime);
+   fly.elapsed=(fly.elapsed||0)+dt;
+   if(fly.elapsed>=1.45){fly.returning=true;aim=queue=null;ping(53)}
+   return
+ }
+ fly.t=Math.min(1,fly.t+dt/flightTime);if(fly.t<1)return;
+ const i=a.i+1,b=a.levels[i];
+ const ridge=Ridge.active(a,a.i);
+ const honey=b.fork&&Math.abs(fly.end-b.fork)<=28+(a.power==='boots'?6:0);
+ if(honey){
+   b.x=b.fork;b.w=56;b.crack=true;if(!ridge)a.honey++;a.score+=400;a.nuts+=6;ping(95,.35)
+ }
+ const x=pos(i,fly.time),err=Math.abs(x-fly.end);
+ if(err>landingWidth(b))return miss();
+ const soaring=fly.lift&&fly.elapsed>=.12&&fly.elapsed<=.48;
+ if(soaring){a.shelter=i+3;a.calm=i+3;a.score+=180;a.nuts+=2;ping(89)}
+ const fast=fly.quick&&err<14;
+ const rang=b.bridge&&Math.abs(fly.end-x-bell(b))<=14;
+ if(rang){a.score+=400;a.nuts+=5;ping(88,.6);ping(95,.5,.04,.15)}
+ if(!ridge&&(fast||soaring||rang))a.feat=(a.feat||0)+1;
+ if(sprint())a.chain=fast?(a.chain||0)+1:0;
+ if(fast){a.score+=100;a.nuts++;if(a.chain%3===0){a.score+=300;a.nuts+=3;ping(96)}}
+ if(!ridge&&honey&&a.honey%2===0){b.crack=false;a.wood++;a.ore++;ping(87)}
+
+ const picked=fly.fruit;
+ if(picked){if(!ridge)a.citrus++;a.juice=i+3;if(!ridge&&a.citrus%3===0)a.rope++;a.nuts+=4;a.score+=250;ping(94)}
+ const caughtLight=isLight(i)&&Math.abs(fly.end-lightX(i,fly.time))<=12;
+ if(caughtLight){a.lights++;a.nuts+=3;a.score+=250;ping(87,.36,.06);ping(94,.42,.05,.09)}
+ const flower=fly.glide&&bloom(a.i);
+ if(flower){a.flowers=(a.flowers||0)+1;a.nuts+=a.season===0?7:5;a.score+=200;ping(93,.25,.05,.1)}
+ const friend=rescueAt(i),saved=friend&&(a.magnet>=i||Math.abs(fly.end-x-friend.offset)<=friend.radius);
+ if(saved){
+   a.rescued.push(friend.id);a.score+=350;a.nuts+=4;
+   ping(84,.22,.06);ping(91,.35,.05,.12)
+ }
+ const seal=Ridge.hit(a,a.i,[fast,soaring,picked,honey,rang][course(a)]);
+ const buffered=queue||aim;
+ a.offset=clamp(fly.end-x,-b.w/2+5,b.w/2-5);
+ fly=null;a.slips=0;a.i=i;a.land=clock;
+ const star=b.star&&(a.magnet>=i||Math.abs(a.offset-b.star*(b.w/2-11))<=9+(a.pet==='fox'?3*a.bond:0));
+ if(star){a.stars=(a.stars||0)+1;a.score+=300;a.nuts+=(a.weather===2?6:3)+(Kit.has('map')?5:0);ping(91,.36,.08,.09)}
+ const perfect=err<14||star||saved||rang||caughtLight;a.combo=perfect?a.combo+1:0;a.max=Math.max(a.max,a.combo);
+ a.score+=100+(perfect?50+10*a.combo:0);
+ a.nuts+=(a.power==='bag'?2:a.route==='cliff'&&i<=24?2:1)+(perfect?1:0);
+ if(b.bird){a.bird=true;a.rope++}
+ const material=Village.landed(a);
+ for(let j=0;j<14;j++)fx.push({x,y:i*120,t:clock,v:j*2.4});
+ ping(72+Math.min(a.combo,12));
+ if(perfect&&a.combo%5===0)a.rope++;
+ if(i===topStep()){a.cam=i;return a.ridge?screens('boss'):finish(true)}
+ screens(i===12?'path':i===24?'power':'play');
+ if(mode==='play'){
+   const streak=perfect&&a.combo%5===0;
+   if(streak)ping(88,.38,.06,.1)
+   const special=star?'별 +300점':streak?'안전줄 +1':b.bird?'박새 · 안전줄 +1':'';
+   message(seal?Ridge.titles[course(a)]+' '+a.seals+'/6 · +450': [rang?'풍경종 '+a.feat+'/10 · +400':'',soaring?'3칸 순풍 · +180':fast?(a.chain%3?'속공 ×'+a.chain:'속공 ×'+a.chain+' · +400'):'',honey?(a.honey%2?'벌꿀 +400 · 바로 점프!':'발판 고정 · 목재와 광석 +1'):'',picked?'감귤 '+a.citrus+'/7 · '+(a.citrus%3?'3칸 붕괴 방지':'안전줄 +1'):'',saved?'구조 '+a.rescued.length+'/3 · +350점':'',caughtLight?'반딧불 +250':'',flower?'꽃길 '+a.flowers+'/3 · 도토리 +'+(a.season===0?7:5):'',material,special].filter(Boolean).join(' · ')||(perfect?'정중앙!  ×'+a.combo:'착지!'));
+   if(buffered&&!grip()&&!lift()){aim=buffered;if(buffered.auto)aim={x:arrival()-drift()};if(buffered.released)launch()}
+ }
+}
+const ink='#172439',cream='#fff1b9';
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function text(t,x,y,size,col=cream,stroke=4){
+ c.font='bold '+size+'px g,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=stroke;c.strokeStyle=ink;
+ if(stroke)c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)
+}
+function scene(k){
+ const w=bg.naturalWidth/2,h=bg.naturalHeight/2;
+ if(w&&bg.complete){
+   const s=Math.max(W/(w-6),H/(h-6)),dw=(w-6)*s;
+   c.drawImage(bg,3,3,w-6,h-6,(W-dw)*(.33+.012*k+.12*Math.sin(now*.08)),0,dw,s*(h-6))
+ }
+ drawLandmarks(c,W,H,k,now,mode);
+ const g=c.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#09263952');g.addColorStop(.4,'#cceedd05');g.addColorStop(1,'#092638bb');
+ c.fillStyle=g;c.fillRect(0,0,W,H);
+ // Ridge light shifts with elevation, independently of camera speed.
+ if(k>10){
+   c.save();c.globalAlpha=clamp((k-10)/16,0,1)*.38;
+   const glow=c.createLinearGradient(0,0,W,H);
+   glow.addColorStop(0,'#ffcb65');glow.addColorStop(.42,'#ee8c56');glow.addColorStop(.85,'#493e81');
+   c.fillStyle=glow;c.fillRect(0,0,W,H);c.restore()
+ }
+ if(k>23){
+   c.save();c.globalAlpha=.5;
+   for(let j=0;j<14;j++){
+     const x=(W+140)*(1-((now*.33+j*.163)%1))-70;
+     box(x,(j*133+Math.round(k*38))%H,12+j%6*7,2,'#fffce5')
+   }
+   c.restore()
+ }
+ for(let i=0;i<40;i++){
+   const x=(i*127+now*(15+i%12))%W,y=(i*139+now*23+k*36)%H;
+   box(x,y,5,3,'#ff9cae');box(x+2,y-2,4,3,'#ffe4df')
+ }
+}
+
+function squirrel(x,y,h,pose='idle',rot=0,phase=0){
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(face,1);
+ const k=pose==='idle'?Math.sin(now*4)*.025:0;
+ if(TrailSquirrel.ready())TrailSquirrel.draw(c,0,0,h,pose,now,null,{rot,sx:1,sy:1+k,phase});
+ c.restore()
+}
+function bird(x,y){
+ const v=y+Math.sin(now*6)*4;
+ box(x-14,v,21,10,ink);box(x-5,v-9,12,12,ink);box(x+4,v-6,3,3,'white');box(x+7,v-2,5,3,'#ffbd34');box(x-8,v+3,13,6,'#ffdf66');box(x-16,v-3+Math.sin(now*18)*5,13,8,'#76a5ac')
+}
+function home(photo){
+ if(!photo&&mode!=='home')return;
+ if(photo&&run.night)moonlight();
+ const y=H*.677;
+ pine(-162,y,1.67);pine(165,y,1.32);
+ rock(0,y,410,0);
+ if(!photo)cabin(-91,y);else{box(-126,y-139,75,140,ink);box(-121,y-134,65,134,'#44546a');[...(run.wol?'천황봉':run.jiri?'천왕봉':run.halla?'백록담':run.seorak?'대청봉':'백운대')].forEach((t,i)=>text(t,-89,y-103+29*i,22));text(run.wol?'809 m':run.jiri?'1915 m':run.halla?'1947 m':run.seorak?'1708 m':'836 m',-89,y-12,14)}
+ face=1;squirrel(48,y-3,113,photo?'cheer':'idle',0,now%1);
+ if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
+ text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'다섯 산의 작은 모험',0,H*.169,20);
+ const g=c.createLinearGradient(0,H*.195,0,H*.32);
+ g.addColorStop(0,'#ffffde');g.addColorStop(.57,'#ffde52');g.addColorStop(1,'#ff8725');
+ const title=photo?'완등!':'산행 2';
+ text(title,0,H*.318+8,82,'#9e4226',15);text(title,0,H*.318,82,g,9);
+ text(photo?Journal.label(run)+' · '+new Date().toLocaleDateString('ko-KR'):'다람쥐의 작은 모험',0,H*.377,18,cream,5);
+}
+const isLight=i=>run.night&&[2,5,10,14,17,22,26,33,36].includes(i);
+function lightX(i,t){
+ return pos(i,t)+(run.levels[i].w/2-14)*Math.sin(i*3.1+t*1.55)
+}
+function moonlight(){
+ const shade=c.createLinearGradient(0,0,0,H);
+ shade.addColorStop(0,'#080f39ed');shade.addColorStop(.42,'#1a215ba8');shade.addColorStop(1,'#081632d6');
+ c.fillStyle=shade;c.fillRect(-W/2,0,W,H);
+ const mx=-W*.31,my=H*.225;
+ const halo=c.createRadialGradient(mx,my,5,mx,my,85);
+ halo.addColorStop(0,'#fffbd094');halo.addColorStop(1,'#88d3ff00');
+ c.fillStyle=halo;c.fillRect(mx-86,my-86,172,172);
+ for(let j=-10;j<=10;j++){
+   const w=Math.round(Math.sqrt(110-j*j))*2;
+   box(mx-w,my+j*2,w*2,2,j>5?'#ffd893':'#fff7c6')
+ }
+ for(let j=0;j<72;j++){
+   const x=(j*173%W)-W/2,y=(j*131%H);
+   if(y<H*.44){box(x,y,2,2,'#cfe9ff');if(Math.sin(now*2+j)>.88){box(x-2,y,6,1,cream);box(x,y-2,1,6,cream)}}
+   else{const u=x+14*Math.sin(j+now),v=y+22*Math.cos(now*.6+j);box(u-2,v-2,6,6,'#9affaf33');box(u,v,2,2,'#ccff90')}
+ }
+}
+function play(){
+ const a=run,base=H*.735,yp=i=>base-(i-a.cam)*120;
+ box(-W/2,0,W,H,'#16355b33');
+ if(a.night)moonlight();
+ drawFlanks(a);
+ for(let i=Math.max(0,Math.floor(a.cam)-3);i<a.levels.length;i++){
+   const b=a.levels[i],x=pos(i,clock),y=yp(i);if(y<-80)break;
+   Ridge.flag(a,i,x,y);
+   if(b.bridge){
+     for(let d of [-1,1]){
+       c.beginPath();c.moveTo(x+d*48,y-7);c.quadraticCurveTo(x+d*120,y-5,d*W/2,y-56);
+       c.strokeStyle='#482444';c.lineWidth=5;c.stroke();c.strokeStyle='#ec7750';c.lineWidth=2;c.stroke()
+     }
+     box(x-52,y,104,18,ink);
+     for(let j=-50;j<50;j+=10){box(x+j,y+1,9,13,'#b84238');box(x+j,y+1,9,4,'#ff9970')}
+     if(i>a.i){
+       const u=x+bell(b);
+       box(u-15,y-37,30,35,'#ffe67538');
+       box(u-4,y-37,8,8,ink);box(u-2,y-35,4,4,cream);
+       for(let d of [-1,1])box(u+15*d,y-25+3*Math.sin(now*7),3,7,cream);
+       box(u-10,y-4,20,5,'#ffe868');box(u-11,y-19,22,6,ink);box(u-8,y-31,16,14,ink);
+       box(u-6,y-29,12,13,'#ffbb29');box(u-9,y-18,18,3,cream);box(u-2,y-13,5,5,'#ffbf17')
+     }
+   }else rock(x,y,b.w,i,(a.juice>i||a.anchor>i)&&b.crack?{...b,crack:false}:b);
+   if(lift(i)&&i===a.i){
+     for(let j=0;j<3;j++){
+       const h=(clock*63+j*17)%51;
+       for(let d=-4;d<=4;d++)box(x+face*36+d*3-2,y-h-16+Math.abs(d)*2,4,4,'#16334f');
+       for(let d=-3;d<=3;d++)box(x+face*36+d*3-1,y-h-15+Math.abs(d)*2,3,3,'#81fffa')
+     }
+   }
+   if(i>a.i){
+     if(b.fork){
+       const u=b.fork;
+       rock(u,y,56,i,{crack:true});
+       box(u-13,y-30,26,27,ink);box(u-10,y-28,20,23,'#e27a20');box(u-8,y-24,16,12,'#ffcf38');
+       box(u-14,y-35,28,8,ink);box(u-12,y-33,24,4,'#ffac47');
+       box(u-4,y-21,8,6,cream);box(u-22,y-2,44,4,'#ffac47')
+     }
+     box(x-13,y-3,26,5,'#ffc43e');box(x-9,y-3,18,2,cream);
+     const v=y-34+Math.sin(now*5+i)*3;
+     if(b.moving&&i===a.i+1&&!aim&&!fly&&!grip()){
+       const dest=arrival();
+       box(dest-8,y+7,16,5,ink);box(dest-6,y+8,12,3,'#74ffdb')
+     }
+     if(b.star){
+       const sx=x+b.star*(b.w/2-11);
+       if(a.sky){
+         const r=15+Math.round(Math.sin(clock*5)*3);
+         for(const d of [-1,1]){
+           box(sx+d*r-1,y-13,3,3,'#fff2a0');box(sx-1,y-12+d*r,3,3,'#fff2a0')
+         }
+       }
+       text('★',sx,y-12,22,'#ffe135',4);
+     }
+     const friend=rescueAt(i);
+     if(friend){
+       const u=x+friend.offset;
+       box(u-friend.radius-2,y-5,2*friend.radius+4,8,ink);
+       box(u-friend.radius,y-3,2*friend.radius,5,'#6dffb4');
+       drawFriend(c,friend.id,u,v+10,39,now,friend.offset>0?-1:1);
+       box(u-9,v-27,18,17,ink);box(u-7,v-25,14,13,'#ff755a');
+       box(u-1,v-24,3,6,cream);box(u-1,v-16,3,2,cream)
+     }else if(isLight(i)){
+       const lx=lightX(i,fly&&i===a.i+1?fly.time:clock+flightTime);
+       c.beginPath();c.arc(lx,y-13,12,0,Math.PI*2);c.fillStyle='#003244dc';c.fill();c.strokeStyle='#6fffa3';c.lineWidth=3;c.stroke();
+       const wing=4+Math.round(Math.sin(now*19)*2);
+       box(lx-8,y-14-wing,6,wing,'#ceffff');box(lx+2,y-14-wing,6,wing,'#ceffff');
+       box(lx-3,y-16,6,8,'#eaff53');box(lx-12,y-4,24,4,'#79ffb8')
+     }
+     else if(bloom(i-1)){
+       for(let j=0;j<5;j++){
+         const angle=j*1.257+now*.45;
+         box(x-6+Math.cos(angle)*8,v-6+Math.sin(angle)*8,12,12,'#6b254b');
+         box(x-4+Math.cos(angle)*8,v-4+Math.sin(angle)*8,8,8,'#ff9bc6')
+       }
+       box(x-4,v-4,8,8,'#ffe353')
+     }
+     else if(b.bird)drawFriend(c,'tit',x,v,35,now,1);
+     else if(Village.rewardAt(i)){
+       const wood=Village.rewardAt(i)==='wood';
+       box(x-13,v-9,26,18,ink);box(x-10,v-7,20,13,wood?'#ae5928':'#6d91bc');
+       box(x-8,v-5,15,4,wood?'#ffcb69':'#c2f5ff');
+       if(wood)box(x-10,v-6,4,12,'#ffe296');else box(x-4,v-11,10,6,'#a3cef0')
+     }
+     else{
+       const rows=['   ##  ','  #g#  ',' #bbb# ','#bbbb##','#yyyyy#',' #wygo#',' #ygg# ','  #g#  ','   #   '];
+       const pal={'#':'#492234',b:'#bd6323',y:'#ffdb42',g:'#f69921',w:'#fffac2',o:'#b95b25'};
+       rows.forEach((r,j)=>{for(let k=0;k<r.length;k++)if(pal[r[k]])box(x-11+3*k,v-15+3*j,3,3,pal[r[k]])})
+     }
+     if(i===topStep())text(a.wol?'천황봉':a.jiri?'천왕봉':a.halla?'백록담':a.seorak?'대청봉':'백운대',x,y-54,20)
+   }
+ }
+ const x=feet(),y=yp(a.i);Kit.effects(a,x,y);
+ if((a.juice>a.i||a.shelter>a.i)&&!fly)text((a.juice>a.i?'보호 ':'순풍 ')+((a.juice||a.shelter)-a.i),x,y+40,14);
+ if(sprint()&&a.i>0&&!fly&&clock-a.land<1.15&&!a.levels[a.i].crack){
+   box(x-28,y+10,56,7,ink);box(x-26,y+12,52*(1-(clock-a.land)/1.15),3,'#ffdd66')
+ }
+ if(grove()&&!fly){
+   const u=clamp(x,-W/2+69,W/2-69);
+   box(u-62,y+12,124,18,ink);box(u-56,y+17,112,8,'#537684');box(u-34,y+17,68,8,canPick()?'#fff880':'#ff9522');
+   if(canPick())text('수확!',u,y+51,15,'#fff484');
+   const z=u+56*ripe();
+   box(z-8,y+13,16,16,ink);box(z-6,y+15,12,12,'#ffae23');box(z-4,y+16,5,4,cream);box(z,y+10,7,5,'#8ddd43')
+ }
+ if(fly){
+   const k=fly.t;
+   const [px,dy]=airPosition(k),py=y+dy;
+   if(fly.lift&&!fly.glide&&!fly.returning){
+     const hx=clamp(px,-W/2+86,W/2-86);
+     box(hx-79,py-99,158,39,ink);
+     text('한 번 더! 탭 / 스페이스',hx,py-76,13,'#ceffff',0);
+     box(hx-75,py-69,150*(1-(fly.elapsed||0)/1.45),5,fly.elapsed>=.12&&fly.elapsed<=.48?'#ffda49':'#74f8e7')
+   }
+   if(fly.glide){
+     for(let j=1;j<=6;j++){
+       const [tx,ty]=airPosition(Math.max(fly.glide.start,k-j*.045));
+       box(tx-9,y+ty-19+Math.sin(j*3)*28,14-j,3,'#fff2ad')
+     }
+     text('▼',fly.end,y-124,16,'#fff497')
+   }
+   if(fly.rope){
+     c.beginPath();c.moveTo(px,py-28);c.lineTo(pos(a.i+1,clock),y-164);
+     c.strokeStyle=ink;c.lineWidth=6;c.stroke();c.strokeStyle='#ffcc38';c.lineWidth=3;c.stroke()
+   }
+   squirrel(px,py,65,fly.rope?'run':fly.glide?'glide':'jump',fly.rope?-.17:.32*k-.16,k);
+ }else{
+   if(a.levels[a.i+1])face=(!aim||grip()?pos(a.i+1,clock):target())>x?1:-1;
+   const elapsed=clock-a.land;
+   const pose=aim?'aim':clock-a.hurt<.32?'hurt':elapsed<.24?'land':'idle';
+   box(x-19,y-3,38,4,'#33203677');
+   squirrel(x,y-2,65,pose,0,clamp(elapsed/.24,0,1));
+   if(a.levels[a.i].crack&&!(a.juice>a.i||a.anchor>a.i)){
+     const px=pos(a.i,clock),left=limit()-clock+a.land;
+     box(px-32,y+16,64,9,ink);box(px-30,y+18,60*clamp(left/limit(),0,1),5,left<1?'#ff6845':'#ffd762');
+     text(String(Math.ceil(left)),px,y+43,15)
+   }
+   if(grip()){
+     const tx=clamp(a.levels[a.i+1].x,70-W/2,W/2-70),v=y-169;
+     box(tx-6,v,12,47,ink);box(tx-3,v,6,47,'#ffce48');
+     box(tx-68,v-10,136,21,ink);box(tx-64,v-6,128,13,'#bb4b40');
+     const width=Math.min(62,Math.round(62*landingWidth(a.levels[a.i+1])/(a.levels[a.i+1].w*.98)));box(tx-width,v-6,2*width,13,'#5ac584');box(tx-10,v-6,20,13,'#ffdc4d');
+     box(tx+tension()*62-3,v-12,6,25,'white');
+   }else if(lift()){
+     const tx=arrival();
+     for(let j=0;j<10;j++){
+       const u=(j+clock*3)%10/10;
+       box(x+(tx-x)*u-3,y-120*u-195*u*(1-u)-7,5,5,'#9afaff')
+     }
+     text('▼',tx,y-122,16,'#85f9ff')
+   }else if(aim||a.i===0){
+     const end=aim?target():pos(1,clock),b=a.levels[a.i+1];
+     const side=b.fork&&Math.abs(end-b.fork)<Math.abs(end-arrival());
+     const goal=side?b.fork:arrival(),radius=side?(a.power==='boots'?34:28):landingWidth(b);
+     const distance=Math.abs(goal-end),tint=b.fork&&Math.abs(end-b.fork)<=28?'#ffbf43':isLight(a.i+1)&&Math.abs(end-lightX(a.i+1,clock+flightTime))<=12?'#97ff8e':distance<14?'#ffdd4d':distance<=radius?'#70ffbd':'#ff6758';
+     if(aim){
+       box(goal-radius,y-6-120,radius*2,7,ink);
+       box(goal-radius+2,y-5-120,radius*2-4,4,'#64e6ad');
+       box(goal-14,y-126,28,6,'#ffd044');
+       if(b.bridge){
+         const u=goal+bell(b);
+         box(u-14,y-127,28,7,'#fff196');
+         if(Math.abs(u-end)<=14)text('풍경종 +400',clamp(u,-W/2+60,W/2-60),y-185,14,cream)
+       }
+       if(b.star)box(goal+b.star*(b.w/2-11)-9,y-127,18,7,'#ffad36');
+       const friend=rescueAt(a.i+1);
+       if(friend)box(goal+friend.offset-friend.radius,y-126,friend.radius*2,6,'#6dffb4')
+     }
+     for(let k=.12;k<1;k+=.065)box(x+(end-x)*k-2,y-120*k-290*k*(1-k),5,5,tint);
+     text('▼',end,y-126,19,tint);if(!aim)text('여기에 착지',end,y-177,16)
+   }
+ }
+ if(mode==='play'&&H>700&&H<1100){
+   const badges=[a.anchor>a.i?'고정 '+(a.anchor-a.i):'',a.magnet>a.i?'자석 '+(a.magnet-a.i):''].filter(Boolean);
+   text(badges.join(' · ')||Journal.label(a),0,H-(Object.keys(a.gear||{}).length?144:104),14,cream)
+ }
+ if(mode==='play'&&drift()&&!grip()&&!lift()){
+   const dir=Math.sign(drift()),speed=Math.abs(drift());
+   for(let j=0;j<9;j++){
+     const u=dir*((j*127+clock*(80+speed*4))%W-W/2);
+     box(u,H*.33+(j*71)%(H*.45),8+speed*.55,2,'#defbff8c')
+   }
+   text((dir>0?'바람 ▶ ':'◀ 바람 ')+Math.round(speed),0,H*.245,16)
+ }
+ const k=fly?.t||0;
+ const [cx,cy]=fly?airPosition(k):[x,0];
+ const perch=fly?null:pos(a.i,clock);
+ Village.follow(a,cx,y+cy+Math.sin(k*Math.PI)*19,face,now,perch,a.levels[a.i].w);
+ for(const f of fx){let k=(clock-f.t)*2;box(f.x+Math.cos(f.v)*60*k,base+a.cam*120-f.y+Math.sin(f.v)*55*k-18,6*(1-k),6*(1-k),'#ffe876')}
+ fx=fx.filter(f=>clock-f.t<.5);
+}
+function render(){
+ const inGame=['play','camp','path','power','pause','lost'].includes(mode);
+ if(mode==='town')return;
+ if(mode==='boss'){if(run.wol)drawWolchul(c,W,H,39,now);else if(run.jiri)drawJiri(c,W,H,48,now);else if(run.halla)drawHalla(c,W,H,45,now);else if(run.seorak)drawSeorak(c,W,H,42,now);else scene(36);return}
+ if(mode==='ending'||mode==='epilogue'){Journal.ending();return}
+ const viewCam=inGame?Math.min(run.cam,Ridge.base(run)):0;
+ if(run?.wol&&(inGame||mode==='photo'||mode==='win'))drawWolchul(c,W,H,inGame?viewCam:39,now);
+ else if(run?.jiri&&(inGame||mode==='photo'||mode==='win'))drawJiri(c,W,H,inGame?viewCam:48,now);
+ else if(run?.halla&&(inGame||mode==='photo'||mode==='win'))drawHalla(c,W,H,inGame?viewCam:45,now);
+ else if(run?.seorak&&(inGame||mode==='photo'||mode==='win'))drawSeorak(c,W,H,inGame?viewCam:42,now);
+ else scene(inGame?viewCam:mode==='photo'||mode==='win'?36:0);
+ if(inGame||mode==='photo'||mode==='win')Weather.draw(c,W,H,run,now);
+ c.save();c.translate(Math.floor(W/2),0);
+ if(inGame)play();else home(mode==='win'||mode==='photo');
+ c.restore();if(!['play','home','photo'].includes(mode))box(0,0,W,H,'#09183373');
+}
+let last=0;
+function frame(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
+ if(mode==='camp'&&!document.hidden)Camp.draw(dt);
+ if(mode==='play'){update(dt);const tip=document.querySelector('#tip');if(tip&&toast<clock)tip.textContent=''}
+ if(mode!=='pause'&&!document.hidden&&!(mode==='town'&&ui.querySelector('dialog[open]')))music();
+ render();requestAnimationFrame(frame)
+}
+screens('home');requestAnimationFrame(frame)

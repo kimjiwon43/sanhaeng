@@ -1,0 +1,25 @@
+.panel.summit{width:min(96%,365px);padding:14px;border-color:var(--tone);background:linear-gradient(160deg,#202b4bfa,#10324afc);word-break:keep-all}
+.summit h2,.summit strong{color:var(--tone)}
+.summit .guardian{background:radial-gradient(ellipse closest-side,#477794,#192d48);border-radius:10px;overflow:hidden;line-height:0}
+.guardian canvas{position:static;width:156px;height:auto;pointer-events:none;animation:guardian 2s ease-in-out infinite}
+@keyframes guardian{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.guardian canvas{animation:none}}
+.summit p{font-size:14px;margin:6px auto}
+.summit strong{display:block;font-size:17px}
+.summitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,244px);margin:12px auto}
+.summitGrid button{padding:0;font-size:24px;height:clamp(45px,8vh,69px);margin:0;background-color:#21445b}
+.summitGrid button.on,.summitGrid button.picked{background:#166556;border-color:#91efb0;color:#ffef8c}
+.summitGrid button.bad{background:#9a3845}
+.summitGrid button.middle{opacity:1;background:#102337;color:var(--tone)}
+.summitGrid button.gold{background:#ffcf45;color:#331f31;border-color:#ffefa0}
+.summit footer{display:flex;gap:5px}
+.summit footer button{font-size:13px;padding:2px}
+@media(max-height:535px) and (min-width:520px){
+.panel.summit{display:grid;grid-template-columns:1fr 210px;align-items:center;gap:4px 10px;width:min(98%,580px);padding:8px 12px}
+.summitGrid{margin:0}
+.summitGrid button{height:54px}
+.summit footer{grid-column:1 / 3}
+.summit h2{font-size:18px;margin:0}
+.guardian canvas{width:104px}
+.summit p{font-size:13px}
+}

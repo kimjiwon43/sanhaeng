@@ -1,0 +1,9 @@
+#ui .seasons button{margin:0;padding:4px;font-size:14px}
+.prints section,.task{padding:12px 6px;border-top:1px solid #87a8ad77}
+.prints section div{display:flex;gap:4px}
+.prints button{padding:3px;font-size:13px}
+.prints img{display:block;width:100%;height:72px;object-fit:cover}
+.postcard{max-width:100%;max-height:56vh}
+#ui[data-mode=ending] #foot{height:49%;overflow:auto;touch-action:pan-y}
+#ui[data-mode=ending] .panel{margin:auto;padding:10px}
+#ui[data-mode=ending] #foot button{font-size:14px;margin:0;padding:5px}

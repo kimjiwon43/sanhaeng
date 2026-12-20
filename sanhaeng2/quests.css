@@ -1,0 +1,13 @@
+#hamlet header strong{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:7px 4px}
+#hamlet header button{flex-shrink:0}
+.requests{padding:12px;font-size:14px}
+.requests header{display:flex;align-items:center;justify-content:space-between}
+.requests header button{width:auto}
+.requests h2{margin:0}
+.requests section{text-align:left;border:2px solid #102533;border-radius:10px;background:#234e5e;padding:9px;margin-top:9px;box-shadow:inset 0 2px #478078}
+.requests section canvas{position:static;float:left;width:44px;height:44px;pointer-events:none;margin-right:8px}
+.requests section div{clear:both;padding-top:5px}
+.requests section b{color:#ffe094}
+.requests progress{width:100%;height:9px;accent-color:#71fbd3}
+.requests small{display:block;font-size:12px;line-height:1.4;color:#bcf8dd}
+.requests section button{font-size:13px;padding:5px}

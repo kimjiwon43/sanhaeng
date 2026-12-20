@@ -1,0 +1,28 @@
+#hamlet{position:fixed;inset:0;pointer-events:auto;overflow:hidden;background:#68c8df;isolation:isolate}
+#hamlet canvas{position:absolute;inset:0;width:100%;height:100%}
+#hamlet header,#hamlet footer{position:absolute;left:50%;transform:translateX(-50%);width:min(96%,550px);display:flex;align-items:center;justify-content:space-between;gap:3px;pointer-events:none}
+#hamlet header{top:max(6px,env(safe-area-inset-top))}
+#hamlet footer{bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap}
+#hamlet button{padding:6px 4px;min-width:45px;font-size:14px}
+#hamlet footer button{flex:1}
+#hamlet output,#hamlet strong{background:#10293dec;padding:8px 10px;border:2px solid #ffcf6c;border-radius:9px;font-size:14px}
+#hamlet output{margin:0 auto 7px;max-width:98%}
+#hamlet footer div{width:100%;display:flex}
+#hamlet .door{position:absolute;transform:translate(-50%,-100%);background:#213648ee;color:#fff2bb;border:2px solid #ffcd69;padding:6px 10px;white-space:nowrap;min-height:36px}
+#hamlet .door:after{content:'▼';position:absolute;left:50%;top:98%;transform:translateX(-50%);color:#ffcd69}
+@media(max-height:510px){#hamlet footer div{display:none}#hamlet .door{font-size:12px;min-height:32px}#hamlet footer{width:min(70%,470px)}}
+@media(max-width:359px){#hamlet button,#hamlet strong,#hamlet output{font-size:12px}}
+#hamlet footer button.gold{border-color:#fff298;box-shadow:0 3px #7d4121,inset 0 2px #fff8ca}
+#hamlet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hamlet .door:active{transform:translate(-50%,calc(-100% + 2px))}
+#hamlet header strong{font-size:12px;padding:7px 4px;white-space:nowrap}
+#hamlet .recreation{margin:auto;background:#12324b;color:#fff4cb;border:3px solid #ffcd69;border-radius:15px;padding:12px;width:min(94%,390px);max-height:92%;overflow:auto;text-align:center;touch-action:pan-y}
+#hamlet .recreation *{touch-action:pan-y}
+.recreation::backdrop{background:#091b3999}
+#hamlet .recreation button{padding:6px 2px;font-size:13px}
+.recreation section>button,.recreation .done{width:100%;margin-top:5px}
+.recreation section div{display:flex;gap:4px}
+.recreation section div button{flex:1}
+#hamlet [data-tone]{min-height:82px;font-size:21px;border:3px solid #69c6be}
+#hamlet [data-tone].lit{background:#ffcf53;color:#162b42;opacity:1;transform:translateY(-5px)}
+.recreation p{white-space:pre-line;font-size:14px}

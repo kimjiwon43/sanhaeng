@@ -1,0 +1,40 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>산행 Ⅱ · 북한산 · 설악산 · 한라산 · 지리산 · 월출산</title>
+<style>
+@font-face{font-family:g;src:url(Galmuri11.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#102e3b;color:#fff7cd;font:16px g,sans-serif;overflow:hidden}
+canvas,#ui{position:fixed;inset:0;width:100%;height:100%}
+canvas{image-rendering:pixelated}
+#ui{pointer-events:none;display:flex;align-items:center;justify-content:center;padding: max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+button{pointer-events:auto;font:inherit;font-weight:bold;background:#18394d;color:#fff7cf;border:3px solid #122039;border-radius:10px;box-shadow:inset 0 3px #ffffff30,0 4px #102338;padding:11px 14px;min-height:44px;cursor:pointer}
+button:active{transform:translateY(3px)}button:disabled{opacity:.65}
+.gold{background:linear-gradient(#ffdd65 48%,#ffc13d 49%);color:#472338;box-shadow:inset 0 4px #fff49d,0 4px #8b4223,0 7px #2a2031}
+.row{display:flex;justify-content:center;align-items:center;gap:8px}
+#bar{position:absolute;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;width:min(94%,570px);align-items:flex-start;gap:6px}
+#foot{position:absolute;bottom:max(23px,env(safe-area-inset-bottom));width:min(93%,390px);text-align:center}
+#foot .gold{width:82%;font-size:21px;margin:12px auto}
+#foot button:not(.gold){font-size:14px}
+.tag,.hud{background:#102839ee;border:2px solid #ffe098;border-radius:10px;padding:9px 13px;display:inline-block;font-size:14px;line-height:1.45}
+.hud{flex:1;text-align:center;white-space:nowrap}
+progress{display:block;width:100%;height:7px;accent-color:#ffce48;margin-top:4px}
+.panel{pointer-events:auto;text-align:center;width:min(94%,355px);background:#16374df7;border:3px solid #ffd078;box-shadow:0 0 0 4px #162438,0 10px 0 #101d2b88;border-radius:16px;padding:17px;max-height:96%;overflow:auto;touch-action:pan-y}
+.panel *{touch-action:pan-y}
+h2{margin:2px 0 10px;color:#ffda67;font-size:24px}p{line-height:1.55;font-size:15px;margin:10px 0;white-space:pre-line}
+.panel button{width:100%;margin:5px 0}
+small{word-break:keep-all;color:#aff1d5;display:block;font-size:13px;margin-top:4px}
+#tip{position:absolute;top:22%;text-shadow:2px 2px #18263d;font-weight:bold;font-size:20px;text-align:center}
+@media(max-height:530px){#foot{bottom:10px}#foot .gold{margin:4px;width:55%;font-size:16px}#foot .row{display:inline-flex}#foot button:not(.gold){font-size:12px;padding:6px}#foot{width:95%}.panel{width:min(95%,490px);padding:9px}h2{font-size:20px}p{margin:5px}#bar{top:5px;width:96%;max-width:none}.hud{flex:none;font-size:12px}.tag{font-size:12px;padding:5px 9px}}
+#ui[data-mode=home] #foot .row button{flex:1;padding:10px 3px;font-size:clamp(11px,3.45vw,14px);white-space:nowrap}
+#ui[data-mode=home] #foot .row{width:100%;gap:5px}
+#ui[data-mode=home] #foot .gold{width:100%}
+#ui[data-mode=play] #foot .tag{background:#102839ed;border-color:#93d2c9;box-shadow:0 3px #0f2332}
+#tip{color:#ffe687;-webkit-text-stroke:0.3px #432537;filter:drop-shadow(0 2px 0 #172137)}
+@media(max-width:365px){.tag,.hud{font-size:12px;padding:8px 6px}#bar{gap:3px}#ui[data-mode=home] #foot .gold{font-size:17px}}
+@media(max-height:530px){#ui[data-mode=home] #foot{display:flex;gap:8px;align-items:center}#ui[data-mode=home] #foot .row{width:57%}#ui[data-mode=home] #foot .gold{width:43%}#ui[data-mode=home] #foot .row button{font-size:12px}}
+#tip{top:calc(69px + env(safe-area-inset-top));font-size:clamp(12px,3.8vw,16px);pointer-events:none}
+#tip:not(:empty){background:#11283af5;padding:5px 12px;border:2px solid #80b7af;border-radius:8px;animation:reward .82s both}
+@keyframes reward{0%{transform:translateY(5px)}75%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+</style>
+<link href="village.css?v=38" rel="stylesheet"><link href="town.css?v=38" rel="stylesheet"><canvas></canvas><div id=ui></div>
+<script src="trail-squirrel.js?v=38"></script><script src="scenery.js?v=38"></script><script src="friends.js?v=38"></script><script src="workshop.js?v=38"></script><script src="village.js?v=38"></script><script src="landmarks.js?v=38"></script><script src="seorak.js?v=38"></script><script src="town.js?v=38"></script><script src="halla.js?v=38"></script><script src="jiri.js?v=38"></script><script src="wolchul.js?v=38"></script><link rel="stylesheet" href="journal.css?v=38"><script src="decor.js?v=38"></script><script src="journal.js?v=38"></script><script src="weather.js?v=38"></script><link rel="stylesheet" href="trek.css?v=38"><script src="trek.js?v=38"></script><script src="ridge.js?v=38"></script><link rel="stylesheet" href="boss.css?v=38"><script src="boss.js?v=38"></script><link rel="stylesheet" href="quests.css?v=38"><script src="quests.js?v=38"></script><link rel="stylesheet" href="kit.css?v=38"><script src="kit.js?v=38"></script><script src="camp.js?v=38"></script><link rel="stylesheet" href="explore.css?v=38"><script src="explore.js?v=38"></script><script src="game.js?v=38"></script>
+</html>

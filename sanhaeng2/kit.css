@@ -1,0 +1,13 @@
+.wares{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+.panel .wares button{margin:0;background:#22485d;padding:6px 1px;font-size:14px}
+.wares span{display:block;font-size:24px}
+.wares button[data-id^=refund]{background:#17584f;border-color:#74e8c8}
+.wares b{color:#ffd465;font-size:12px}
+.wares small{font-size:12px}
+#skills{position:absolute;bottom:max(75px,calc(env(safe-area-inset-bottom) + 64px));display:flex;gap:5px}
+#skills button{font-size:13px;padding:4px 7px;background:#103044ef;border:2px solid #64dfca}
+#skills b{color:#ffd46a}
+#skills button:disabled{border-color:#465a6a}
+@media(max-height:530px) and (min-width:560px){#skills{flex-direction:column;left:max(10px,env(safe-area-inset-left));bottom:15px}}
+#work{position:static;display:block;height:auto;width:100%;max-width:300px;margin:6px auto;border-radius:10px}
+@media(max-height:480px){#work{width:165px}}

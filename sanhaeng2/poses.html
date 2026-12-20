@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width"><title>북한산 · 다람쥐 동작 검사</title>
+<style>@font-face{font-family:g;src:url(Galmuri11.woff2)}body{margin:0;background:#10283b;color:#ffe6a6;font:16px g,sans-serif;text-align:center}canvas{width:min(100%,840px);image-rendering:pixelated}h2{margin:16px 0 5px}</style>
+<h2>산행 2　·　북한산</h2>
+<canvas width=840 height=398></canvas>
+<script src=trail-squirrel.js></script><script>
+const c=document.querySelector('canvas').getContext('2d');
+function draw(ms){
+ const t=ms*.001;
+ ['idle','aim','jump','land','run','hurt','cheer'].forEach((key,i)=>{
+ const x=106+i%4*208+(i>=4?104:0),y=145+Math.floor(i/4)*193;
+ c.fillStyle='#20465a';c.fillRect(x-99,y-133,198,184);
+ c.fillStyle='#88c890';c.fillRect(x-54,y+1,108,3);
+ const phase=t%1;
+ TrailSquirrel.draw(c,x+9,y-(i===2?Math.sin(phase*Math.PI)*32:0),86,key,t,null,{phase});
+ c.fillStyle='#ffecb9';c.font='18px g';c.textAlign='center';c.fillText(['대기','조준','점프','착지','로프','피격','완등'][i],x,y+33)
+ });requestAnimationFrame(draw)
+}
+draw(0)
+</script>
