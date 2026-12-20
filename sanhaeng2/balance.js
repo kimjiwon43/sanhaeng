@@ -3,8 +3,9 @@ const vm=require('node:vm'),fs=require('fs');
 let seed=147;
 const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const noop=()=>{},mock={getContext:()=>({}),dataset:{},querySelector:()=>({})};
+mock.innerHTML="";
 const world=vm.createContext({window:{},document:{querySelector:()=>mock,addEventListener:noop},Image:class{},innerWidth:390,innerHeight:844,location:{search:'?qa'},localStorage:{getItem:()=>null,setItem:noop},addEventListener:noop,requestAnimationFrame:noop,console,rnd});
-vm.runInContext('Math.random=rnd',world);
+vm.runInContext('const Locale={init(){},menu(){return ""}};Math.random=rnd',world);
 for(const f of ['village.js','journal.js','ridge.js','kit.js','camp.js','quests.js','game.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
 vm.runInContext(`
 checkpoint=()=>{};const Boss={show:()=>finish(true)};

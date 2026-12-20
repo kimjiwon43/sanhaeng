@@ -4,10 +4,23 @@ const f=document.querySelector('iframe');
 f.onload=()=>setTimeout(()=>{
  const w=f.contentWindow,d=w.document; const [width,height]=location.hash==='#qaWide'?[844,390]:location.hash==='#qaSmall'?[320,667]:[390,844];f.style.width=width+'px';f.style.height=height+'px';
  try{
- const test=['#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
- if(test==='home')return;
+ const test=['#map','#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
+
  const log=w.eval(`(()=>{
  resize();Object.assign(save,{nuts:0,hut:0,bird:false,wins:0,flags:[],tools:null,bonds:null,wood:0,ore:0,pet:'',equipped:'',built:0});Village.init();const out=[],click=id=>ui.querySelector('[data-id="'+id+'"]').click();
+ const locale='${['en','zh'].includes(location.search.slice(1))?location.search.slice(1):'ko'}';
+ click('lang-'+locale);
+ if('${test}'==='home')return 'home';
+ const leftovers=new Set();
+ const scan=()=>{if(locale!=='ko')for(const word of Locale.tr(ui.textContent).match(/[가-힣]+/g)||[])leftovers.add(word)};
+ const display=screens;screens=m=>{display(m);scan()};
+ function exploreBoth(){
+   if(!run.patrol||!['path','power'].includes(mode))return;
+   click('explore');
+   const s=run.maps[run.i];
+   for(let turn=0;turn<100&&!s.done;turn++)click('trail-'+Explore.hint());
+   check(s.done&&s.found,'map'+course(run)+'-'+run.i);click('trail-back')
+ }
  const back=()=>{if(mode!=='town')click('town');click('home')};
  const walk=i=>{
    let next,t=performance.now(),raf=window.requestAnimationFrame;
@@ -63,7 +76,7 @@ f.onload=()=>setTimeout(()=>{
  for(const route of ['forest','cliff']){
   for(let j=0;j<36;j++){
    if(j===34&&'${test}'==='peak')return 'peak';if(j===8&&'${test}'==='ring')return 'ring';if(mode==='path'){
-     click('explore');
+     click('explore');if('${test}'==='map')return 'map';
      for(let turn=0;turn<100&&!run.maps[12].done;turn++)click('trail-'+Explore.hint());
      check(run.maps[12].done&&save.rare[0]>=1,'explore');click('trail-back');
      click('camp');
@@ -74,7 +87,7 @@ f.onload=()=>setTimeout(()=>{
      }
      click('leave-camp');check(run.wood===startWood+5&&!ui.querySelector('[data-id=camp]'),'timing');click(route)
    }
-   if(mode==='power')click(route==='forest'?'boots':'bag');
+   if(mode==='power')exploreBoth();if(mode==='power')click(route==='forest'?'boots':'bag');
    if(j===25&&route==='forest'){
      const old=[run.hp,run.rope];run.hp=1;run.rope=0;miss();
      check(run.evacuated&&run.hp===1&&run.rope===1,'support');[run.hp,run.rope]=old
@@ -167,6 +180,7 @@ f.onload=()=>setTimeout(()=>{
  check(save.nuts===money-18&&save.pack==='cord','purchase');back();walk(4);click('seorak');
  check(!save.pack&&run.pack==='cord'&&run.seorak,'walk5');
  for(let j=0;j<42;j++){
+   exploreBoth();
    if(mode==='path')click('forest');if(mode==='power')click('wind');
    if(j===4&&'${test}'==='rescue'||j===3&&'${test}'==='fall'||j===38&&'${test}'==='snow')return 'vista';
    if(grip())clock=run.land+Math.PI/ropeRate();
@@ -187,6 +201,7 @@ f.onload=()=>setTimeout(()=>{
  check(run.rescued.length===3&&(save.patrolFlags&2),'patrol');check(mode==='win'&&save.seorakWins&&height(run.i)===1708,'summit42');click('photo');render();
  click('win');click('routes');click('season3');click('halla');
  for(let j=0;j<45;j++){
+   exploreBoth();
   if(mode==='path')click('cliff');if(mode==='power')click('wind');
   if(grip())clock=run.land+Math.PI/ropeRate();
   if(grove())clock=run.land+.36;
@@ -203,6 +218,7 @@ f.onload=()=>setTimeout(()=>{
  back();click('routes');click('start');check(run.pet==='deer'&&limit()===3.5,'perk');
  click('pause');click('abandon');click('routes');click('jiri');
  for(let j=0;j<48;j++){
+   exploreBoth();
    if(mode==='path')click('cliff');if(mode==='power')click('wind');
    if(j===2&&'${test}'==='jiri'||j===46&&'${test}'==='peak32')return 'vista';
    if(grip())clock=run.land+Math.PI/ropeRate();
@@ -217,6 +233,7 @@ f.onload=()=>setTimeout(()=>{
  if('${test}'==='bear'){click('town');return 'bear'}
  back();click('routes');click('wol');
  for(let j=0;j<39;j++){
+   exploreBoth();
    if(mode==='path')click('cliff');if(mode==='power')click('wind');
    if(grip())clock=run.land+Math.PI/ropeRate();
    const b=run.levels[j+1];
@@ -290,9 +307,13 @@ f.onload=()=>setTimeout(()=>{
    check(mode==='win'&&save.sky[k]===8,'sky'+k)
  }
  screens('goals');click('claim12');check(save.claimed[12],'skyReward');
+ screens('shop');click('gems');
+ for(let k=0;k<5;k++)click('gem-'+k);
+ check(Object.keys(save.jewels).length===5,'gems');
+ if(locale!=='ko')document.body.dataset.untranslated=[...leftovers].join(' ');
  return innerWidth+'x'+innerHeight+' '+out.join(' ');
  })()`);
- document.body.dataset.result=log
+ document.body.dataset.left=d.body.dataset.untranslated||"";document.body.dataset.result=log
  }catch(e){document.body.dataset.error=e.message}
 },650)
 </script>

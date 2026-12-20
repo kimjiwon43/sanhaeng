@@ -1,5 +1,9 @@
-# 산행 2 · 빌드 38 프리뷰
+# 산행 2 · Build 38
 
-일반 산행의 12·24구간에서 숨은 길 탐험을 선택하세요. 전체 영어·중국어 지원은 준비 중입니다.
+시작 화면에서 한국어, English, 中文을 선택합니다. 일반 산행의 12·24구간에서 숨은 길 탐험을 열고 별 두 개를 모으세요. 출구 전에 보석을 찾으면 보상을 두 배 받습니다. 공방에서 같은 산의 보석 4개, 8개로 안전줄을 두 단계까지 늘릴 수 있습니다.
 
-로컬 실행은 이 폴더에서 `python3 -m http.server 8082` 후 http://localhost:8082 를 여세요. 배포용 ZIP은 저장소 루트에 있습니다.
+Choose English on the title screen. At steps 12 and 24, collect both stars and visit the hidden gem before the flag. Tap adjacent tiles, swipe, or use the arrow keys. Craft gems at the workshop to gain safety lines.
+
+在标题画面选择中文。第12和24段可以探索秘径。收集两颗星，先找到宝石再到达旗帜。点击相邻格、滑动或使用方向键移动。在工坊加工宝石可增加安全绳。
+
+Run `python3 -m http.server 8388` here and open http://localhost:8388. The playable ZIP is at the root of this branch.

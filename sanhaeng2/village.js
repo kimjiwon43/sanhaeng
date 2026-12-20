@@ -138,6 +138,7 @@ const Village=(()=>{
        body+=card(id,species[id]+(lv?' · Lv.'+lv:''),lv?effect(id,lv):goals[j],'<aside>'+button(!lv?'미발견':save.pet===id?'동행 중':'동행','pet-'+id,!lv||save.pet===id)+button((save.storyClaims[id]||0)<(1<<lv)-1?'도감 ★':'도감','story-'+id)+'</aside>',lv?'<small>친밀도 '+xp+'/12 · '+(xp<5?'5에서 성장':xp<12?'12에서 성장':'최고 단계')+'</small>':'')
      }
    }else{
+     body+=button('보석 세공','gems');
      body+='<div class="bench"><b>동시 장착 '+save.slots.length+'/3</b>　'+(notice||'제작하면 자동으로 장착해요')+'</div>';
      for(const id of Object.keys(gear)){
        const n=save.tools[id],r=recipe(id),active=save.slots.includes(id);

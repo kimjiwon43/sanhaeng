@@ -43,15 +43,16 @@ const runChecks=()=>{
    resize();Object.assign(save,{wins:5,seorakWins:1,hallaWins:1,jiriWins:1,wolWins:1});delete save.trip;
    run.gear={boots:3,rope:3,pouch:3};run.charges=[3,3,3];
    for(const name of ['home','quests','boss','goals','album','town','store','routes','trek','sky','book','daily','hut','pets','shop','play','pause','path','power','lost','win','photo']){
-     screens(name);render();audit(name)
+     screens(name);Locale.translate();render();audit(name)
    }
-   run.i=12;screens('camp');audit('camp');run.i=1;save.bonds.hare=1;screens('trek');click('trek-hare');audit('puzzle');screens('home')
+   run.i=12;screens('explore');Locale.translate();audit('explore');screens('camp');audit('camp');run.i=1;save.bonds.hare=1;screens('trek');click('trek-hare');audit('puzzle');screens('home')
  }}
 };
 f.onload=async()=>{
  const w=f.contentWindow;
  try{
    await w.document.fonts.ready;
+   if(['en','zh'].includes(location.search.slice(1)))w.document.querySelector('[data-id=lang-'+location.search.slice(1)+']').click();
    log("Loaded");
    const result=w.eval('('+runChecks.toString()+')()');
    log('Input/save errors '+JSON.stringify(result.errors)+' · update/render CPU ms median/p95 '+result.timing);

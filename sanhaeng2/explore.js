@@ -42,10 +42,21 @@ const Explore=(()=>{
    const buttons=Array.from({length:25},(_,i)=>{
      const open=i===s.secret&&!s.stars.length,walk=s.floor.includes(i)||open;
      const label=i===s.pos?'<canvas width="36" height="36"></canvas>':s.stars.includes(i)?'★':open?'◆':i===24?'⚑':walk?'·':'';
-     return '<button data-id="trail-'+i+'" class="'+(open?'cave':walk?'road':'pine')+(s.tip===i?' gold':'')+'" '+(s.done||!options(s).includes(i)?'disabled':'')+'>'+label+'</button>'
+     return '<button data-id="trail-'+i+'" class="'+(open?'cave':walk?'road':'pine')+(s.walked?.includes(i)?' visited':'')+(s.tip===i?' gold':'')+'" '+(s.done||!options(s).includes(i)?'disabled':'')+'>'+label+'</button>'
    }).join('');
    const note=s.done?name(k)+' +'+(s.found?2:1)+' · '+s.steps+' '+t('걸음|steps|步'):s.stars.length?t('밝은 길을 눌러 ★ 두 개를 찾아요|Tap lit paths to collect both stars|沿亮格收集两颗星'):s.found?t('숨은 길 발견! ⚑로 이동|Secret found! Reach ⚑|发现密道！前往 ⚑'):t('◆ 숨은 길로 보상 2배 · ⚑ 출구|◆ Secret doubles loot · ⚑ Exit|◆ 密道奖励翻倍 · ⚑ 出口');
    ui.innerHTML='<div class="panel hikeMap terrain'+k+'"><section><h2>'+t(story[0])+' '+ch+'/2</h2><p>'+t(story[ch*2-1+Number(s.done)])+'</p><small>'+note+'</small></section><div class="maze">'+buttons+'</div><footer>'+(!s.done?btn(t('힌트|Hint|提示'),'trail-tip'):'')+btn(t('돌아가기|Back|返回'),'trail-back')+'</footer></div>';
+   const board=ui.querySelector('.maze');
+   let start;
+   board.onpointerdown=e=>{start=[e.clientX,e.clientY]};
+   board.onpointerup=e=>{
+     if(!start)return;
+     const x=e.clientX-start[0],y=e.clientY-start[1];start=null;
+     if(Math.max(Math.abs(x),Math.abs(y))<24)return;
+     board.onclick=ev=>ev.stopPropagation();
+     act('trail-'+(s.pos+(Math.abs(x)>Math.abs(y)?Math.sign(x):5*Math.sign(y))));
+     setTimeout(()=>board.onclick=null,350)
+   };
    drawFriend(ui.querySelector('.maze canvas').getContext('2d'),['fox','tit','deer','bear','owl'][k],18,18,36);
  }
  function act(id){
@@ -55,7 +66,7 @@ const Explore=(()=>{
    if(s.done)return true;
    if(id==='trail-tip'){s.tip=hint();show();return true}
    if(!options(s).includes(i))return true;
-   s.pos=i;s.steps++;s.tip=null;
+   (s.walked??=[]).push(s.pos);s.pos=i;s.steps++;s.tip=null;
    if(s.stars.includes(i)){s.stars=s.stars.filter(j=>i!==j);ping(91)}
    if(i===s.secret){s.found=true;ping(97)}
    if(i===24&&!s.stars.length){
@@ -68,7 +79,22 @@ const Explore=(()=>{
  addEventListener('keydown',e=>{
    if(typeof mode==='undefined'||mode!=='explore')return;
    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.key];
-   if(d){e.preventDefault();act('trail-'+(state().pos+d))}
+   if(d){e.preventDefault();if(e.repeat)return;act('trail-'+(state().pos+d))}
  });
- return {name,show,act,hint}
+ function workshop(){
+   ui.innerHTML=panel(t('보석 세공|Gem workshop|宝石工坊'),t('숨은 길에서 보석을 모아요. 해당 산 출발 시 단계마다 안전줄 +1|Find gems on hidden trails. Each level adds one line on that mountain.|在隐秘小径收集宝石。每级增加该山的一条安全绳。'),
+    ...gemsList(),btn(t('공방|Workshop|工坊'),'shop'))
+ }
+ function gemsList(){
+   return ['#ffc342','#83eaff','#ad89d6','#ff912e','#f3abfd'].map((color,k)=>{
+     const n=save.rare?.[k]||0,lv=save.jewels?.[k]||0,cost=4+lv*4;
+     return '<button data-id="gem-'+k+'" '+(lv>=2||n<cost?'disabled':'')+'><span class=gem style="--gem:'+color+'"></span>'+badges[k][0]+' · '+name(k)+' Lv.'+lv+'<small>'+n+(lv>=2?' · MAX':' / '+cost+' · '+t('세공|Craft|制作'))+'</small></button>'
+   })
+ }
+ function craft(k){
+   const lv=save.jewels?.[k]||0,cost=4+lv*4;
+   if(lv>=2||!(save.rare?.[k]>=cost))return;
+   save.rare[k]-=cost;(save.jewels??={})[k]=lv+1;store();ping(94);workshop()
+ }
+ return {name,show,act,hint,gems:workshop,craft}
 })();
