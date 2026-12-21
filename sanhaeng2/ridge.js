@@ -20,7 +20,7 @@ const Ridge=(()=>{
  }
  function hint(a){
    const k=course(a);
-   return titles[k]+' '+a.seals+'/6 · '+(gate(a,a.i)?clues[k]:'빛나는 깃발에서 도전')
+   return titles[k]+' '+a.seals+'/6 · '+(gate(a,a.i)?(k===1&&save.liftLearned?'↑↑':clues[k]):'빛나는 깃발에서 도전')
  }
  function flag(a,i,x,y){
    if(!gate(a,i))return;

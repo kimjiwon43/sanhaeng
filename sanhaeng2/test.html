@@ -187,7 +187,8 @@ f.onload=()=>setTimeout(()=>{
    if(j===4&&'${test}'==='rescue'||j===3&&'${test}'==='fall'||j===38&&'${test}'==='snow')return 'vista';
    if(grip())clock=run.land+Math.PI/ropeRate();
    if(lift()){
-     if(j===3){jump(arrival());step();step();check(!fly&&run.i===j,'retryLift')}
+     if(j===3){delete save.liftLearned;jump(arrival());step();step();check(!fly&&run.i===j&&!save.liftLearned,'retryLift')}
+     if(j>3)check(JSON.parse(localStorage.getItem(key)).liftLearned&&!ui.innerText.includes('두 번 탭'),'liftSilent'+j)
      const second=()=>{if([3,13,29].includes(j))document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true}));else{ptr('down',163);ptr('up',163)}};
      second();for(let n=0;n<(j===13||j===37?72:j===9?1:14);n++)update(1/60);
      if(j===13){click('pause');click('resume')}

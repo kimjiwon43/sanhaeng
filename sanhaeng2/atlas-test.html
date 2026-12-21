@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:none;width:100vw;height:100dvh}</style><iframe src="/?qa"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+frame.onload=async()=>{
+try{
+const [width,height]=location.search==="?wide"?[568,320]:location.hash==="#shot"?[390,844]:[320,568];frame.style.width=width+"px";frame.style.height=height+"px";
+const src=await (await fetch('atlas.js')).text();
+const build=Function(src.replace('return {make:', 'return {build,make:')+';return Atlas.build')();
+const w=frame.contentWindow;
+const result=w.eval(`(build=>{
+ const ok=(v,s)=>{if(!v)throw Error(s)},click=id=>{const el=ui.querySelector('[data-id="'+id+'"]');ok(el&&!el.disabled,id);el.click()};
+ Object.assign(save,{sound:false,atlasRuns:{},atlasBest:{},nuts:0,rare:[0,0,0,0,0],wins:5,seorakWins:1,hallaWins:1,jiriWins:1,wolWins:1});
+ screens('routes');click('atlas');
+ let moves=0;
+ for(let k=0;k<5;k++){
+   click('atlasK'+k);click('atlasN0');
+   for(let n=0;n<20;n++){
+     if(n)click('atlasN'+n);
+     const {path}=build(k,n);
+     const a=save.atlasRuns[k];
+     if(n===0){
+       const orig=JSON.stringify(a.b);click('atlasT'+path[0]);click('atlasUndo');ok(JSON.stringify(a.b)===orig,'undo');
+       click('atlasT'+path[0]);click('atlasK'+k);click('atlasN0');ok(save.atlasRuns[k].steps===1,'resume');click('atlasUndo')
+     }
+     if(n===19){
+       const box=ui.querySelector('.atlasBoard').getBoundingClientRect();
+       ok(box.top>=0&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight,JSON.stringify(box));
+       if(location.hash==='#shot'&&k===2)return 'shot'
+     }
+     for(const i of path){click('atlasT'+i);moves++;if(a.b.done)break}
+     ok(a.b.done&&JSON.parse(localStorage.getItem(key)).atlasBest[k*20+n],'save'+k+'-'+n);
+     if(n===0){click('atlasRetry');for(const i of path){click('atlasT'+i);if(save.atlasRuns[k].b.done)break}}
+   }
+   if(k<4)click('atlas')
+ }
+ click('atlasEnd');ok(save.nuts===500&&save.rare.every(v=>v===8),'reward');
+ return 'PASS '+moves
+})`);w.location.hash=location.hash;document.body.dataset.result=result(build)
+}catch(e){document.body.dataset.error=e.stack}
+}
+</script>

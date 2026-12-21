@@ -1,4 +1,4 @@
-# 산행 2 · Build 39
+# 산행 2 · Build 40
 
 시작 화면에서 한국어, English, 中文을 선택합니다. 일반 산행의 12·24구간에서 숨은 길 탐험을 열고 별 두 개를 모으세요. 출구 전에 보석을 찾으면 보상을 두 배 받습니다. 공방에서 같은 산의 보석 4개, 8개로 안전줄을 두 단계까지 늘릴 수 있습니다.
 
@@ -14,3 +14,10 @@ Run `python3 -m http.server 8388` here and open http://localhost:8388. The playa
 Enable Ridge Relay at step 12. Each star takes two seconds off your time. After reaching a summit, replay its guardian challenge from your journal. Finish all three rounds without hints to record your fewest taps.
 
 在第12段开启山脊接力，每颗星可减时2秒。登顶后可在手册中再次挑战守护者。全程不使用提示完成三轮，即可记录最少点击次数。
+
+### Build 40 · 별빛 지도
+산 선택 → 별빛 지도에서 산마다 20개씩 도전합니다. 첫 5개 이후에는 해당 산 완등이 필요합니다. 5개마다 공방 보석을 받고 100개를 마치면 지도 엔딩이 열립니다. 화면 방향으로 밀거나 E 키로 산별 기술을 사용합니다. 상승기류 두 번째 입력 안내는 첫 성공 뒤 사라집니다.
+
+Trails → Starlight Atlas. Each peak has 20 puzzles. Summit that mountain to continue past puzzle five. Earn gems every five clears and finish all 100 for the atlas finale. Swipe in the indicated direction or press E for mountain skills.
+
+选山 → 星光地图。每座山有20关，第6关起需要先登顶。每完成5关获得宝石，通关100关解锁地图结局。按箭头方向滑动或按 E 施展技能。

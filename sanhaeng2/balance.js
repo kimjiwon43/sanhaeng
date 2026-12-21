@@ -6,7 +6,7 @@ const noop=()=>{},mock={getContext:()=>({}),dataset:{},querySelector:()=>({})};
 mock.innerHTML="";
 const world=vm.createContext({window:{},document:{querySelector:()=>mock,addEventListener:noop},Image:class{},innerWidth:390,innerHeight:844,location:{search:'?qa'},localStorage:{getItem:()=>null,setItem:noop},addEventListener:noop,requestAnimationFrame:noop,console,rnd});
 vm.runInContext('const Locale={init(){},menu(){return ""}};Math.random=rnd',world);
-for(const f of ['village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','game.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
+for(const f of ['village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','game.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
 vm.runInContext(`
 checkpoint=()=>{};const Boss={show:()=>finish(true)};
 const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283*rnd());
