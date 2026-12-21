@@ -52,39 +52,86 @@ const Boss=(()=>{
  }
  function tile(b,i){
    const fixed=i===4&&[1,2,4].includes(b.k),used=b.used.includes(i),bad=b.wrong.includes(i);
-   const classes=[b.help&&hint()===i?'gold':'',bad?'bad':'',b.first===i?'picked':'',b.k===3&&b.tiles[i]?'on':'',fixed?'middle':''].join(' ');
+   const classes=[used?'completed':'',b.help&&hint()===i?'gold':'',bad?'bad':'',b.first===i?'picked':'',b.k===3&&b.tiles[i]?'on':'',fixed?'middle':''].join(' ');
    const label=used?'✓':b.k===1?wind[i===4?b.tiles[b.step]:i]:b.k===3?(b.tiles[i]?'✦':'○'):b.k===4&&!fixed&&!bad&&b.first!==i?'?':b.tiles[i];
    return '<button data-id="boss-'+i+'" class="'+classes+'" '+(fixed||used?'disabled':'')+'>'+label+'</button>'
  }
- function show(){
+ // A compact ridge panorama behind the guardian. Draw only on a turn change.
+ function panorama(g,b,tone){
+   const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.floor(x),Math.floor(y),w,h)};
+   const night=b.k===4;
+   const sky=g.createLinearGradient(0,0,0,54);
+   sky.addColorStop(0,'#101836');sky.addColorStop(.8,tone);sky.addColorStop(1,'#142442');
+   g.fillStyle=sky;g.fillRect(0,0,172,54);
+   for(let j=0;j<28;j++)rect((j*97)%170,2+(j*7)%22,1,1,'#fffbd6');
+   for(let i=-7;i<=7;i++){
+     const d=Math.round(Math.sqrt(50-i*i));
+     rect(132-d,14+i,d*2,1,'#fff2c7');
+     if(night&&Math.abs(i+1)<7){
+       const w=Math.round(Math.sqrt(39-(i+1)**2));
+       rect(134-w,14+i,w*2,1,'#534579')
+     }
+   }
+   for(let k=0;k<2;k++)for(let x=0;x<172;x+=2){
+     const h=Math.round(19+8*k+Math.min(x,172-x)*.15+5*Math.sin(x*.15+k+b.k)+2*Math.cos(x*.32+k));
+     rect(x,h,2,54-h,k?'#213858':'#445079');
+     if(b.k===1)rect(x,h,2,k?1:2,'#c0e6ff')
+   }
+   for(let j=0;j<15;j++){
+     const x=j*12,h=4+(j*13)%12;
+     for(let k=0;k<h;k++){
+       const w=Math.floor(k/4);
+       rect(x-w,45-h+k,2*w+1,1,'#10263d')
+     }
+   }
+   rect(0,45,172,9,'#0b1a30');rect(0,45,172,2,tone);
+   for(let i=0;i<22;i++)rect(i*8,47,4,1+(i*3)%5,'#2e435a');
+   for(let j=0;j<3;j++){
+     const x=75+11*j;
+     for(let i=-2;i<=2;i++)rect(x-2+Math.abs(i),50+i,5-2*Math.abs(i),1,j<=b.round?'#ffeb95':'#47567a')
+   }
+   for(let j=0;j<12;j++){
+     const x=9+j*13,y=34-(j*11+b.taps*3)%19;
+     rect(x-1,y,3,1,'#fff5b2');rect(x,y-1,1,3,'#fff5b2')
+   }
+ }
+ function show(touched=-1,advanced=false){
    if(!run.boss){
      run.boss={k:course(run),round:0,miss:0,help:false,assisted:false};
      prepare(run.boss)
    }
    const b=run.boss,[title,id,story,color]=lore[b.k];
-   checkpoint('boss');
+   if(!run.practice)checkpoint('boss');
    const previous=ui.querySelector('.summit')?.scrollTop||0;
-   ui.innerHTML='<div class="panel summit" style="--tone:'+color+'"><section><small>정상 수호전　'+(b.round+1)+' / 3 · '+(b.assisted?'보너스 +8':'힌트 사용 시 보너스 절반')+'</small><h2>'+title+'</h2><div class="guardian"><canvas width="86" height="54"></canvas></div><p>'+story+'</p><strong aria-live="polite">'+prompt(b)+'</strong></section><div class="summitGrid">'+cells.map(i=>tile(b,i)).join('')+'</div><footer>'+btn(b.help?'힌트 끄기':'힌트','boss-help')+btn('다시','boss-reset')+btn('저장 후 홈','boss-home')+'</footer></div>';
+   ui.innerHTML='<div class="panel summit" style="--tone:'+color+'"><section><small>정상 수호전　'+(b.round+1)+' / 3 · '+(run.practice?Relay.say('연습','Practice','练习')+' · '+(b.totalTaps||0):b.assisted?'보너스 +8':'힌트 사용 시 보너스 절반')+'</small><h2>'+title+'</h2><div class="guardian"><canvas width="172" height="54"></canvas></div><p>'+story+'</p><strong aria-live="polite">'+prompt(b)+'</strong></section><div class="summitGrid">'+cells.map(i=>tile(b,i)).join('')+'</div><footer>'+btn(b.help?'힌트 끄기':'힌트','boss-help')+btn('다시','boss-reset')+btn(run.practice?Relay.say('나가기','Exit','退出'):'저장 후 홈','boss-home')+'</footer></div>';
    ui.firstChild.scrollTop=previous;
    const g=ui.querySelector('canvas').getContext('2d');
    g.imageSmoothingEnabled=false;
+   panorama(g,b,color);
    for(let i=0;i<24;i++){
      const a=i*Math.PI/12;
      g.fillStyle=i%2?color:'#fff1ae';
-     g.fillRect(Math.round(42+36*Math.cos(a)),Math.round(26+24*Math.sin(a)),2,2)
+     g.fillRect(Math.round(85+31*Math.cos(a)),Math.round(22+20*Math.sin(a)),2,2)
    }
-   drawFriend(g,id,43,27,50,b.step*.17,1)
+   drawFriend(g,id,86,22,46,b.step*.17,1);
+   if(advanced)ui.firstChild.classList.add('advanced');
+   else if(touched>=0){
+     const nodes=ui.querySelectorAll('.summitGrid button');
+     nodes[touched].classList.add('touched');
+     if(b.k===3)for(const j of cells)if(Math.abs(j%3-touched%3)+Math.abs(Math.floor(j/3)-Math.floor(touched/3))===1)nodes[j].classList.add('ripple')
+   }
  }
  function act(id){
    if(mode!=='boss'||!id.startsWith('boss-'))return false;
    const b=run.boss;
+   if(id==='boss-home'&&run.practice){screens('records');return true}
    if(id==='boss-home'){checkpoint('boss');screens('home');return true}
    if(id==='boss-help'){b.help=!b.help;b.assisted=true;show();return true}
    if(id==='boss-reset'){prepare(b);show();return true}
    if(!/^boss-[0-8]$/.test(id))return true;
    const i=Number(id.at(-1));
    if(b.used.includes(i)||i===4&&[1,2,4].includes(b.k))return true;
-   b.wrong=[];b.taps++;
+   b.wrong=[];b.taps++;b.totalTaps=(b.totalTaps||0)+1;
    let clear=false;
    if(b.k<2){
      if(i!==hint())b.wrong=[i];
@@ -105,12 +152,13 @@ const Boss=(()=>{
    if(clear){
      ping(92,.5,.06,.13);
      if(++b.round===3){
+       if(Relay.complete(b))return true;
        run.nuts+=b.assisted?8:16;run.score+=b.assisted?500:1000;
        finish(true);return true
      }
      prepare(b)
    }
-   show();return true
+   show(i,clear);return true
  }
  addEventListener('keydown',e=>{
    if(typeof mode==='undefined'||mode!=='boss'||e.repeat)return;

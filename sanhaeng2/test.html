@@ -4,7 +4,7 @@ const f=document.querySelector('iframe');
 f.onload=()=>setTimeout(()=>{
  const w=f.contentWindow,d=w.document; const [width,height]=location.hash==='#qaWide'?[844,390]:location.hash==='#qaSmall'?[320,667]:[390,844];f.style.width=width+'px';f.style.height=height+'px';
  try{
- const test=['#map','#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
+ const test=['#relay','#map','#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
 
  const log=w.eval(`(()=>{
  resize();Object.assign(save,{nuts:0,hut:0,bird:false,wins:0,flags:[],tools:null,bonds:null,wood:0,ore:0,pet:'',equipped:'',built:0});Village.init();const out=[],click=id=>ui.querySelector('[data-id="'+id+'"]').click();
@@ -85,9 +85,10 @@ f.onload=()=>setTimeout(()=>{
      for(let t=0;t<5;t++){
        const site=run.camps[12];site.phase=Math.asin((site.targets[t]*1.2-60)/59);click('strike')
      }
-     click('leave-camp');check(run.wood===startWood+5&&!ui.querySelector('[data-id=camp]'),'timing');click(route)
+     click('leave-camp');check(run.wood===startWood+5&&!ui.querySelector('[data-id=camp]'),'timing');click('relay');click(route)
    }
    if(mode==='power')exploreBoth();if(mode==='power')click(route==='forest'?'boots':'bag');
+   if(j===19&&'${test}'==='relay')return 'relay';
    if(j===25&&route==='forest'){
      const old=[run.hp,run.rope];run.hp=1;run.rope=0;miss();
      check(run.evacuated&&run.hp===1&&run.rope===1,'support');[run.hp,run.rope]=old
@@ -111,6 +112,7 @@ f.onload=()=>setTimeout(()=>{
   }
  if(finale()==='preview')return 'ridge';
   if(route==='forest')check(run.rescued.length===3&&(save.patrolFlags&1),'bukhanPatrol');
+  check(save.times['0-'+route].length===3,'relay');
   check(mode==='win'&&save.wins>0&&save.flags.includes(3),route);
   click('photo');click('win');hut();
   if(save.hut===0){
@@ -311,6 +313,13 @@ f.onload=()=>setTimeout(()=>{
  for(let k=0;k<5;k++)click('gem-'+k);
  check(Object.keys(save.jewels).length===5,'gems');
  if(locale!=='ko')document.body.dataset.untranslated=[...leftovers].join(' ');
+ const prior=[save.wins,save.nuts,JSON.stringify(save.trip)].join();
+ screens('book');click('records');
+ for(let i=0;i<5;i++){
+   click('practice-'+i);click('boss-help');
+   for(let j=0;mode==='boss'&&j<90;j++)click('boss-'+Boss.hint());
+   check(mode==='records'&&prior===[save.wins,save.nuts,JSON.stringify(save.trip)].join(),'practice'+i)
+ }
  return innerWidth+'x'+innerHeight+' '+out.join(' ');
  })()`);
  document.body.dataset.left=d.body.dataset.untranslated||"";document.body.dataset.result=log

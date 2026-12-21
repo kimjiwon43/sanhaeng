@@ -23,3 +23,23 @@
 .guardian canvas{width:104px}
 .summit p{font-size:13px}
 }
+.summit .guardian canvas{width:100%;max-width:330px;animation:none;image-rendering:pixelated}
+.summit .guardian{outline:2px solid #10192b;position:relative}
+.summitGrid button{touch-action:manipulation;transition:filter .12s;box-shadow:inset 0 3px #ffffff21,inset 0 -4px #0f2139,0 3px #0c182d}
+.summitGrid button:active{filter:brightness(1.42);transform:translateY(2px)}
+.summitGrid button.completed{opacity:1;background:#123643;color:#7fead5;border-color:#24585c;box-shadow:inset 0 3px #0c2a37}
+.summitGrid button.on,.summitGrid button.picked{text-shadow:0 0 10px #fdda57}
+.summitGrid button.bad{border-color:#ff9b8c}
+.summitGrid button:focus-visible{outline:3px solid var(--tone);outline-offset:1px}
+@media(max-height:535px) and (min-width:520px){.summit .guardian canvas{width:192px}}
+@media(prefers-reduced-motion:no-preference){
+ .summitGrid button.touched{animation:tapGlow .28s ease-out}
+ .summitGrid button.ripple{animation:tapGlow .27s .07s ease-out}
+ .summitGrid button.bad{animation:tapDrop .23s ease-out}
+ .summit.advanced .guardian{animation:summitGlow .62s ease-out}
+ .summit.advanced .summitGrid{animation:newRound .28s ease-out}
+}
+@keyframes tapGlow{from{filter:brightness(1.8);transform:scale(.93)}}
+@keyframes tapDrop{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes summitGlow{20%{box-shadow:0 0 16px var(--tone);filter:brightness(1.48)}}
+@keyframes newRound{from{transform:translateY(6px);opacity:.58}}
