@@ -16,7 +16,7 @@ async function main(){
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
    const base='http://127.0.0.1:'+server.address().port+'/';
-   for(const file of ['range-test.html','lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide']){
+   for(const file of ['outfit-test.html','range-test.html','lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide']){
      const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:!file.includes('desktop')});
      const errors=[];
      page.on('pageerror',e=>errors.push(e.message));

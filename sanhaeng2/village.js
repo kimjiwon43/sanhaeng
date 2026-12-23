@@ -138,7 +138,7 @@ const Village=(()=>{
        body+=card(id,species[id]+(lv?' · Lv.'+lv:''),lv?effect(id,lv):goals[j],'<aside>'+button(!lv?'미발견':save.pet===id?'동행 중':'동행','pet-'+id,!lv||save.pet===id)+button((save.storyClaims[id]||0)<(1<<lv)-1?'도감 ★':'도감','story-'+id)+'</aside>',lv?'<small>친밀도 '+xp+'/12 · '+(xp<5?'5에서 성장':xp<12?'12에서 성장':'최고 단계')+'</small>':'')
      }
    }else{
-     body+=button('보석 세공','gems');
+     body+=Outfit.link()+button('보석 세공','gems')+'<small>'+Relay.say('종주에도 등산화 착지 보정 · 장갑 안전줄 +1 · 가방 완등 재료 보너스','Five Ranges · Boots widen landings, gloves add a rope and bags add materials.','五山穿越 · 鞋子扩大落点，手套增加安全绳，背包增加材料。')+'</small>';
      body+='<div class="bench"><b>동시 장착 '+save.slots.length+'/3</b>　'+(notice||'제작하면 자동으로 장착해요')+'</div>';
      for(const id of Object.keys(gear)){
        const n=save.tools[id],r=recipe(id),active=save.slots.includes(id);

@@ -10,7 +10,7 @@ const TrailSquirrel=(()=>{
  const bag=['  KKKKKKKK',' KYYCCCCYYK',' KYCbbYbYYK',' KYoYbYooBK','  KKKKKKKK',' KLLggggGK','KLggggggGGK','KgGGGGGGGGK','KGGKYYKggGK','KgLKYbKggGK','KgggGGggGGK','KGgggggGGK',' KGGGGGGK','  KKKKKK'];
  const scarf=['KKKKK','SRRRrKKKKKKKKK',' DSRRRRRRRrrrK','   KSSSRRRRRK','      KKSSRK','        KKK'];
  const cache=new Map();
- function frame(p,f){
+ function frame(p,f,eq){
    const tile=document.createElement('canvas');tile.width=60;tile.height=52;
    const g=tile.getContext('2d');
    function dot(x,y,v,w=1,h=1){if(!colors[v])return;g.fillStyle=colors[v];g.fillRect(30+Math.round(x),46+Math.round(y),w,h)}
@@ -37,6 +37,7 @@ const TrailSquirrel=(()=>{
    paw(4,-8+y,7+lift,hang?-3+wave*3:jump?-3-lift:-3+Math.min(0,y),true);
    paw(6,-13+y,hang?17:yay?15:14+x,hang?-35+wave*4:yay?-24+y:glide?-15:jump?-18+f*.65:-12+y);
    part(chest,-4,-15+y);part(bag,-12,-19+y);
+   if(eq?.length)Outfit.layer(g,eq,x,y,1);
    paw(-1,-7+y,jump?-3-lift:hang?-4:-2,hang?-5-wave*3:jump?-3-lift*.3:-3+Math.min(0,y),true);
    part(scarf,-3+x,-17+y);
    part(head,x-4,-33+y);
@@ -45,11 +46,16 @@ const TrailSquirrel=(()=>{
    else dot(x+10,-22+y,'W');
    dot(x+13,-18+y,'K',2);dot(x+15,-19+y,'K');
    paw(x+1,-13+y,hang?-3:yay?-7:glide?-10:jump?-5:x+6,hang?-30-wave*4:yay?-19+y:glide?-15:jump?-9-lift:-10+y);
+   if(eq?.length){Outfit.layer(g,eq,x,y,0);Outfit.layer(g,eq,x,y,2)}
    return tile;
  }
  function draw(c,x,y,h,key,t,eq,o={}){
    const f=(key==='glide'||key==='jump'||key==='land')?Math.round(Math.max(0,Math.min(1,o.phase??.5))*11):Math.floor(t*(key==='idle'?4:11))%12;
-   const id=key+f;if(!cache.has(id))cache.set(id,frame(key,f));
+   const id=key+f+':'+(eq||[]).join(',');
+   if(!cache.has(id)){
+     if(cache.size>=220)cache.delete(cache.keys().next().value);
+     cache.set(id,frame(key,f,eq))
+   }
    c.save();c.translate(x,y);c.rotate(o.rot||0);c.scale(h/33*(o.sx||1),h/33*(o.sy||1));c.imageSmoothingEnabled=false;c.drawImage(cache.get(id),-30,-46);c.restore();return true
  }
  return {draw,ready:()=>true};

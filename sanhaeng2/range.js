@@ -33,16 +33,16 @@ const RangeEngine=(()=>{
  function create(a){
    const levels=course(a.k,a.r),k=a.k;
    let caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1;
-   const next=()=>levels[a.i+1];
+   const next=()=>levels[a.i+1],wear=id=>a.outfit?.includes(id);
    function radius(){
-     return next().width/2+Math.min(18,a.assist*6)+(a.perk===1?6:0)
+     return next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+Math.min(18,a.assist*6)+(a.perk===1?6:0)
    }
    function meter(){
      const b=next(),u=time*speed/b.span;
      const z=u*Math.PI/2;
      const wave=k===0?-Math.cos(z):k===1?-Math.cos(z)*.90:
          k===2?Math.sin(-1.35*Math.cos(z)):k===3?clamp(u-1,-1,1):-Math.cos(z);
-     const wind=b.gust?Math.sin(4*z+b.i)*(a.r===5?19:12):0;
+     const wind=b.gust?(wear('wind')?.5:1)*Math.sin(4*z+b.i)*(a.r===5?19:12):0;
      const raw=(wave*(k===3?119:101)+wind)*b.dir;
      const offset=k===1?raw:clamp(b.x+raw,-170,170)-b.x;
      const path=k===1?b.x:b.x+offset;
@@ -59,7 +59,7 @@ const RangeEngine=(()=>{
    function catchRing(){
      if(state!=='flight'||!next().spring||caught||reason)return false;
      const u=flight/duration();
-     if(u<.25||u>.8)return false;
+     if(wear('bell')?(u<.12||u>.94):(u<.25||u>.8))return false;
      caught=true;return true
    }
    function down(){
@@ -87,9 +87,9 @@ const RangeEngine=(()=>{
        flight+=dt;
        if(flight<duration())return;
        if(reason)return fail(reason);
-       const b=next(),error=Math.abs(end-landing),precise=error<=15;
-       const star=b.bonus&&Math.abs(end-landing-b.shard*(b.width/2-11))<14;
-       const pet=b.friend&&precise;
+       const b=next(),error=Math.abs(end-landing),precise=error<=15+(wear('cap')?3:0);
+       const star=b.bonus&&Math.abs(end-landing-b.shard*(b.width/2-11))<14+(wear('star')?7:0);
+       const pet=b.friend&&(precise||wear('moss')&&error<=24+(wear('cap')?3:0));
        a.i++;a.assist=0;a.streak=precise?a.streak+1:0;a.best=Math.max(a.best,a.streak);
        if(star)a.stars++;if(pet)a.friends++;
        a.score+=100+(precise?50:0)+(star?200:0)+(pet?350:0)+(b.spring?80:0);
@@ -98,6 +98,11 @@ const RangeEngine=(()=>{
          if(a.rings%3===0)a.ropes=Math.min(5,a.ropes+1)
        }
        if(a.perk===3)a.score+=25;
+       if(wear('hawk')&&precise)a.score+=35;
+       if(wear('crown')&&star)a.score+=150;
+       if(wear('maple')&&caught)a.score+=200;
+       if(wear('comet'))a.score+=30;
+       if(wear('aurora')&&a.streak&&a.streak%4===0)a.ropes=Math.min(5,a.ropes+1);
        if(a.streak&&a.streak%6===0)a.ropes=Math.min(5,a.ropes+1);
        const ring=caught;reset();
        return state==='done'?'summit':b.rest?(a.i%24===0?'camp':'pass'):ring?'ring':pet?'friend':star?'star':precise?'perfect':'land'
@@ -105,7 +110,7 @@ const RangeEngine=(()=>{
      if(state==='ready'&&k>=2)return;
      time+=dt;
      const u=time*speed/next().span;
-     if(k===0&&next().danger&&u>2.65&&a.assist<2)return fail('slide');
+     if(k===0&&next().danger&&u>2.65+(wear('snow')?1*speed/next().span:0)&&a.assist<2)return fail('slide');
      if((k===3||k===4)&&u>1.95)return fail('late')
    }
    function fail(why){

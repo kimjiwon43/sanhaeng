@@ -14,6 +14,7 @@ function readProfile(raw){
  for(const field of ['nuts','hut','wins','best']){
    if(data[field]!=null&&!Number.isFinite(data[field]))throw Error(field)
  }
+ if(data.outfit!=null&&!Outfit.validate(data.outfit))throw Error('outfit');
  if(data.traverse){
    const d=data.traverse;
    if(!Number.isInteger(d.last)||d.last<0||d.last>4||!d.trips||typeof d.trips!=='object'||!d.best||typeof d.best!=='object')throw Error('ranges');
@@ -100,7 +101,7 @@ const rescuePads={5:'hare',13:'tit',26:'fox'};
 function rescueAt(i){
  if(!run?.patrol||!rescuePads[i])return null;
  const b=run.levels[i];if(!b)return null;
- return {id:rescuePads[i],offset:(b.x>0?-1:1)*(b.w/2-12),radius:13+Math.min(3,run.bond||0)}
+ return {id:rescuePads[i],offset:(b.x>0?-1:1)*(b.w/2-12),radius:13+(run.outfit?.includes('moss')?9:0)+Math.min(3,run.bond||0)}
 }
 const zone=i=>run.wol?(i<12?'영암 들녘':i<25?'구름다리':'천황봉'):run.jiri?(i<12?'지리산 계곡':i<30?'장터목':'천왕봉'):run.halla?(i<12?'제주 오름':i<27?'구상나무 숲':'백록담 능선'):run.seorak?(i<12?'설악 계곡':i<24?'울산바위':'대청봉'):i<12?'북한산성 숲길':i<24?'노적봉 바윗길':'백운대 암릉';
 const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -194,6 +195,7 @@ function gameBack(){
  const dialog=ui.querySelector('dialog[open]');
  if(dialog){dialog.close();return true}
  if(Traverse.active())return Traverse.back();
+ if(mode==='dress'){Outfit.back();return true}
  if(mode==='home')return false;
  if(mode==='lantern'||mode.startsWith('lt')){Lantern.back();return true}
  if(mode==='routes'||mode==='book'){screens('home');return true}
@@ -215,6 +217,7 @@ ui.onclick=e=>{
    return
  }
  if(save.trip&&['discard','abandon','challenge','night'].includes(id)){confirmExit(id);return}
+ if(id.startsWith('dress')){Outfit.act(id);return}
  if(id.startsWith('range')){Traverse.act(id);return}
  if(id==='lantern'||id.startsWith('lt')){Lantern.act(id);return}
  if(id.startsWith('atlas')){Expedition.act(id);return}
@@ -255,7 +258,7 @@ function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=f
  run={ridge:!daily&&!night,seals:0,sky,wol,feat:0,jiri,honey:0,halla,citrus:0,patrol:!daily&&!night,rescued:[],seorak,night,lights:0,day:daily?dayKey():0,seed:daily?dayKey():Math.floor(Math.random()*4294967296),i:0,hp:3+(save.hut>=2?1:0),rope:1+(save.hut>=1?1:0),nuts:0,score:0,max:0,combo:0,misses:0,cam:0,land:-1,levels:[{x:0,w:175}]};
  if(leg!=null){run.leg=leg;run.season=[0,2,3][leg%3]}
  run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;
- run.phase=run.seed%3;Village.setup(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);screens('play')
+ run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);screens('play')
 }
 function generate(lo,hi){
  const a=run,l=a.levels;
@@ -284,9 +287,9 @@ const pos=(i,t)=>{const b=run.levels[i];return b.x+(b.bridge?Math.sin(t*1.55+i)*
 function grip(){return !!run&&((run.jiri?[9,22,31,39,43]:run.halla?[8,22,31,39,43]:run.seorak?[8,22,31,34,39]:[8,22,31,34]).includes(run.i)||(run.route==='cliff'&&[14,17,19].includes(run.i)))}
 function assist(){return run.day?0:Math.min(3,run.slips||0)}
 function ropeRate(){return (run.i<12?2.35:3.15)*(run.weather===1?.84:1)*(run.calm>run.i?.72:1)*(1-.11*assist())*(Kit.rank('rope')?1-.06*(Kit.rank('rope')+1):1)}
-function limit(){return 3+(run.weather===3?.65:0)+(Kit.has('tea')?1:0)+(run.pet==='deer'?.5*run.bond:run.pet==='hare'?.4*run.bond:0)}
+function limit(){return 3+(run.outfit?.includes('snow')?1:0)+(run.weather===3?.65:0)+(Kit.has('tea')?1:0)+(run.pet==='deer'?.5*run.bond:run.pet==='hare'?.4*run.bond:0)}
 function tension(){return Math.sin((clock-run.land)*ropeRate())}
-const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
+const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.outfit?.includes('wind')?.5:1)*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
 let keyboard=0;
 const flightTime=.53;
 const grove=()=>run.halla&&([2,7,11,16,23,30,36].includes(run.i)||Ridge.gate(run,run.i));
@@ -297,7 +300,7 @@ function arrival(){
  const i=run.i+1;
  return pos(i,clock+flightTime);
 }
-function landingWidth(b){return b.w/2+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
+function landingWidth(b){return b.w/2+(run.outfit?.includes('hood')?4:0)+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
 function feet(){
  const elapsed=clock-run.land;
  return pos(run.i,clock)+(run.offset||0)*Math.max(0,1-Math.max(0,elapsed-.12)/.28)**2
@@ -540,10 +543,16 @@ function update(dt){
  const buffered=queue||aim;
  a.offset=clamp(fly.end-x,-b.w/2+5,b.w/2-5);
  fly=null;a.slips=0;a.i=i;a.land=clock;
- const star=b.star&&(a.magnet>=i||Math.abs(a.offset-b.star*(b.w/2-11))<=9+(a.pet==='fox'?3*a.bond:0));
+ const star=b.star&&(a.magnet>=i||Math.abs(a.offset-b.star*(b.w/2-11))<=9+(a.outfit?.includes('star')?7:0)+(a.pet==='fox'?3*a.bond:0));
  if(star){a.stars=(a.stars||0)+1;a.score+=300;a.nuts+=(a.weather===2?6:3)+(Kit.has('map')?5:0);ping(91,.36,.08,.09)}
- const perfect=err<14||star||saved||rang||caughtLight;a.combo=perfect?a.combo+1:0;a.max=Math.max(a.max,a.combo);
+ const perfect=err<14+(a.outfit?.includes('cap')?3:0)||star||saved||rang||caughtLight;a.combo=perfect?a.combo+1:0;a.max=Math.max(a.max,a.combo);
  a.score+=100+(perfect?50+10*a.combo:0);
+ if(a.outfit?.includes('jade')&&saved)a.nuts+=2;
+ if(a.outfit?.includes('coal')&&i%24===0)a.ore+=2;
+ if(a.outfit?.includes('crown')&&star)a.score+=150;
+ if(a.outfit?.includes('hawk')&&perfect)a.score+=35;
+ if(a.outfit?.includes('comet'))a.score+=30;
+ if(a.outfit?.includes('aurora')&&a.combo&&a.combo%4===0)a.rope++;
  a.nuts+=(a.power==='bag'?2:a.route==='cliff'&&i<=24?2:1)+(perfect?1:0);
  if(b.bird){a.bird=true;a.rope++}
  Relay.landing(a);
@@ -603,7 +612,11 @@ function scene(k){
 function squirrel(x,y,h,pose='idle',rot=0,phase=0){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(face,1);
  const k=pose==='idle'?Math.sin(now*4)*.025:0;
- if(TrailSquirrel.ready())TrailSquirrel.draw(c,0,0,h,pose,now,null,{rot,sx:1,sy:1+k,phase});
+ const eq=Traverse.active()?Traverse.game?.a.outfit:mode==='home'?Outfit.load():run?.outfit;
+ if(eq?.includes('comet')&&pose==='jump'){
+   for(let i=0;i<8;i++)box(-h*(.5+i*.09),-h*.54+8*Math.sin(now*7+i),5-i*.35,5-i*.35,i%2?'#fffac8':'#d8a1ff')
+ }
+ if(TrailSquirrel.ready())TrailSquirrel.draw(c,0,0,h,pose,now,eq,{rot,sx:1,sy:1+k,phase});
  c.restore()
 }
 function bird(x,y){

@@ -42,7 +42,7 @@ const Traverse=(()=>{
      k=d.last;
      ui.innerHTML=panel(title()+'　'+total()+'/50',T('퍼즐 없는 산행 · 산마다 10개 코스','No puzzles · 10 trails per range','纯登山 · 每座山10条路线'),
        ...names.map((n,i)=>card((count(i)===10?'★ ':'')+local(n)+'　'+count(i)+'/10<small>'+local(zones[i][0])+'　'+(d.trips[i]?T('이어서','Resume','继续')+' '+d.trips[i].i+'/96':local(zones[i][3]))+'</small>','rangeK'+i,i===k)),
-       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):'',card(T('홈','Home','首页'),'home'));
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):'',Outfit.link(),card(T('홈','Home','首页'),'home'));
    }else if(name==='rangeList'){
      const trip=d.trips[k],done=count(k);
      ui.innerHTML=panel(local(names[k]),local(guide[k])+'<small>'+T('화면 또는 스페이스 · 24칸마다 쉼터','Tap or Space · Camp every 24','点击或空格 · 每24步休息')+'</small>',
@@ -66,14 +66,14 @@ const Traverse=(()=>{
    }else if(name==='rangeWin'){
      const a=g.a;
      ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+'<br>'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'<br>★ '+a.stars+'　♥ '+a.friends+'　◎ '+(a.rings||0)+'　'+a.score+' pt<small>'+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp||award?' · '+T('도토리','Acorns','橡果')+' +'+((stamp?20:0)+(award?10:0)):'')+'</small>',
-       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home'))
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
    }else if(name==='rangeEnd'){
      ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'<br>★ '+Object.values(d.best).filter(v=>v.medal).length+'/50　'+T('최고 기록 합계','Best times','最佳总时间')+' '+format(Object.values(d.best).reduce((n,v)=>n+v.time,0))+'</small>',card(title(),'rangeHub',true),card('홈','home'))
    }
  }
  function start(r){
    const d=profile();if(d.trips[k]||r>count(k)||r<0||r>=10)return;
-   d.trips[k]=R.fresh(k,r);store();resume()
+   d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();resume()
  }
  function resume(){
    banner='';g=R.create(profile().trips[k]);screen(g.a.camp?'rangeCamp':'rangePlay')
@@ -116,6 +116,15 @@ const Traverse=(()=>{
      store();ping(42);message(event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
    }
   
+   const f=Outfit.field();
+   if(event==='star')f.stars++;
+   if(event==='friend'){f.friends++;if(a.outfit?.includes('jade'))save.nuts+=2}
+   if(event==='ring')f.rings++;
+   if(a.i%12===0){
+     save.wood++;
+     if(a.i%24===0)save.ore+=a.outfit?.includes('coal')?3:1;
+     if(a.i===96&&a.tools?.pouch){save.wood+=a.tools.pouch;save.ore+=a.tools.pouch}
+   }
    ping(68+Math.min(a.streak,10));
    if(event==='friend'||event==='star'){ping(93,.3,.05,.09);message(event==='star'?'★ +200':'♥ +350')}
    if(event==='pass')message(T('고개 통과','Pass crossed','越过山口')+' · '+a.i+'/96');
@@ -176,7 +185,7 @@ const Traverse=(()=>{
    if(k===0&&!flight&&!fall){
      x+=crouch;
      if(b.danger&&a.assist<2){
-       const h=clamp(m.u/2.65,0,1);
+       const h=clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1);
        box(-83,base+53,166,10,ink);box(-80,base+55,160*h,6,'#ff7354')
      }
    }
@@ -228,7 +237,7 @@ const Traverse=(()=>{
    if(k===0&&b.danger&&!flight&&!fall&&a.assist<2){
      text(T('눈사태','Avalanche','雪崩'),0,base+45,14,'#ffba91');
      for(let j=0;j<24;j++){
-       const w=j*19%W-W/2,h=H-110*clamp(m.u/2.65,0,1)+Math.sin(j+now*3)*15;
+       const w=j*19%W-W/2,h=H-110*clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1)+Math.sin(j+now*3)*15;
        box(w,h,21,H-h,'#b1daeb');box(w,h,20,8,'#fff');
      }
    }

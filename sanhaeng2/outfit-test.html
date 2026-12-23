@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><iframe width="390" height="844"></iframe><pre></pre>
+<script>
+const frame=document.querySelector('iframe');
+function testEquipment(){
+ if(key!=='san2.qa')throw Error('QA only');
+ const check=(ok,name)=>{if(!ok)throw Error(name)};
+ const click=id=>{const b=ui.querySelector('[data-id="'+id+'"]');check(b&&!b.disabled,id);b.click()};
+ Object.assign(save,{sound:false,nuts:1000,wood:500,ore:500});
+ screens('shop');click('make-boots');click('make-rope');click('make-pouch');click('dress');
+ check(Outfit.level()===1,'initial rank');click('dressPick12');
+ const stock=[save.nuts,save.wood,save.ore].join();
+ Outfit.act('dressCraft');check(!Outfit.field().made.crown&&[save.nuts,save.wood,save.ore].join()===stock,'rank gate');
+ const f=Outfit.field();save.wins=35;
+ check(!Outfit.open(Outfit.items[12]),'star gate');
+ Object.assign(f,{stars:70,rings:32,friends:20});
+ for(const [n,item] of Outfit.items.entries()){
+   click('dressTab'+item.slot);click('dressPick'+n);
+   const funds=[save.nuts,save.wood,save.ore];click('dressCraft');Outfit.act('dressCraft');
+   check(f.wear[item.slot]===item.id,'auto equip '+item.id);
+   check([save.nuts,save.wood,save.ore].every((v,i)=>v===funds[i]-item.cost[i]),'purchase '+item.id);
+   click('dressWear');check(!f.wear[item.slot],'unequip');click('dressWear')
+ }
+ const restored=localStorage.getItem(key);readProfile(restored);
+ check(Outfit.load().join()==='crown,aurora,comet','restore');
+ click('dressBack');screens('home');render();click('rangeHub');click('rangeK0');click('rangeR0');
+ const g=Traverse.game;
+ check(g.a.outfit.join()==='crown,aurora,comet'&&g.a.ropes===3&&g.a.tools.boots===1,'range gear');
+ for(let i=0;i<4;i++){
+   while(g.meter().u<1)Traverse.tick(1/60);
+   Traverse.down('key');Traverse.up('key');
+   while(g.state==='flight')Traverse.tick(1/60)
+ }
+ check(g.a.score>=720&&g.a.ropes===4,'aurora and comet');
+ Traverse.pause();click('rangeHub');click('dress');click('dressPick0');click('dressWear');click('dressBack');
+ click('rangeK0');click('rangeResume');check(Traverse.game.a.outfit.includes('crown'),'active snapshot');
+ Traverse.pause();click('home');click('routes');click('start');
+ check(run.outfit.includes('cap')&&run.outfit.includes('comet')&&run.gear.boots===1,'classic gear');
+ const bad=JSON.parse(restored);bad.outfit.wear[0]='comet';let rejected=false;
+ try{readProfile(JSON.stringify(bad))}catch{rejected=true}check(rejected,'bad slot');
+ return 'PASS 15 patterns · 3 tools · progression · costs · equip · restore · two modes'
+}
+frame.onload=()=>{
+ try{document.body.dataset.result=frame.contentWindow.eval('('+testEquipment.toString()+')()')}
+ catch(e){document.body.dataset.error=e.stack}
+ document.querySelector('pre').textContent=document.body.dataset.error||document.body.dataset.result
+};
+localStorage.removeItem('san2.qa');frame.src='/?qa'
+</script>
