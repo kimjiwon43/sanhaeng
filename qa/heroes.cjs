@@ -1,6 +1,6 @@
 // Choosing a hiker: every size, all four looks, every outfit, saved between visits. node qa/heroes.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build49/heroes');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build50/heroes');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),70000).unref();
 const hit=()=>{const v=[...document.querySelectorAll('#ui button,#ui .tag')].map(e=>[e.dataset.id||e.className,e.id==='heroBubble'?[e.getBoundingClientRect(),e.firstChild.getBoundingClientRect()]:[e.getBoundingClientRect()]]),bad=[];
  for(const [n,a] of v)for(const r of a){if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)bad.push(n+' off screen');

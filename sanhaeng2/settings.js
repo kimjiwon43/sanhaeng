@@ -2,7 +2,7 @@
 // Sound buses, vibration and the settings sheet. The sheet sits above any menu, so it never changes the hike underneath.
 const Settings=(()=>{
  const T=(...s)=>Relay.say(...s);
- let root=null,sfx=null,tune=null,echo=null;
+ let root=null,moving=false,sfx=null,tune=null,echo=null;
  const level=k=>Math.min(1,Math.max(0,Number(save.mix?.[k]??{music:.8,sfx:1}[k])||0));
  const touch=()=>!!globalThis.matchMedia?.('(pointer:coarse)').matches;
  // Keyboard shortcuts only confuse people holding a phone.
@@ -35,24 +35,29 @@ const Settings=(()=>{
      slider('music',T('음악','Music','音乐'))+slider('sfx',T('효과음','Effects','音效'))+
      (navigator.vibrate?line(T('진동','Vibration','振动'),pick('buzz',save.buzz!==false?T('켬','On','开'):T('끔','Off','关'),save.buzz!==false)):'')+
      (mode==='home'?line(T('언어','Language','语言'),...['ko','en','zh'].map((k,i)=>pick('lang-'+k,['한국어','English','中文'][i],save.lang===k)))+
-       line(T('인트로','Intro','片头'),pick('intro','▶ '+T('다시 보기','Watch','观看'),false)):'')+
+       line(T('인트로','Intro','片头'),pick('intro','▶ '+T('다시 보기','Watch','观看'),false))+
+       line(T('기록','Progress','进度'),pick('move',T('다른 기기로 옮기기','Move devices','转移到其他设备'),false)):'')+
      '<small>'+T('기록은 이 기기에 저장돼요.','Progress is saved on this device.','进度保存在本设备。')+'<br>Font: Galmuri © Minseo Lee, SIL OFL 1.1</small><button class="gold" data-set="close">'+T('닫기','Close','关闭')+'</button></section>'
  }
- function close(){if(!root)return false;const old=root;root=null;old.remove();store();return true}
+ function close(){if(!root)return false;if(moving){moving=false;draw();return true}const old=root;root=null;old.remove();store();return true}
  function open(){
    if(root)return;
    root=document.createElement('div');root.id='settings';draw();document.body.append(root);root.querySelector('.gold').focus({preventScroll:true});
    root.oninput=e=>{const k=e.target.dataset.mix;if(!k)return;(save.mix??={})[k]=e.target.value/10;e.target.nextElementSibling.textContent=e.target.value;apply();if(k==='sfx')ping(76)};
    root.onclick=e=>{
-     if(e.target===root){close();return}
+     if(e.target===root){if(!moving)close();return}
+     const step=e.target.closest('button')?.dataset.move;
+     if(step){unlock();ping(76);Transfer.act(step).then(stay=>{if(!stay)close()});return}
      const id=e.target.closest('button')?.dataset.set;if(!id)return;unlock();
      if(id==='close'){close();return}
+     if(id==='move'){moving=true;Transfer.open(root);return}
      if(id==='intro'){close();Intro.open();return}
      if(id==='sound')save.sound=!save.sound;
      if(id==='buzz'){save.buzz=save.buzz===false;buzz(25)}
      if(id.startsWith('lang-')){save.lang=id.slice(5);document.documentElement.lang=save.lang;document.title=Locale.tr('산행 2');screens('home')}
      store();ping(76);draw()
    };
+   root.onchange=e=>{if(e.target.type==='file')Transfer.file(e.target.files[0])};
    root.onkeydown=e=>{e.stopPropagation();if(e.code==='Escape')close()}
  }
  return {open,close,active:()=>!!root,wire,apply,pluck,buzz,keys,touch,level,get sfx(){return sfx}}
