@@ -1,0 +1,52 @@
+/* One frame family for every screen: stepped pixel corners drawn as nine-slice images. */
+:root{
+ --frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23101d2f' d='M4 0h16v2h2v2h2v16h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2z'/%3E%3Cpath fill='%23b26a35' d='M4 2h16v2h2v16h-2v2H4v-2H2V4h2z'/%3E%3Cpath fill='%23ffd789' d='M4 2h16v2H4zM2 4h2v14H2z'/%3E%3Cpath fill='%23f0a94f' d='M20 4h2v2h-2zM4 4h2v2H4z'/%3E%3Cpath fill='%23101d2f' d='M6 4h12v2h2v12h-2v2H6v-2H4V6h2z'/%3E%3C/svg%3E");
+ --key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%230c1a2b' d='M2 0h12v2h2v14h-2v2H2v-2H0V2h2z'/%3E%3Cpath fill='%23416b80' d='M2 2h12v2H2z'/%3E%3Cpath fill='%230f2a3d' d='M2 12h12v4H2z'/%3E%3C/svg%3E");
+ --gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1a2c' d='M2 0h12v2h2v14h-2v2H2v-2H0V2h2z'/%3E%3Cpath fill='%23fff3a4' d='M2 2h12v2H2z'/%3E%3Cpath fill='%23b8582b' d='M2 12h12v4H2z'/%3E%3C/svg%3E")
+}
+#ui .panel{border:12px solid transparent;border-image:var(--frame) 8/12px stretch;border-radius:0;background-clip:padding-box;
+ background-color:#16374d;background-image:radial-gradient(ellipse at 50% 0,#2b6272 0,transparent 62%),repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 6px);
+ box-shadow:none;filter:drop-shadow(0 8px 0 #0a152466);padding:12px 11px 13px;scrollbar-width:thin;scrollbar-color:#c98a45 transparent}
+#ui .panel>h2{position:relative;display:table;max-width:100%;margin:0 auto 11px;padding:6px 20px 7px;font-size:clamp(17px,5.6vw,22px);color:#fff3c2;text-shadow:0 2px #47212a;
+ background:linear-gradient(#a8572f 0 45%,#8e4329 45% 88%,#642b26 88%);box-shadow:0 -3px #4a2229,0 3px #4a2229,-3px 0 #4a2229,3px 0 #4a2229,inset 0 2px #e0915080}
+#ui .panel>h2:before,#ui .panel>h2:after{content:'';position:absolute;top:50%;width:4px;height:4px;margin-top:-3px;background:#ffd789;box-shadow:0 2px #4a2229}
+#ui .panel>h2:before{left:7px}#ui .panel>h2:after{right:7px}
+#ui .panel button:not(.panorama):not([class*=lt]):not(.ltGrid *):not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.heroGrid *):not(.skipBoss):not(.detour *):not(.wares *),#ui #foot>button,#ui #foot .row button,#ui #foot .launchRow button,#ui #bar button,#hamlet footer button{
+ border:5px solid transparent;border-bottom-width:8px;border-image:var(--key) 4 4 6/5px 5px 8px stretch;border-radius:0;background-clip:padding-box;box-shadow:none}
+#ui .panel button.gold:not(.panorama):not([class*=lt]):not(.ltGrid *):not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.heroGrid *):not(.wares *),#ui #foot button.gold,#ui #foot .launchRow button.gold,#hamlet footer button.gold{border-image-source:var(--gold)}
+#ui button:active{filter:brightness(1.16)}
+#ui .panel button:disabled:not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.ltGrid *):not(.village nav *):not(.village article *){opacity:1;color:#8ba3ae;filter:saturate(.55) brightness(.82)}
+#ui .panel button:disabled:not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.ltGrid *):not(.village nav *):not(.village article *) small{color:#7f9ea2}
+#ui button.panorama{border-radius:4px;box-shadow:0 0 0 2px #0c1a2b,0 5px 0 1px #0c1a2b;border:2px solid #7fa6ae;margin:7px 0}
+#ui button.panorama.gold{border-color:#ffd471}
+#ui .panorama:disabled canvas{filter:grayscale(.85) brightness(.55)}
+#ui .hud,#ui #bar .tag,#ui #foot .tag{border:4px solid transparent;border-image:var(--key) 4 4 6/4px 4px 6px stretch;border-radius:0;background-clip:padding-box;box-shadow:none;padding:6px 9px}
+progress{appearance:none;height:8px;background:#0a1a2a;border:0;box-shadow:0 0 0 2px #0a1a2a}
+progress::-webkit-progress-bar{background:#27485a}
+progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc845 30% 75%,#d98230 75%)}
+#ui .cost{display:inline-block;font-size:inherit;height:auto;white-space:nowrap;margin:0 4px}
+.cost svg{width:1.45em;height:1.45em;vertical-align:-.36em;margin-right:4px}
+#ui button .cost{margin:0 1px}
+.rgTrails{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rgHead{position:relative;height:104px;margin:-1px 0 10px;overflow:hidden;box-shadow:0 0 0 3px #0c1a2b;text-align:left}
+.rgHead canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.rgHead p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 7px;font-size:13px;line-height:1.4;background:linear-gradient(transparent,#0c2036f0 45%)}
+#ui .rgTrails button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgGrade{display:block;letter-spacing:1px;font-size:11px;color:#ff9d6b;margin-top:2px}
+.gold .rgGrade{color:#a33a1e}
+@media(prefers-reduced-motion:no-preference){
+ #ui .panel.enter{animation:unfold .24s cubic-bezier(.2,1.3,.5,1)}
+ @keyframes unfold{from{transform:translateY(14px) scale(.965);opacity:0}}
+}
+@media(max-height:530px){#ui .panel{padding:7px 8px}#ui .panel>h2{font-size:17px;margin-bottom:6px;padding:4px 18px}}
+#ui .village article [data-id^=pet-]:disabled{border:0;background:none;color:#8ba3ae}
+#ui #bar button{padding:5px 9px;white-space:nowrap}
+#ui .village nav button,#ui .village header button{padding-left:4px;padding-right:4px}
+@media(max-width:365px){#ui #bar button,#ui #bar .tag{font-size:12px;padding:5px 6px}#ui .village nav button{font-size:12px;letter-spacing:-.3px}.cost{margin:0 2px}}
+#ui .village nav button{min-width:0}
+@media(max-width:365px){#ui .village nav button{flex:1 1 auto;padding-left:0;padding-right:0;font-size:11px}#ui .village nav{gap:3px}}
+@media(max-height:530px){
+ #ui .panel{border-width:8px;border-image-width:8px;padding:4px 8px}
+ #ui .panel>h2{font-size:15px;margin-bottom:4px;padding:2px 18px 3px}
+ #ui .panel button:not(.panorama):not(.heroGrid *):not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.ltGrid *){margin-top:3px;margin-bottom:3px;padding-top:4px;padding-bottom:4px}
+}

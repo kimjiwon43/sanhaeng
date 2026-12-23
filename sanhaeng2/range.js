@@ -9,10 +9,49 @@ const RangeEngine=(()=>{
   [45,108,25,-70,-108,-41,31,99],
   [-103,0,106,-65,61,104,0,-90]
  ];
- function course(k,r,modern=true){
+ // Edition 51: every range keeps its own move, and short stretches change how that move must be timed.
+ // fast: tempo · float: the target drifts · veil: the target hides · chase: one pass only ·
+ // slim: small ledge · gale: uneven wind
+ const twists=['fast','float','veil','chase','slim','gale'];
+ const feel={width:[.84,.62,1.02,.68,.92],span:[.9,.66,1,.72,.93], // each move has its own natural speed
+  fast:.78,slim:.76,drift:[20,32],gale:.1,once:1.62,wait:1.5};
+ function season(levels,k,r){
+   let seed=99991+k*7919+r*104729;
+   const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+   let bag=[],last='';
+   const draw=()=>{
+     if(!bag.length)bag=twists.map(t=>[rand(),t]).sort((a,b)=>a[0]-b[0]).map(t=>t[1]);
+     let t=bag.shift();if(t===last&&bag.length){bag.push(t);t=bag.shift()}
+     return last=t
+   };
+   for(const b of levels){
+     if(b.rest||!b.i)continue;
+     // Glide trials reward passing the middle, so leave room beyond it.
+     if(k===3)b.x=clamp(b.x,-104,104);
+     // Trial forks need two readable edges, so they stay wide.
+     b.width=b.fork?Math.max(86,b.width):Math.round(b.width*feel.width[k]*(.95-.012*r));b.span*=feel.span[k]*(.97-.011*r)
+     if(b.i%24>12&&b.i%24<=18){b.width=Math.max(60,b.width);if(k===3)b.gust=false}
+   }
+   for(let zone=0;zone<4;zone++)for(const [from,to] of [[3,6],[7,10],[19,23]]){
+     if(r===0&&zone===0&&from===3)continue;
+     const one=draw(),two=r>=5&&rand()<(r-4)/11?twists[Math.floor(rand()*6)]:'';
+     for(let j=from;j<=to;j++){
+       const b=levels[zone*24+j];b.twist=one;b.leg=zone*24+from;
+       if(two&&two!==one)b.extra=two;
+       for(const t of [b.twist,b.extra]){
+         if(t==='fast')b.span*=feel.fast;
+         if(t==='slim')b.width=Math.max(40,Math.round(b.width*feel.slim));
+         if(t==='float')b.x=clamp(b.x,-92,92)
+       }
+     }
+   }
+   return levels
+ }
+ const has=(b,t)=>b?.twist===t||b?.extra===t;
+ function course(k,r,modern=true,twisted=false){
    let seed=1234567+8753*k+23453*r;
    const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
-   return Array.from({length:length+1},(_,i)=>{
+   const levels=Array.from({length:length+1},(_,i)=>{
      const part=Math.floor((i-1)/12),phase=(part+r)%8,rest=i%12===0;
      const p=patterns[k],dir=(r+Math.floor(i/24))%2?1:-1;
      const x=rest?0:Math.round(dir*(p[(i+r*3+Math.floor(i/10))%8]*.89+(rand()-.5)*34));
@@ -33,31 +72,36 @@ const RangeEngine=(()=>{
      const span=(.94+rand()*.65-.16*hard+(rest?.15:0))*(r===7&&i%2?.84:1);
      return {i,x,width,span,dir:x>0?1:-1,gust,danger,rest,bonus,friend,phase,
        fork:modern&&i%24===12,spring,shard:rand()>.5?1:-1}
-   })
+   });
+   return twisted?season(levels,k,r):levels
  }
  function fresh(k,r){
-   return {edition:45,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:2,assist:0,time:0}
+   return {edition:51,hp:3,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:2,assist:0,time:0}
  }
  function create(a){
-   const levels=course(a.k,a.r,a.edition===45),k=a.k;
-   let spark=false,pressing=false,caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1;
+   const modern=a.edition>=51,levels=course(a.k,a.r,a.edition>=45,modern),k=a.k;
+   if(modern)a.camped??=snap();
+   let spark=false,pressing=false,caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1,idle=0;
+   function snap(){const {i,score,stars,friends,rings=0,seals=0}=a;return {i,score,stars,friends,rings,seals}}
    const next=()=>levels[a.i+1],wear=id=>a.outfit?.includes(id);
    const wild=()=>a.detour&&a.i<a.detour.end;
    const side=()=>((a.i+a.r)%2?1:-1);
    function radius(){
-     return next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+Math.min(18,a.assist*6)+(a.perk===1?6:0)
+     return next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+(modern?Math.min(20,a.assist*4):Math.min(18,a.assist*6))+(a.perk===1?6:0)
    }
    function meter(){
      const b=next(),u=time*speed/b.span;
-     const z=u*Math.PI/2;
+     // Both changes vanish at the middle of a pass, so good timing always works.
+     const z=(has(b,'gale')?u+feel.gale*Math.sin(2*Math.PI*u):u)*Math.PI/2;
+     const float=has(b,'float')?Math.sin((u-1)*Math.PI*.9)*(feel.drift[0]+(feel.drift[1]-feel.drift[0])*a.r/9)*b.dir:0;
      const wave=k===0?-Math.cos(z):k===1?-Math.cos(z)*.90:
          k===2?Math.sin(-1.35*Math.cos(z)):k===3?clamp(u-1,-1,1):-Math.cos(z);
      const wind=b.gust?(wear('wind')?.5:1)*Math.sin(4*z+b.i)*(a.r===5?19:12):0;
      const curl=wild()&&k===3?7*Math.sin(u*Math.PI*2):0;
      const raw=(wave*(k===3?119:101)+wind+curl)*b.dir;
      const offset=k===1?raw:clamp(b.x+raw,-170,170)-b.x;
-     const path=k===1?b.x:b.x+offset;
-     const goal=k===1?clamp(b.x-offset*.69,-145,145):b.x;
+     const path=k===1?b.x-float*.7:b.x+offset;
+     const goal=k===1?clamp(b.x-offset*.69,-145,145):b.x-float*.7;
      const rock=k===2&&b.danger&&u%2<.83;
      const ok=Math.abs(path-goal)<=radius()&&!rock;
      const diff=path-goal;
@@ -66,9 +110,9 @@ const RangeEngine=(()=>{
      return {path,goal,ok,rock,offset,u,prize}
    }
    function reset(){
-     spark=pressing=caught=false;time=flight=0;held=false;from=end=landing=levels[a.i].x;
+     spark=pressing=caught=false;time=flight=idle=0;held=false;from=end=landing=levels[a.i].x;
      state=a.i===length?'done':'ready';
-     speed=(wild()&&k===0?1.17:1)*(a.perk===2?.85:1)*(a.assist>=2?.85:1)
+     speed=(wild()&&k===0?1.17:1)*(a.perk===2?.85:1)*(a.assist>=(modern?3:2)?.85:1)
    }
    function catchRing(){
      if(state==='flight'&&wild()&&k===1&&!reason&&!spark&&flight/duration()>=.18&&flight/duration()<=.86){
@@ -98,7 +142,12 @@ const RangeEngine=(()=>{
      if(state==='done')return;
      a.time+=dt;
      if(state==='fall'){
-       flight+=dt;if(flight>=.47){reset();return 'retry'}return
+       flight+=dt;if(flight>=.47){
+         if(modern&&a.hp<=0){
+           // Out of hearts: back to the last camp with what was earned up to there.
+           Object.assign(a,a.camped,{hp:3,ropes:2,assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;reset();return 'return'
+         }
+         reset();return 'retry'}return
      }
      if(state==='flight'){
        flight+=dt;
@@ -136,25 +185,27 @@ const RangeEngine=(()=>{
            delete a.detour
          }
        }
+       if(modern&&b.rest&&a.i%24===0&&a.i<length){a.hp=3;a.ropes=Math.max(2,a.ropes);a.camped=snap()}
        const ring=caught;reset();
        return state==='done'?'summit':b.rest?(a.i%24===0?'camp':special||'pass'):ring?'ring':pet?'friend':star?'star':special|| (precise?'perfect':'land')
      }
-     if(state==='ready'&&k>=2)return;
+     if(state==='ready'&&k>=2){idle+=dt;if(has(next(),'chase')&&idle>feel.wait&&a.assist<2)return fail('slide');return}
      time+=dt;
      const u=time*speed/next().span;
      if(k===0&&next().danger&&u>2.65+(wear('snow')?1*speed/next().span:0)&&a.assist<2)return fail('slide');
+     if(has(next(),'chase')&&u>feel.once&&a.assist<2)return fail(k<2?'slide':'late');
      if((k===3||k===4)&&u>1.95)return fail('late')
    }
    function fail(why){
      reason=why;flight=0;held=false;state='fall';a.miss++;a.streak=0;a.assist++;
-     if(a.ropes)a.ropes--;else{a.falls++;a.score=Math.max(0,a.score-80)}
+     if(a.ropes)a.ropes--;else{if(modern)a.hp--;a.falls++;a.score=Math.max(0,a.score-80)}
      return why
    }
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}
    reset();
    return {a,levels,next,reset,tick,meter,down,up,radius,duration,
-    catchRing,wild,side,get spark(){return spark||k===4&&pressing},get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
+    catchRing,wild,side,has:t=>modern&&state!=='done'&&has(next(),t),limit:()=>feel.once,wait:()=>feel.wait,get idle(){return idle},get spark(){return spark||k===4&&pressing},get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
     get from(){return from},get end(){return end},get landing(){return landing}}
  }
- return {course,create,fresh,length}
+ return {course,create,fresh,length,twists,feel}
 })();

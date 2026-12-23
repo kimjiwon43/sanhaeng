@@ -1,7 +1,7 @@
 // Real keys on the five base hikes: climb, choose a trail, miss once, reach the summit. node qa/base.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build50/base');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build51/base');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),75000).unref();
 (async()=>{
  const srv=process.argv[3]?{url:process.argv[3],close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});

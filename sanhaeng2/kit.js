@@ -85,5 +85,5 @@ const Kit=(()=>{
      const [u,v]=airPosition(Math.max(0,fly.t-j*.04));box(u-4,y+v-28,13-j,8-j,'#ffed89')
    }
  }
- return {shop,trade,prepare,rank,has,bar,use,effects}
+ return {icon,shop,trade,prepare,rank,has,bar,use,effects}
 })();

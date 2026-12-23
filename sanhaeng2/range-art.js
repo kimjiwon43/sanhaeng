@@ -341,13 +341,14 @@ const RangeArt=(()=>{
    }
  }
  const cards=new Map();
- function postcard(k){
-   let tile=cards.get(k);
+ function postcard(k,tall){
+   const id=k+(tall?5:0),high=tall?54:40;
+   let tile=cards.get(id);
    if(!tile){
      const art=make(k,190,150,[1,1,0,0,3][k],1);
-     tile=sheet(150,40);const g=tile.getContext('2d'),y=[42,58,28,70,30][k];
-     for(const part of [art.back,art.middle,art.front])g.drawImage(part,40,y,150,40,0,0,150,40);
-     tile.setAttribute('aria-hidden','true');cards.set(k,tile)
+     tile=sheet(150,high);const g=tile.getContext('2d'),y=[42,58,28,70,30][k];
+     for(const part of [art.back,art.middle,art.front])g.drawImage(part,40,y-(tall?10:0),150,high,0,0,150,high);
+     tile.setAttribute('aria-hidden','true');cards.set(id,tile)
    }
    return tile
  }

@@ -21,7 +21,9 @@ function checkProfile(data){
    for(const [id,v] of Object.entries(d.trips)){
      if(!v||String(v.k)!==id||!Number.isInteger(v.k)||v.k<0||v.k>4||
         !Number.isInteger(v.r)||v.r<0||v.r>9||!Number.isInteger(v.i)||v.i<0||v.i>=96||
-        !Number.isFinite(v.score)||!Number.isFinite(v.time))throw Error('range save')
+        !Number.isFinite(v.score)||!Number.isFinite(v.time)||
+        v.hp!==undefined&&!(Number.isInteger(v.hp)&&v.hp>=0&&v.hp<=3)||
+        v.camped!==undefined&&!(Number.isInteger(v.camped?.i)&&v.camped.i>=0&&v.camped.i<=v.i&&Number.isFinite(v.camped.score)))throw Error('range save')
    }
  }
  const t=data.trip,r=t?.run;
@@ -44,6 +46,7 @@ try{
 }
 Village.init();
 if(save.seorakWins>0||save.trip?.run?.seorak&&save.trip.run.i>3)save.liftLearned=true;
+if(typeof Skin!=="undefined")Skin.init();
 if(typeof Locale!=="undefined")Locale.init();
 function storageNotice(){
  const notice=document.getElementById?.('storage');
@@ -243,10 +246,10 @@ const steepPick=()=>save.wins?'<div class="steep">'+[[false,'보통 길','Normal
 const grade=k=>((save.steepWins||0)>>k&1?'<i class="grade peak">▲</i>':'')+'<i class="grade">'+Relay.say('난이도','Level','难度')+' '+'●'.repeat(k+1)+'<s>'+'●'.repeat(4-k)+'</s></i>';
 // Real scenery behind each mountain button, painted once per session.
 const trailArt=new Map();
-function trailCards(){
+function trailCards(list){
  let drew=false;
  ['start','seorak','halla','jiri','wol'].forEach((id,k)=>{
-   const button=ui.querySelector('[data-id="'+id+'"]');if(!button)return;
+   const button=list?list[k]:ui.querySelector('[data-id="'+id+'"]');if(!button)return;
    let tile=trailArt.get(k);
    if(!tile){
      drew=true;

@@ -1,7 +1,7 @@
 // Every menu and side mode, portrait and wide. node qa/screens.cjs <outdir>
 const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build50/screens');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build51/screens');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),55000).unref();
 const names=['routes','daily','town','hut','pets','shop','store','quests','goals','album','book','views','records','trek','sky','atlas','lantern','ltmap','gems','path','power','camp','boss','explore','pause','lost','win','photo','ending','epilogue','dress'];
 (async()=>{
