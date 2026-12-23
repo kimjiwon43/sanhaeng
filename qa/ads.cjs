@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),http=require('http');const ok=(c,m)=>{if(!c)throw Error(m)};
 const root=path.resolve(process.env.GAME_ROOT||path.join(__dirname,'../sanhaeng2')),mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',png:'image/png',mp4:'video/mp4'};
 require('child_process').execFileSync('node',[path.join(__dirname,'../store/onestore.cjs'),root]);
-fs.mkdirSync('Build56',{recursive:true});
+fs.mkdirSync('Build57',{recursive:true});
 const srv=http.createServer((q,r)=>{let u=q.url.split('?')[0];if(u.endsWith('/'))u+='index.html';let f=u==='/sdk.js'?path.join(__dirname,'ads-sdk.js'):path.join(root,u);
  if(!f.startsWith(root)&&u!=='/sdk.js'||!fs.existsSync(f))return r.writeHead(404).end();let d=fs.readFileSync(f);
  if(u==='/onestore.js')d=String(d).replace(/const PLACE=.*/,"const PLACE=globalThis.noIds?{rewarded:'',interstitial:''}:{rewarded:'R',interstitial:'I'};");
@@ -20,7 +20,7 @@ await Promise.all([[390,780,'ko'],[320,568,'en'],[844,390,'zh']].map(async([w,h,
  ok(await p.evaluate(l=>save.lang===l&&stub.progress===100,lang),'language and loading');
  ok(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--safe-top'))==='30px','safe area');
  // Every way an ad can end without a reward leaves a way on and pays nothing.
- await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');ok(await fits(p),'spent fits');await p.waitForTimeout(500);await p.screenshot({path:`Build56/spent-${w}.png`});
+ await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');ok(await fits(p),'spent fits');await p.waitForTimeout(500);await p.screenshot({path:`Build57/spent-${w}.png`});
  for(const ad of ['dismissed','no_fill','show_failed']){await p.evaluate(a=>stub.ad=a,ad);await tap(p,'rangeRevive');await p.waitForFunction(()=>!Ads.busy());ok(await mode(p)==='rangeSpent'&&await p.$('.passNote'),ad);ok((await trip(p)).hp===0,'nothing given: '+ad)}
  await p.evaluate(()=>{stub.ad='rewarded';stub.got='failed'});await tap(p,'rangeRevive');await p.waitForFunction(()=>!Ads.busy());ok((await trip(p)).hp===0,'unconfirmed');
  // Leaving while the reward is still unconfirmed goes to camp and a late answer changes nothing.
@@ -31,7 +31,7 @@ await Promise.all([[390,780,'ko'],[320,568,'en'],[844,390,'zh']].map(async([w,h,
  // Closing the game on that screen brings it back.
  await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');await p.reload();await p.waitForFunction(()=>globalThis.stub?.started);await p.evaluate(()=>{Traverse.act('rangeK0');Traverse.act('rangeResume')});ok(await mode(p)==='rangeSpent','kept after closing');ok(await p.evaluate(()=>stub.back())===true&&await mode(p)==='rangePlay','back goes to camp');
  // Acorns, once.
- ok(await win(p,0)==='rangeWin','win');ok(await fits(p),'win fits');await p.waitForTimeout(500);await p.screenshot({path:`Build56/win-${w}.png`});
+ ok(await win(p,0)==='rangeWin','win');ok(await fits(p),'win fits');await p.waitForTimeout(500);await p.screenshot({path:`Build57/win-${w}.png`});
  const [n,g]=await p.evaluate(()=>[save.nuts,Traverse.game.a.gain]);ok(g>=20,'gain');await tap(p,'rangeGift');await p.waitForFunction(()=>!Ads.busy());ok(await p.evaluate(()=>save.nuts)===n+g&&!await p.$('[data-id=rangeGift]'),'acorns once');
  // Between trails: none before three finishes and four minutes; the next trail opens whatever happens.
  const inter=()=>p.evaluate(()=>stub.log.filter(x=>x==='inter').length);

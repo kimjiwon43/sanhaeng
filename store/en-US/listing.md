@@ -11,6 +11,9 @@ Hold to swing, release to jump. With one button, climb from Bukhansan to the cra
 ■ Real Korean mountains
 Bukhansan, Seoraksan, Hallasan, Jirisan and Wolchulsan in pixel-art seasons. Wind, mist, rain and frost block each trail in their own way.
 
+■ Longer trails and the Grand Traverse
+Every mountain is now over 100 ledges, and the ledges narrow as you climb. Rest stops let you pick a snack, a rope or acorns before you set off again. Summit three mountains to open the Grand Traverse: all five in a row on the same hearts and ropes, then round again, rougher each lap.
+
 ■ The Five Ranges
 Fifty trails across Naejang, Odae, Geumgang, Taebaek and Songni. Spot the false ledge, read the hesitating swing, land while the ledge is wide, and reach camp before the sun goes down.
 
@@ -21,6 +24,6 @@ Save animals along the way, craft gear and outfits with acorns, grow the village
 Five mountains and trails 1–3 of every range are free. A single purchase opens the other 35 harder trails. No subscription.
 
 ■ Nothing in the way
-No ads. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
+No ads during a climb. Watch one only when you want to climb on or earn more acorns; the one-time purchase also removes ads between trails. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
 
 한국어, English, 简体中文

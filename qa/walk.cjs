@@ -1,6 +1,6 @@
 // Walking on the ledge with real keys and two real fingers: reach, pinecones, slides, ranges, and a clear view. node qa/walk.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build56/walk'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build57/walk'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
 (async()=>{const srv=url?{url,close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  const open=async(w,h)=>{const x=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,locale:'ko-KR'}),p=await x.newPage(),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack));
   await p.addInitScript(()=>{if(!localStorage.getItem('san2.bukhan.1'))localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,wins:3,guided:true}))});
@@ -25,6 +25,12 @@ const out=path.resolve(process.argv[2]||'Build56/walk'),url=process.argv[3];fs.m
   // Slides.
   await stand(p,{hz:'slip',w:90},{});await p.waitForTimeout(800);await shot('slip');await p.waitForFunction(()=>run.misses===1,null,{timeout:4000});
   await stand(p,{hz:'slip',w:90},{});await p.keyboard.down('ArrowRight');await p.waitForTimeout(2600);await p.keyboard.up('ArrowRight');s=await get(p);assert.equal(s.miss,0);assert(s.o>20);
+  // The same at every frame rate, from 120 down to the slowest frame the game allows.
+  const slow=await p.evaluate(()=>{const bad=[];for(const dt of [1/120,1/60,1/30,1/20])for(const next of [120,-120]){
+    start();run.plan.fill('');run.i=7;run.first=false;run.offset=0;Object.assign(run.levels[7],{x:0,w:90,hz:'slip',crack:false,moving:false});Object.assign(run.levels[8],{x:next,w:80});run.land=clock-9;
+    const up=-Walk.lean(run);Walk.set('qa',up);for(let t=0;t<4;t+=dt)if(Walk.tick(dt)){bad.push('fell '+dt+' '+next);break}
+    Walk.set('qa',0);run.offset=0;let fell=false;for(let t=0;t<6&&!fell;t+=dt)fell=Walk.tick(dt)==='slip';if(!fell)bad.push('stayed '+dt+' '+next)}
+    return bad});assert.deepEqual(slow,[],'slides at every frame rate');
   // A vanished ledge must leave the view open: sample the picture where the old mist lay.
   await stand(p,{},{hz:'mist',x:60});await p.waitForTimeout(1500);assert(await p.evaluate(()=>Hazard.hidden(8)));await shot('vanish');
   const white=await p.evaluate(()=>{const y=Math.round(H*.735-120),d=canvas.getContext('2d').getImageData(0,Math.max(0,y-40),W,80).data;let n=0;for(let j=0;j<d.length;j+=4)if(d[j]>215&&d[j+1]>225&&d[j+2]>230)n++;return n/(d.length/4)});assert(white<.12,'white cover '+white.toFixed(2));

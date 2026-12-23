@@ -3,6 +3,7 @@
     <application android:appCategory="game" android:label="@string/app" android:icon="@mipmap/icon"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction" android:usesCleartextTraffic="false">
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2030994347621613~4061835096"/>
         <activity android:name=".GameActivity" android:exported="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|fontScale">
             <intent-filter>

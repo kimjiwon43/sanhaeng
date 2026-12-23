@@ -3,7 +3,8 @@ const Ridge=(()=>{
  const titles=['성벽 질주','빙벽 용오름','분화구 숨결','구름 숲길','달빛 종루'];
  const colors=['#ff9564','#75edff','#ffcc46','#93fa81','#f8a5ff'];
  const clues=['1.15초 안에 중앙으로','두 번 탭 · 금색에 도약','수확! 타이밍에 출발','벌꿀 옆길을 탭 · H','흔들다리 종을 탭'];
- const base=a=>[36,42,45,48,39][course(a)];
+ // A long hike adds stages of 18 ledges, each ending at a rest stop, between the gear camp and the last ridge.
+ const base=a=>[36,42,45,48,39][course(a)]+(a.long||0);
  const active=(a,i)=>a.ridge&&i>=base(a)&&i<base(a)+18;
  const gate=(a,i)=>active(a,i)&&(i-base(a))%3===a.phase;
  function build(a,b,i){

@@ -27,6 +27,8 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
 #ui .cost{display:inline-block;font-size:inherit;height:auto;white-space:nowrap;margin:0 4px}
 .cost svg{width:1.45em;height:1.45em;vertical-align:-.36em;margin-right:4px}
 #ui button .cost{margin:0 1px}
+/* Result lines are sentences, not prices: let them wrap. */
+#ui p .cost,#ui small .cost{white-space:normal}
 .rgTrails{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rgHead{position:relative;height:104px;margin:-1px 0 10px;overflow:hidden;box-shadow:0 0 0 3px #0c1a2b;text-align:left}
 .rgHead canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}

@@ -16,6 +16,7 @@ function checkProfile(data){
  }
  if(data.ranks!=null&&(typeof data.ranks!=='object'||Object.values(data.ranks).some(v=>!Number.isInteger(v)||v<0||v>3)))throw Error('ranks');
  if(data.heat!=null&&(typeof data.heat!=='object'||Object.values(data.heat).some(v=>!Number.isInteger(v)||v<0||v>3)))throw Error('heat');
+ if(data.tour!=null&&!Tour.valid(data.tour)||data.trip?.run?.tour!=null&&!Tour.valid(data.trip.run.tour))throw Error('tour');
  if(data.outfit!=null&&!Outfit.validate(data.outfit))throw Error('outfit');
  if(data.traverse){
    const d=data.traverse;
@@ -30,7 +31,7 @@ function checkProfile(data){
    }
  }
  const t=data.trip,r=t?.run;
- if(t&&(!['play','path','power','camp','explore','boss'].includes(t.mode)||
+ if(t&&(!['play','path','power','rest','camp','explore','boss'].includes(t.mode)||
     !Number.isFinite(t.clock)||!Number.isInteger(r?.i)||!Array.isArray(r.levels)||
     !r.levels[r.i]||!r.levels.every(l=>l&&Number.isFinite(l.x))||
     (t.mode==='play'&&!r.levels[r.i+1])))throw Error('trip')
@@ -132,7 +133,7 @@ const cost=[18,40,70],names=['숲속 야영지','다람쥐 산장','도토리 �
 const info=['작은 산장을 짓고 매번 안전줄 1개 추가','카페를 열고 출발 체력 1칸 추가','전망대를 세워 완등 보너스 +10','마을을 모두 완성했어요'];
 const topStep=(a=run)=>a?Ridge.base(a)+(a.ridge?18:0):36;
 const height=(i,a=run)=>{const k=course(a),lo=[120,230,750,420,100][k];return Math.round(lo+([836,1708,1947,1915,809][k]-lo)*i/topStep(a))};
-const lift=(i=run.i)=>run.seorak&&([3,9,13,21,29,37].includes(i)||Ridge.gate(run,i));
+const lift=(i=run.i)=>run.seorak&&([3,9,13,21,29,37].includes(fold(i))||Ridge.gate(run,i));
 const badges=[['북한산','속공',20],['설악산','금빛 도약',6],['한라산','감귤',7],['지리산','벌꿀',10],['월출산','풍경종',10]];
 const course=a=>a.wol?4:a.jiri?3:a.halla?2:a.seorak?1:0;
 function badgeLine(i,n){
@@ -146,7 +147,13 @@ function rescueAt(i){
  const b=run.levels[i];if(!b)return null;
  return {id:rescuePads[i],offset:(b.x>0?-1:1)*(b.w/2-12),radius:13+(run.outfit?.includes('moss')?9:0)+Math.min(3,run.bond||0)}
 }
-const zone=i=>run.wol?(i<12?'영암 들녘':i<25?'구름다리':'천황봉'):run.jiri?(i<12?'지리산 계곡':i<30?'장터목':'천왕봉'):run.halla?(i<12?'제주 오름':i<27?'구상나무 숲':'백록담 능선'):run.seorak?(i<12?'설악 계곡':i<24?'울산바위':'대청봉'):i<12?'북한산성 숲길':i<24?'노적봉 바윗길':'백운대 암릉';
+// Rest stops every 18 ledges of a long hike. Hikes saved before build 59 have no `long` and keep their old length.
+const rest=(i,a=run)=>!!a?.long&&i>24&&(i-24)%18===0&&i<(a.ridge?Ridge.base(a):topStep(a));
+// Rings, lifts, groves and bells repeat stage by stage above ledge 42.
+const fold=(i,a=run)=>!a?.long||i<=42?i:i>=Ridge.base(a)?999:25+(i-25)%18;
+const stage=(i,a=run)=>a?.long&&i>=42?Math.floor((i-24)/18):0;
+const stages=[['용암문 능선','만경대 암릉','백운봉암문','백운대 암릉'],['봉정암 길','소청봉 능선','중청봉 바람길','대청봉'],['사라오름 숲','진달래밭','삼각봉 능선','백록담 능선'],['장터목','제석봉 고사목길','통천문','천왕봉'],['사자봉 능선','매봉 바윗길','통천문 바위굴','천황봉']];
+const zone=i=>run.long&&i>=24?stages[course(run)][Math.min(3,Math.floor((i-24)/18))]:run.wol?(i<12?'영암 들녘':i<25?'구름다리':'천황봉'):run.jiri?(i<12?'지리산 계곡':i<30?'장터목':'천왕봉'):run.halla?(i<12?'제주 오름':i<27?'구상나무 숲':'백록담 능선'):run.seorak?(i<12?'설악 계곡':i<24?'울산바위':'대청봉'):i<12?'북한산성 숲길':i<24?'노적봉 바윗길':'백운대 암릉';
 const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const dailyLabel=()=>save.daily?.day===dayKey()?'오늘 '+save.daily.score+'점':'오늘의 도전';
 const theme=(a=run,i=a.i)=>a.seorak?(i>=24?0:3):a.wol?4:1;
@@ -178,12 +185,12 @@ function expeditionMenu(){
  ...badges.map(([name],k)=>wins[k]>0?btn(name+'　★ '+(save.sky?.[k]||0)+'/8'+(save.sky?.[k]>=6?'　완료':''),'sky'+k):'<small>'+name+' · 완등 필요</small>'),btn('돌아가기','routes'))
 }
 function screens(m){
- if(m==='play'&&['path','power'].includes(mode))run.cam=run.i;
+ if(m==='play'&&['path','power','rest'].includes(mode))run.cam=run.i;
  if(m==='trek'&&mode!=='trek')Trek.origin(mode);
  mode=m;aim=null;queue=null;keyboard=0;
  ui.dataset.mode=m;
- if(['path','power'].includes(m))run.cam=run.i;
- if(['play','path','power'].includes(m)){Journal.climate(run);checkpoint(m)}
+ if(['path','power','rest'].includes(m))run.cam=run.i;
+ if(['play','path','power','rest'].includes(m)){Journal.climate(run);checkpoint(m)}
  let a=run,h=save.hut,n=save.nuts;
  if(m==="atlas"){Expedition.draw();return}
  if(Journal.screen(m))return;
@@ -203,7 +210,7 @@ function screens(m){
  case 'sky':ui.innerHTML=expeditionMenu();break;
  case 'routes':
  ui.innerHTML=save.trip?panel('진행 중인 산행',(save.trip.run.wol?'월출산':save.trip.run.jiri?'지리산':save.trip.run.halla?'한라산':save.trip.run.seorak?'설악산':'북한산')+' · '+height(save.trip.run.i,save.trip.run)+'m',btn('이어 오르기','continue',true),btn('산행을 포기하고 새로 선택','discard'),btn('마을로','town')):
- panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),steepPick(),Traverse.link(),btn('북한산 · 백운대 836 m'+grade(0)+'<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m'+grade(1)+'<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m'+grade(2)+'<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m'+grade(3)+'<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m'+grade(4)+'<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));if(!save.trip)trailCards();break;
+ panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),steepPick(),Traverse.link(),Tour.link(),btn('북한산 · 백운대 836 m'+grade(0)+'<small>108구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m'+grade(1)+'<small>114구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m'+grade(2)+'<small>117구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m'+grade(3)+'<small>120구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m'+grade(4)+'<small>111구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));if(!save.trip)trailCards();break;
  case 'daily':
  ui.innerHTML=panel('오늘의 북한산','매일 새 코스 · 로프 재도전 보정 없음\n당일 최고 점수를 여권에 남깁니다.\n오늘 첫 완등 보너스 +20 도토리'+(save.daily?.day===dayKey()?'<small>오늘 최고 '+save.daily.score+'점 · 보상 수령 완료</small>':'')+(save.trip?'\n시작하면 진행 중인 산행이 종료됩니다.':''),btn('오늘의 도전 시작','challenge',true),save.wins?btn('달빛 산행 · 반딧불 최고 '+(save.lights||0)+'/9','night'):'',btn('돌아가기','home'));break;
  case 'hut':case 'pets':case 'shop':Village.show(m);break;
@@ -218,6 +225,7 @@ function screens(m){
  ui.innerHTML=bar(tag('♥ '+a.hp+' · 줄 '+a.rope),'<div class=hud>'+(a.sky?'★ '+(a.stars||0)+'/8':a.night?'반딧불 '+a.lights+'/9':zone(a.i))+'  '+height(a.i)+'m<progress max='+topStep()+' value='+a.i+'></progress></div>'+'<button aria-label="일시정지" data-id="pause">Ⅱ</button>')+'<div id=tip></div><div id=foot>'+tag(Settings.keys(Hazard.hint()||lesson(a)||Lookouts.hint()||(typeof Moves!=='undefined'&&Moves.hint())|| (Ridge.active(a,a.i)?Ridge.hint(a):a.sky&&a.levels[a.i+1]?.star?'별을 짧게 탭 · 키보드 A 후 ← → 로 조준':a.levels[a.i+1]?.bridge?'흔들다리 · 종이 있는 쪽 끝에 착지!':a.levels[a.i+1]?.fork?'벌꿀 '+a.honey+'/10 · 좁은 꿀단지 발판 +400점':grove()?'귤 '+a.citrus+'/7 · 수확! 표시가 뜨면 점프':rescueAt(a.i+1)?'구조 '+a.rescued.length+'/3 · '+(globalThis.matchMedia?.('(pointer:coarse)').matches?'동물을 탭하세요':'민트 선에 착지 (A 후 ← →)'):lift()&&save.liftLearned?'↑↑  ·  +180':lift()?'두 번 탭 또는 스페이스 두 번 · 금색 +180':grip()?(assist()?'로프 속도 완화 · 초록에서 놓기':'로프 · 초록 구간에서 손을 떼세요'):isLight(a.i+1)?'민트빛 원에 착지 · 반딧불 +250점':a.i===0?'누른 채 좌우로 조준하고 놓아 점프':a.i===1?(a.plan?Relay.say('금빛 중앙 '+climbs.every+'연속 착지 → 안전줄 +1',climbs.every+' center landings in a row → +1 rope','连续'+climbs.every+'次落在中央 → 安全绳 +1'):'금빛 중앙 5연속 착지 → 안전줄 +1'):a.i===2&&sprint()?'금색 막대가 남을 때 중앙 착지 +100점':a.i===2?'빨간 발판에선 숫자가 끝나기 전에 점프':a.i===3?'점프 중 한 번 더 탭하면 방향 보정':bloom(a.i)?'꽃길 · 공중에서 발판을 다시 탭!':a.i===5?'가장자리의 별을 노리면 +300점':a.i===4?'민트 발판 중앙을 짧게 탭하면 자동 추적':('도토리 '+a.nuts+'　·　연속 '+a.combo+'　·　'+a.score+'점'))))+'</div>'+Kit.bar()+Lookouts.guide(a);break;
  case 'path':ui.innerHTML=panel(a.wol?'구름다리 갈림길':a.jiri?'계곡 갈림길':a.halla?'사라오름 갈림길':a.seorak?'단풍 계곡 갈림길':'산성 갈림길','현재 목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n필요한 재료에 맞춰 길을 골라요.',btn('솔숲길 · 넓은 발판 · 박새와 목재','forest',true),btn('화강암길 · 좁은 발판 · 여우와 광석','cliff'),detour(Relay.offer(a),Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):''));break;
  case 'power':ui.innerHTML=panel(a.wol?'달빛 쉼터':a.jiri?'장터목 대피소':a.halla?'진달래밭 대피소':a.seorak?'설악 대피소':'노적봉 쉼터','마지막 암릉에는 옆바람이 불어요.\n정상까지 쓸 장비 하나를 골라요.',btn('등산화 · 착지 범위 확대','boots',true),btn('바람막이 · 돌풍 무시','wind'),btn('도토리 주머니 · 수집량 두 배','bag'),detour(Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):''));break;
+ case 'rest':ui.innerHTML=panel(zone(a.i)+' '+Relay.say('쉼터','rest stop','休息处'),Relay.say('쉬면서 체력과 안전줄을 채웠어요. 넘어져도 여기서 한 번 다시 도전해요.','Rested: heart and rope restored. If you fall, you get one more try from here.','休息后恢复了体力和安全绳。跌落后可从这里再挑战一次。')+'\n'+height(a.i)+' m · '+a.i+' / '+topStep(),btn(Relay.say('따뜻한 간식 · 체력 +1','Warm snack · Heart +1','热点心 · 体力 +1'),'rest-meal',a.hp<3),btn(Relay.say('밧줄 정비 · 안전줄 +1','Mend the rope · Rope +1','整理绳索 · 安全绳 +1'),'rest-cord',a.hp>=3),btn(Relay.say('도토리 줍기 · 도토리 +12','Gather acorns · +12','捡橡果 · +12'),'rest-nuts'));break;
  case 'pause':
  {
    const metrics='<span class="trailStats"><b>'+height(a.i)+' m</b><b>♥ '+a.hp+'</b><b>'+Locale.tr('안전줄')+' × '+a.rope+'</b></span>';
@@ -227,8 +235,8 @@ function screens(m){
      btn('계속 오르기','resume',true),row(btn('⚙ '+Relay.say('설정','Settings','设置'),'settings'),btn(a.first?'홈':'마을로',a.first?'home':'town')),btn('이번 산행 포기','abandon'));
    break
  }
- case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>'+(a.plan&&!a.day&&!a.first?'<small>'+Relay.say('다음 도전엔 안전줄을 '+Hazard.lost(a)+'개 더 드려요','Next try starts with '+Hazard.lost(a)+' extra rope'+(Hazard.lost(a)>1?'s':''),'下次出发多带 '+Hazard.lost(a)+' 条安全绳')+'</small>':''),btn('다시 도전','retry',true),Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
- case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.plan?seal(cleanRank(a),a.score)+'<span class="trailStats"><b>★ '+(a.stars||0)+'</b><b>♥ '+a.rescued.length+'/3</b><b>✿ '+(a.flowers||0)+'/3</b><b>× '+a.max+'</b></span>':'')+(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol&&(!a.plan||a.rescued.length===3)?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+(a.plan?'':a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n')+'도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null),btn('다른 산 오르기','routes'),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
+ case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>'+Tour.note(a)+(a.plan&&!a.day&&!a.first?'<small>'+Relay.say('다음 도전엔 안전줄을 '+Hazard.lost(a)+'개 더 드려요','Next try starts with '+Hazard.lost(a)+' extra rope'+(Hazard.lost(a)>1?'s':''),'下次出发多带 '+Hazard.lost(a)+' 条安全绳')+'</small>':''),btn('다시 도전','retry',true),a.tour?Tour.next(a):'',Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
+ case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.plan?seal(cleanRank(a),a.score)+'<span class="trailStats"><b>★ '+(a.stars||0)+'</b><b>♥ '+a.rescued.length+'/3</b><b>✿ '+(a.flowers||0)+'/3</b><b>× '+a.max+'</b></span>':'')+(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol&&(!a.plan||a.rescued.length===3)?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+(a.plan?'':a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n')+'도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',Tour.note(a),Tour.next(a),Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null&&!a.tour),btn('다른 산 오르기','routes'),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
  case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
  }
 }
@@ -339,6 +347,7 @@ ui.onclick=e=>{
  case 'halla':if(!save.trip)start(false,false,false,true);break;
  case 'seorak':if(!save.trip)start(false,false,true);break;
  case 'start':start();break;
+ case 'tour':Tour.go();break;
  case 'continue':restoreTrip();break;
  case 'night':if(save.wins)start(false,true);break;
  case 'challenge':start(true);break;
@@ -348,6 +357,7 @@ ui.onclick=e=>{
  case 'relay':if(mode==='path')Relay.toggle();break;
  case 'forest':case 'cliff':run.route=id;generate(13,24);screens('play');RangeFx.heading(zone(12),id==='forest'?'솔숲길':'화강암길');break;
  case 'boots':case 'wind':case 'bag':run.power=id;generate(25,topStep());screens('play');RangeFx.heading(zone(run.wol||run.halla||run.jiri?30:24),height(24)+' m');break;
+ case 'rest-meal':case 'rest-cord':case 'rest-nuts':if(mode!=='rest')break;if(id==='rest-meal')run.hp++;else if(id==='rest-cord')run.rope++;else run.nuts+=12;run.land=clock;screens('play');RangeFx.heading(zone(run.i),height(run.i)+' m');break;
  case 'download':{render();const a=document.createElement('a');a.download=run.wol?'Wolchulsan.png':run.jiri?'Jirisan.png':run.halla?'Hallasan.png':run.seorak?'Seoraksan.png':'Bukhansan.png';a.href=canvas.toDataURL();a.click();break}
  default:screens(id);
  }
@@ -359,22 +369,23 @@ function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=f
  if(fresh()&&!daily&&!night&&!sky&&leg==null&&!course(run))Object.assign(run,{first:true,ridge:false,patrol:false,season:0,tough:0});
  else if(run.patrol&&!sky&&leg==null)run.tough=course(run);
  if(daily)run.tough=2;
- run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(Hazard.on)run.walk=true;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;if(Hazard.on&&run.tough!=null&&!run.first&&!daily)run.heat=heat(course(run));Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope=run.heat?Math.max(0,run.rope-(run.heat>1?1:0)):run.rope+Hazard.lost(run);
+ if(Hazard.on&&(run.first||run.ridge&&!sky&&leg==null))run.long=run.first?36:54;
+ run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(Hazard.on)run.walk=true;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;if(Hazard.on&&run.tough!=null&&!run.first&&!daily)run.heat=Math.min(3,Math.max(heat(course(run)),Tour.lap()));Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope=run.heat?Math.max(0,run.rope-(run.heat>1?1:0)):run.rope+Hazard.lost(run);
  run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''))
 }
 // Later peaks ask for more: narrower ledges, more of them moving, less time on the crumbling ones.
 const climbs={width:[1,.86,.77,.7,.65],sway:.09,hurry:.22,ropes:5,cap:2,every:9,narrow:[.85,.72,.66,.66,.62]};
 function harden(a,b,i){
- const k=(a.plan?climbs.narrow:climbs.width)[a.tough]*(a.steep?.88:1)*.95**(a.heat||0);
+ const k=(a.plan?climbs.narrow:climbs.width)[a.tough]*(a.steep?.88:1)*.95**(a.heat||0)*.98**stage(i,a);
  b.w=Math.max(b.bridge?80:46,Math.round(b.w*k));
  if(a.tough>1&&i%3===0&&!b.fork&&!b.snow&&!lift(i-1)&&!Ridge.active(a,i-1))b.moving=true
 }
 function generate(lo,hi){
  const a=run,l=a.levels;
  for(let i=lo;i<=hi;i++){
-   const hard=i>24||a.route==='cliff',safe=i===12||i===24||i===topStep();
+   const hard=i>24||a.route==='cliff',safe=i===12||i===24||rest(i)||i===topStep(),f=fold(i);
    const x=safe?0:i<4?(a.wol?[0,-67,102,-88]:a.jiri?[0,98,-72,113]:a.halla?[0,-92,52,-61]:[0,69,-37,80])[i]:clamp(l[i-1].x+(l[i-1].x>0?-1:1)*(75+randomStep(a)*95),-119,119);
-   l[i]={x,moss:a.jiri,basalt:a.halla,heath:a.halla&&i>=13&&i<=30,maple:a.seorak&&i<25,snow:a.seorak&&i>=25,star:[6,11,16,21,27,30,34].includes(i)?(i%2?1:-1):0,w:safe?155:i<4?108:hard?(i>24?76:74):94,moving:!safe&&!lift(i-1)&&i>4&&i%3===2,crack:!(a.halla&&i===30)&&!safe&&!lift(i)&&i>3&&i%5===0,bird:i===18&&a.route==='forest'&&!save.bird};
+   l[i]={x,moss:a.jiri,basalt:a.halla,heath:a.halla&&i>=13&&i<=30,maple:a.seorak&&i<25,snow:a.seorak&&i>=25,star:[6,11,16,21,27,30,34].includes(f)?(i%2?1:-1):0,w:safe?155:i<4?108:hard?(i>24?76:74):94,moving:!safe&&!lift(i-1)&&i>4&&i%3===2,crack:!(a.halla&&i===30)&&!safe&&!lift(i)&&i>3&&i%5===0,bird:i===18&&a.route==='forest'&&!save.bird};
    if(a.sky){
      const index=constellations[course(a)].indexOf(i);
      l[i].star=0;
@@ -382,10 +393,10 @@ function generate(lo,hi){
        Object.assign(l[i],{moving:true,x:clamp(x,-94,94),star:index%2?1:-1,w:88});
      }
    }
-   if(a.wol&&[3,8,11,14,17,21,25,30,33,37].includes(i)){
+   if(a.wol&&!safe&&[3,8,11,14,17,21,25,30,33,37].includes(f)){
      Object.assign(l[i],{bridge:true,moving:true,crack:false,star:0,w:100,x:clamp(x,-100,100)})
    }
-   if(a.jiri&&[3,8,14,17,21,25,33,38,42,46].includes(i)){
+   if(a.jiri&&!safe&&[3,8,14,17,21,25,33,38,42,46].includes(f)){
      l[i].fork=x>0?-112:112;l[i].moving=false;l[i].crack=false
    }
    Ridge.build(a,l[i],i);if(a.first&&l[i].crack)l[i].moving=false;if((a.tough||a.plan&&!a.first)&&!safe&&i>3)harden(a,l[i],i);Lookouts.build(a,l[i],i);Hazard.build(a,l[i],i);if(a.leg!=null)Lantern.decorate(a,l[i],i)
@@ -393,7 +404,7 @@ function generate(lo,hi){
 }
 const pos=(i,t)=>{const b=run.levels[i];return b.x+(b.hz==='swing'?Hazard.swing(b,i,t):b.bridge?Math.sin(t*1.55+i)*43:b.moving?(run.scenic?Lookouts.motion(run,i,t):Math.sin(t*1.8+i)*26)*(1+climbs.sway*toughness()):0)};
 // At fixed rings the safety line carries the squirrel up on a timed release.
-function gripAt(i){return !!run&&((run.jiri?[9,22,31,39,43]:run.halla?[8,22,31,39,43]:run.seorak?[8,22,31,34,39]:[8,22,31,34]).includes(i)||(run.route==='cliff'&&[14,17,19].includes(i)))}
+function gripAt(i){return !!run&&((run.jiri?[9,22,31,39,43]:run.halla?[8,22,31,39,43]:run.seorak?[8,22,31,34,39]:[8,22,31,34]).includes(fold(i))||(run.route==='cliff'&&[14,17,19].includes(i)))}
 const grip=()=>!!run&&gripAt(run.i);
 function assist(){return run.day?0:Math.min(3,run.slips||0)}
 function ropeRate(){return (run.i<12?2.35:3.15)*(run.weather===1?.84:1)*(run.calm>run.i?.72:1)*(1-.11*assist())*(Kit.rank('rope')?1-.06*(Kit.rank('rope')+1):1)}
@@ -402,7 +413,7 @@ function tension(){return Math.sin((clock-run.land)*ropeRate())}
 const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.outfit?.includes('wind')?.5:1)*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
 let keyboard=0;
 const flightTime=.53;
-const groveAt=i=>run.halla&&([2,7,11,16,23,30,36].includes(i)||Ridge.gate(run,i));
+const groveAt=i=>run.halla&&([2,7,11,16,23,30,36].includes(fold(i))||Ridge.gate(run,i));
 const grove=()=>groveAt(run.i);
 const ripe=()=>Math.sin(Math.max(0,clock-run.land-.24)*2.8);
 const canPick=()=>Math.abs(ripe())<=.61;
@@ -585,6 +596,7 @@ function finish(win){
  }
  if(win&&a.leg!=null)Lantern.finish(a);
  if(win)Relay.finish(a);
+ Tour.finish(a,win);
  save.nuts+=a.reward;
  if(win){
    if(a.wol)save.wolWins=(save.wolWins||0)+1;
@@ -608,10 +620,10 @@ function miss(why=''){
  ping(41,.4);
  // One second chance from the last camp, so a late fall does not mean climbing everything again.
  if(!a.hp&&a.plan&&!a.steep&&!a.camped&&a.i>=12){
-   const at=Ridge.active(a,a.i)?Ridge.base(a):a.i>=24?24:12;
+   const at=Ridge.active(a,a.i)?Ridge.base(a):a.long&&a.i>=42?a.i-(a.i-24)%18:a.i>=24?24:12;
    if(at===Ridge.base(a))a.seals=0;
    Object.assign(a,{camped:true,hp:1,rope:Math.max(1,a.rope),i:at,cam:at,land:clock,tide:at-Hazard.tune.lead,hazard:''});
-   screens('play');RangeFx.heading(Relay.say('야영지에서 다시','Back at camp','从营地再出发'),Relay.say('이번 산행의 마지막 기회예요','Last chance on this hike','本次登山的最后机会'));return
+   screens('play');RangeFx.heading(Relay.say('야영지에서 다시','Back at camp','从营地再出发'),a.long&&!Ridge.active(a,at)?Relay.say('다음 쉼터까지 마지막 기회예요','Last chance before the next rest stop','到下个休息处前的最后机会'):Relay.say('이번 산행의 마지막 기회예요','Last chance on this hike','本次登山的最后机会'));return
  }
  if(!a.hp&&!a.plan&&a.ridge&&!a.sky&&a.i>=24&&!a.evacuated&&!Journal.wins()[course(a)]){
    a.evacuated=true;a.hp=1;a.rope=1;screens('play');message('첫 완등 지원 · 체력 1, 안전줄 1');return
@@ -691,14 +703,15 @@ function update(dt){
  Relay.landing(a);
  const event=a.leg!=null?Lantern.land(a,b,perfect):"";
  const material=Village.landed(a);
- RangeFx.land(theme(a,i),x+a.offset,-i*120,{precise:perfect,streak:a.combo,star,friend:saved,ring:picked||rang||soaring||honey||flower,label:'정중앙'});
+ RangeFx.land(theme(a,i),x+a.offset,-i*120,{precise:perfect,streak:a.combo,star,friend:saved,ring:picked||rang||soaring||honey||flower,label:Relay.say('정중앙','Perfect','完美')});
  ping(72+Math.min(a.combo,12));
  const every=a.plan?climbs.every:5;
  if(perfect&&a.combo%every===0)a.rope++;
  const spare=a.tough!=null?Math.max(0,a.rope-Math.max(a.steep?2:a.plan?climbs.cap:climbs.ropes,held)):0;
  if(spare){a.rope-=spare;a.nuts+=3*spare}
  if(i===topStep()){a.cam=i;return a.ridge?screens('boss'):finish(true)}
- screens(i===12?'path':i===24?'power':'play');
+ if(rest(i)){if(a.hp<3)a.hp++;if(a.rope<3)a.rope++;a.camped=false}
+ screens(i===12?'path':i===24?'power':rest(i)?'rest':'play');
  if(mode==='play'){
    Hazard.landed();
    const streak=perfect&&a.combo%every===0;
@@ -1076,11 +1089,12 @@ function render(){
    }
    return
  }
- const inGame=['play','camp','path','power','pause','lost'].includes(mode);
+ const inGame=['play','camp','path','power','rest','pause','lost'].includes(mode);
  if(mode==='town')return;
  if(mode==='boss'){if(run.wol)drawWolchul(c,W,H,39,now);else if(run.jiri)drawJiri(c,W,H,48,now);else if(run.halla)drawHalla(c,W,H,45,now);else if(run.seorak)drawSeorak(c,W,H,42,now);else scene(36);return}
  if(mode==='ending'||mode==='epilogue'){Journal.ending();return}
- const viewCam=inGame?Math.min(run.cam,Ridge.base(run)):0;
+ // The painted backdrops were made for the short climb; a long hike scrolls through them more slowly.
+ const viewCam=inGame?Math.min(run.cam,Ridge.base(run))*(run.long?1-run.long/Ridge.base(run):1):0;
  if(run?.wol&&(inGame||mode==='photo'||mode==='win'))drawWolchul(c,W,H,inGame?viewCam:39,now);
  else if(run?.jiri&&(inGame||mode==='photo'||mode==='win'))drawJiri(c,W,H,inGame?viewCam:48,now);
  else if(run?.halla&&(inGame||mode==='photo'||mode==='win'))drawHalla(c,W,H,inGame?viewCam:45,now);

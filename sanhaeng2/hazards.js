@@ -36,7 +36,7 @@ const Hazard=(()=>{
    const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),top=topStep(a),p=Array(top+1).fill('');
    if(a.first){
      // One of each on the first mountain, after a dozen quiet ledges.
-     for(const [k,from,to] of [['rock',13,16],['drop',18,21],['run',23,23],['swing',26,29],['drop',31,34]])for(let i=from;i<=to;i++)p[i]=k;
+     for(const [k,from,to] of [['rock',13,16],['drop',18,21],['run',23,23],['swing',26,29],['drop',31,34],['rock',37,40],['fake',45,47],['run',49,51],['swing',53,56],['slip',57,59],['rock',62,64],['drop',65,67],['run',69,70]])for(let i=from;i<=to;i++)p[i]=k;
    }else{
      let bag=[],last='';
      for(let i=4;i<top;){
@@ -51,7 +51,7 @@ const Hazard=(()=>{
  // Ledges that already ask for something special keep their own rule.
  const special=(a,i)=>gripAt(i)||lift(i)||Ridge.gate(a,i)||groveAt(i);
  function build(a,b,i){
-   const k=a.plan?.[i];if(!k||i<4||i===12||i===24||i===topStep(a)||b.lookout)return;
+   const k=a.plan?.[i];if(!k||i<4||i===12||i===24||rest(i,a)||i===topStep(a)||b.lookout)return;
    if(k==='drop'||k==='slip'){
      if(special(a,i)||b.fork||b.bridge)return;
      b.hz=k;b.crack=b.moving=false;b.w=Math.max(b.w,k==='drop'?104:88);
@@ -66,7 +66,7 @@ const Hazard=(()=>{
    if(k!=='rock'&&(rescueAt(i)||b.bird))return;
    b.hz=k;b.crack=false;
    // Deterministic, so a rebuilt ridge stays the same.
-   if((k==='swing'||k==='fake')&&i>(a.steep?12:Ridge.base(a))&&((a.layoutSeed>>>3)+i*37)%100<tune.both[level()]*100)b.rock=true;
+   if((k==='swing'||k==='fake')&&i>(a.steep?12:a.long?60:Ridge.base(a))&&((a.layoutSeed>>>3)+i*37)%100<tune.both[level()]*100)b.rock=true;
    if(k==='rock')return;
    b.moving=false;b.star=0;
    if(k==='swing'){b.x=clamp(b.x,-34,34);b.w=Math.max(b.w,64)}

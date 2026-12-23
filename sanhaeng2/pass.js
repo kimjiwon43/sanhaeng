@@ -23,11 +23,11 @@ const Pass=(()=>{
  function view(){
    const b=(s,id,gold)=>btn(s,id,gold);
    return panel(T('다섯 산 전체 열기','Open all five ranges','开放五山全部路线'),
-     T('산마다 3번 코스까지 무료예요.','Trails 1–3 of every range are free.','每座山前3条路线免费。')+'<small>'+T('산마다 4~10번, 어려운 35개 코스가 열려요','Opens trails 4–10 of every range: 35 harder trails','开放每座山第4–10条，共35条高难路线')+'<br>'+T('한 번만 결제 · 광고 없음 · 오프라인 플레이','Pay once · No ads · Plays offline','一次付费 · 无广告 · 可离线')+'</small>'+(note?'<small class="passNote" role="status">'+notes[note]()+'</small>':''),
+     T('산마다 3번 코스까지 무료예요.','Trails 1–3 of every range are free.','每座山前3条路线免费。')+'<small>'+T('산마다 4~10번, 어려운 35개 코스가 열려요','Opens trails 4–10 of every range: 35 harder trails','开放每座山第4–10条，共35条高难路线')+'<br>'+T('한 번만 결제 · 코스 사이 광고 없음 · 오프라인 플레이','Pay once · No ads between trails · Plays offline','一次付费 · 路线间无广告 · 可离线')+'</small>'+(note?'<small class="passNote" role="status">'+notes[note]()+'</small>':''),
      b(waiting?T('스토어 확인 중…','Checking the store…','正在连接商店…'):T('전체 열기','Open everything','开放全部')+(state.price?' · '+text(state.price):''),'rangeBuy',true),
      b(T('구매 복원','Restore purchase','恢复购买'),'rangeRestore'),b(T('코스 목록','Trail list','路线列表'),'rangeList'))
  }
  const text=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  function ask(what){if(!shop()||waiting)return;note='';waiting=true;Traverse.act('rangePass');try{shop()[what]()}catch{update({owned:state.owned,note:'failed'})}}
- return {FREE,open,locked,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get shop(){return !!shop()}};
+ return {FREE,open,locked,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get shop(){return !!shop()},get owned(){return !!shop()&&state.owned===true}};
 })();

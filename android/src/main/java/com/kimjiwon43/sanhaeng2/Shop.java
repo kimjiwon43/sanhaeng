@@ -22,6 +22,7 @@ final class Shop implements PurchasesUpdatedListener {
     private volatile String price;
     private ProductDetails product;
     private boolean connecting;
+    private Runnable waiting;
 
     Shop(Activity activity, Page page) {
         this.activity = activity;
@@ -50,17 +51,24 @@ final class Shop implements PurchasesUpdatedListener {
 
     private void connect(Runnable then, boolean asked) {
         if (client.isReady()) { then.run(); return; }
-        if (connecting) { if (asked) tell("offline"); return; }
+        if (asked) waiting = then; // a tap while the first connection is still opening is answered when it opens
+        if (connecting) return;
         connecting = true;
         client.startConnection(new BillingClientStateListener() {
             @Override public void onBillingSetupFinished(BillingResult r) {
                 activity.runOnUiThread(() -> {
                     connecting = false;
-                    if (r.getResponseCode() == BillingResponseCode.OK) then.run();
-                    else if (asked) tell("offline");
+                    Runnable tapped = waiting;
+                    waiting = null;
+                    if (r.getResponseCode() != BillingResponseCode.OK) { if (tapped != null) tell("offline"); return; }
+                    if (!asked) then.run();
+                    if (tapped != null) tapped.run();
                 });
             }
-            @Override public void onBillingServiceDisconnected() { activity.runOnUiThread(() -> connecting = false); }
+            @Override public void onBillingServiceDisconnected() { activity.runOnUiThread(() -> {
+                connecting = false;
+                if (waiting != null) { waiting = null; tell("offline"); }
+            }); }
         });
     }
 

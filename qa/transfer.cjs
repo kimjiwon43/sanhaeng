@@ -1,6 +1,6 @@
 // Progress moves between two separate devices by code and by file; bad codes change nothing. node qa/transfer.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build56/transfer');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build57/transfer');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),60000).unref();
 (async()=>{const srv=process.argv[3]?{url:process.argv[3],close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'}),errors=[];
  const device=async(w,h,seed,locale='ko-KR')=>{const x=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,locale,permissions:srv.url.startsWith('https')||srv.url.includes('127.0.0.1')?['clipboard-read','clipboard-write']:[]}),p=await x.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.stack));

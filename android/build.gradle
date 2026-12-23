@@ -17,8 +17,20 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 56
+        versionCode = 60
         versionName '1.0.0'
+    }
+    // Debug builds use Google's sample ads: tapping real ones while testing can get the account closed.
+    buildFeatures { resValues = true }
+    buildTypes {
+        debug {
+            resValue 'string', 'ad_rewarded', 'ca-app-pub-3940256099942544/5224354917'
+            resValue 'string', 'ad_interstitial', 'ca-app-pub-3940256099942544/1033173712'
+        }
+        release {
+            resValue 'string', 'ad_rewarded', 'ca-app-pub-2030994347621613/8116630171'
+            resValue 'string', 'ad_interstitial', 'ca-app-pub-2030994347621613/9686210215'
+        }
     }
     // store/sign.ps1 asks for the password and passes it on; nothing is kept in the project.
     def key = System.getenv('SANHAENG_KEY')
@@ -38,4 +50,6 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.17.1'
     implementation 'com.android.billingclient:billing:9.2.1'
     implementation 'androidx.activity:activity:1.13.0'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

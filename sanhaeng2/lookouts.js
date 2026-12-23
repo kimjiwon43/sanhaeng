@@ -23,12 +23,12 @@ const Lookouts=(()=>{
   ['..222...','.232....','232....4','232.....','233...2.','.23332..','..222...']
  ];
  function build(a,b,i){
-   if(!a.scenic||i<4||i>=topStep(a)||i===12||i===24)return;
+   if(!a.scenic||i<4||i>=topStep(a)||i===12||i===24||rest(i,a))return;
    const k=course(a),[xs,moving,cracks]=profiles[k];
    const ridge=Ridge.active(a,i-1);
    const phase=(a.layoutSeed%xs.length)+(a.route==='cliff'?3:0);
    // Rotate the pattern at each biome boundary, including the last 18 ledges.
-   const chapter=ridge?3:i>=25?2:i>=13?1:0;
+   const chapter=ridge?3:i>=25?2+stage(i,a):i>=13?1:0;
    const j=(i+phase+chapter*2+Math.floor(i/9))%xs.length;
    const sign=(a.layoutSeed&256)?1:-1;
    const x=sign*xs[j]+Math.round(b.x*.12);
@@ -42,7 +42,7 @@ const Lookouts=(()=>{
    }
    if(!b.bridge&&!b.fork){
      b.moving=i>4&&moving.includes(j)&&!lift(i-1);
-     b.crack=i>5&&cracks.includes(j)&&!lift(i)&&!groveStep(a,i)&&![8,9,14,17,19,22,31,34,39,43].includes(i);
+     b.crack=i>5&&cracks.includes(j)&&!lift(i)&&!groveStep(a,i)&&![8,9,14,17,19,22,31,34,39,43].includes(fold(i,a));
    }
    const index=[k===1?7:4,a.route==='cliff'?16:15,28].indexOf(i);
    if(index<0)return;
@@ -50,7 +50,7 @@ const Lookouts=(()=>{
    b.x=b.x<0?-83:83;
    b.lookout={index,x:b.x<0?108:-108};
  }
- function groveStep(a,i){return a.halla&&[7,11,16,23,30,36].includes(i)}
+ function groveStep(a,i){return a.halla&&[7,11,16,23,30,36].includes(fold(i,a))}
  const count=()=>Array.from({length:15},(_,i)=>!!(save.views&(1<<i))).filter(Boolean).length;
  const radius=()=>24+(run.power==='boots'?6:0);
  function hint(){
@@ -157,8 +157,8 @@ const Lookouts=(()=>{
  function guide(a){
    if(!a.scenic)return '';
    const k=course(a),base=Ridge.base(a),end=topStep(a);
-   const stops=[0,12,24,base,end];
-   const labels=[badges[k][0],say('갈림길','Fork','岔路'),say('장비 선택','Gear','装备'),Ridge.titles[k],say('정상','Summit','山顶')];
+   const stops=[0,12,24],camps=[];for(let i=42;rest(i,a);i+=18)camps.push(i);stops.push(...camps,...(a.ridge?[base]:[]),end);
+   const labels=[badges[k][0],say('갈림길','Fork','岔路'),say('장비 선택','Gear','装备'),...camps.map(()=>say('쉼터','Rest','休息')),...(a.ridge?[Ridge.titles[k]]:[]),say('정상','Summit','山顶')];
    const rows=stops.map((i,j)=>'<li class="'+(a.i>=i?'past':a.i>=stops[j-1]?'next':'')+'"><span>'+labels[j]+'</span><b>'+i+'</b></li>').reverse().join('');
    return '<aside class="hikeGuide"><strong>'+say('산행 경로','Trail','路线')+'　'+a.i+'/'+end+'</strong><ol>'+rows+'</ol><div>'+say('전망대','Lookouts','观景台')+'　'+(a.views||0)+'/3</div></aside>'
  }

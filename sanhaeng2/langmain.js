@@ -20,6 +20,20 @@ const langMain=Object.fromEntries(`
 벌꿀|Honey|蜂蜜
 월출산|Wolchulsan|月出山
 풍경종|Chimes|风铃
+용암문 능선|Yongam Gate ridge|龙岩门山脊
+만경대 암릉|Mangyeongdae crags|万景台岩脊
+백운봉암문|Baegun Gate|白云峰暗门
+봉정암 길|Bongjeongam trail|凤顶庵小径
+소청봉 능선|Socheong ridge|小青峰山脊
+중청봉 바람길|Jungcheong wind path|中青峰风道
+사라오름 숲|Sara Oreum forest|纱罗岳森林
+진달래밭|Azalea field|杜鹃花田
+삼각봉 능선|Samgakbong ridge|三角峰山脊
+제석봉 고사목길|Jeseokbong snags|帝释峰枯木道
+통천문|Tongcheon Gate|通天门
+사자봉 능선|Lion Peak ridge|狮子峰山脊
+매봉 바윗길|Maebong rocks|鹰峰岩道
+통천문 바위굴|Tongcheon rock gate|通天门岩洞
 영암 들녘|Yeongam|灵岩田野
 구름다리|Cloud bridge|云桥
 천황봉|Cheonhwangbong|天皇峰

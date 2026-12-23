@@ -17,6 +17,7 @@ public final class GameActivity extends ComponentActivity {
     private WebView game;
     private byte[] pending;
     private Shop shop;
+    private AdBreak ads;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -64,6 +65,10 @@ public final class GameActivity extends ComponentActivity {
             if (game != null) game.evaluateJavascript("typeof Pass!=='undefined' && Pass.update(" + json + ")", null);
         });
         game.addJavascriptInterface(shop, "SanhaengShop");
+        ads = new AdBreak(this, (kind, result) -> {
+            if (game != null) game.evaluateJavascript("typeof AdMob!=='undefined' && AdMob.answer('" + kind + "','" + result + "')", null);
+        });
+        game.addJavascriptInterface(ads, "SanhaengAdMob");
         game.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
@@ -80,8 +85,8 @@ public final class GameActivity extends ComponentActivity {
         game.onPause();
         super.onPause();
     }
-    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(shop!=null)shop.check();}
-    @Override protected void onDestroy(){if(shop!=null)shop.close();if(game!=null)game.destroy();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(shop!=null)shop.check();if(ads!=null)ads.check();}
+    @Override protected void onDestroy(){if(shop!=null)shop.close();if(ads!=null)ads.close();if(game!=null)game.destroy();super.onDestroy();}
 
     private void exportPhoto(String url){
         if (pending!=null || url.length()>8000000 || !url.startsWith("data:image/")) return;
@@ -96,7 +101,7 @@ public final class GameActivity extends ComponentActivity {
                 .putExtra(Intent.EXTRA_TITLE,"Sanhaeng2-"+System.currentTimeMillis()+"."+type.substring(6)),1);
         } catch(RuntimeException e){pending=null;failed();}
     }
-    private void failed(){Toast.makeText(this,"사진 저장 실패",Toast.LENGTH_SHORT).show();}
+    private void failed(){Toast.makeText(this,R.string.photo_failed,Toast.LENGTH_SHORT).show();}
     @Override protected void onActivityResult(int code,int result,Intent data){
         super.onActivityResult(code,result,data);
         if(code!=1)return;

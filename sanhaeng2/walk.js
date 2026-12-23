@@ -33,7 +33,7 @@ const Walk=(()=>{
    const b=a.levels[a.i],lim=b.w/2-5,k=dir();let o=a.offset||0;
    if(k){o+=k*feel.speed*dt;moved=clock;face=k;step+=dt;if(step>.17){step=0;ping(55+Math.random()*3,.05,.012)}}
    if(b.hz==='slip'&&clock-a.land>feel.grace){
-     o+=lean(a)*feel.slide[level()]*dt;if(Math.abs(o)>lim+5){a.offset=0;return 'slip'}
+     o+=lean(a)*feel.slide[level()]*dt;if(o*lean(a)>lim+5){a.offset=0;return 'slip'} // only downhill: a slow frame must not carry a careful walker over the top edge
      o=k&&k!==lean(a)?clamp(o,-lim,lim):o
    }else o=clamp(o,-lim,lim);
    a.offset=o;
