@@ -67,6 +67,7 @@ button:focus-visible{outline:3px solid white;outline-offset:2px}
  #ui[data-mode=routes] .panel:has([data-id=start]){width:690px;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:18px 22px}
  #ui[data-mode=routes] .panel>*:is(h2,p,.seasons,small,.row){grid-column:1/-1;margin:0}
  #ui[data-mode=routes] .panel>button{margin:0}
+ #ui[data-mode=routes] .panel>[data-id=rangeHub]{grid-column:1/-1}
  #ui[data-mode=routes] .panel>button[data-id=start]{grid-column:1/-1}
 }
 .rgTrails{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -102,7 +103,43 @@ button:focus-visible{outline:3px solid white;outline-offset:2px}
  #ui[data-mode=rangeWin]{justify-content:flex-start;align-items:center;padding:12px 12px 12px 7vw}
  #ui[data-mode=rangeWin] .panel{max-height:96%}
 }
+#intro{position:fixed;inset:0;z-index:60;background:#0b1626 url(ridges.png) center/cover;display:flex;justify-content:center;cursor:pointer;transition:opacity .42s}
+#intro::before{content:'';position:absolute;inset:0;background:#081423d9;backdrop-filter:blur(14px)}
+#intro.leaving{opacity:0;pointer-events:none}
+#intro video{position:relative;width:100%;height:100%;object-fit:cover;max-width:calc(100dvh*.5625 + 60px)}
+#intro button{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));background:#0c2036c9;border-color:#ffe098;font-size:14px;padding:8px 14px}
+#intro p{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));margin:0;padding:8px 16px;border-radius:20px;background:#0c2036d9;color:#ffe9a8;font-size:14px;pointer-events:none}
+#ui[data-mode=home] .launchRow .gold{animation:beckon 2.4s ease-in-out infinite}
+@keyframes beckon{50%{filter:brightness(1.1);box-shadow:inset 0 4px #fff49d,0 4px #8b4223,0 7px #2a2031,0 0 24px #ffd75a90}}
+.ledger{display:grid;gap:5px;margin:10px 0}
+.ledger div{display:grid;grid-template-columns:4.4em 1fr auto auto 1.2em;align-items:center;gap:7px;background:#102b40;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left}
+.ledger b{color:#ffe184}.ledger i{font-style:normal;color:#ffd24a;letter-spacing:-1px}.ledger s{text-decoration:none;color:#3f5b70}
+.ledger em{font-style:normal;color:#aff1d5;text-align:right}.ledger u{text-decoration:none;color:#3f5b70}.ledger u.got{color:#ff7a5c}
+.stamps{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stamps span{font-size:12px;padding:5px 9px;border:2px dashed #4d6c80;border-radius:20px;color:#8ea7b6}
+.stamps .got{border:2px solid #ff8a66;color:#ffd9c6;background:#7a2f2c}
+#ui[data-mode=win] .panel{animation:reveal .3s .8s both}
+@keyframes reveal{0%{opacity:0;visibility:hidden}1%{visibility:visible}100%{opacity:1;visibility:visible}}
+#ui .panel>button.panorama{position:relative;overflow:hidden;padding:0;min-height:60px;isolation:isolate}
+#ui .panorama canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}
+#ui .panorama span{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:7px 14px;text-align:left;color:#fff6d0;text-shadow:0 2px #0c1c2e,0 0 6px #0c1c2e;background:linear-gradient(90deg,#0c2036e8 25%,#0c203699 62%,#0c203612)}
+#ui .panorama small{color:#c9f7e2;margin-top:3px}
+#ui[data-mode=photo] #foot .row button{white-space:nowrap;padding-inline:14px;flex:0 0 auto}
+#ui[data-mode=photo] #foot .row .gold{flex:1}
+#ui .village button:not(:disabled) small{color:#5a3420}
+#ui .village nav button:not(:disabled) small{color:inherit}
+#ui .village aside{min-width:62px}
+#ui .village article [data-id^=pet-]:disabled{min-height:0;padding:2px;background:none;border-color:transparent;box-shadow:none;font-size:12px}
+#ui[data-mode=win]{animation:dim .4s .8s both}
+@keyframes dim{from{background:transparent}}
+@media(min-width:1240px) and (min-height:531px){#ui .languages{top:14px}}
+@media(min-width:900px) and (min-height:531px){
+ #ui .languages{right:18px}
+ #ui:is([data-mode=store],[data-mode=book],[data-mode=goals],[data-mode=album],[data-mode=records]) .panel{width:min(92%,560px)}
+ #ui .village{width:min(92%,560px)}
+ .village canvas.room{max-width:380px}
+}
 </style>
-<link href="village.css?v=46" rel="stylesheet"><link href="town.css?v=46" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
-<script src="trail-squirrel.js?v=46"></script><script src="scenery.js?v=46"></script><script src="friends.js?v=46"></script><script src="workshop.js?v=46"></script><script src="village.js?v=46"></script><script src="landmarks.js?v=46"></script><script src="seorak.js?v=46"></script><script src="town.js?v=46"></script><script src="halla.js?v=46"></script><script src="jiri.js?v=46"></script><script src="wolchul.js?v=46"></script><link rel="stylesheet" href="journal.css?v=46"><script src="decor.js?v=46"></script><script src="journal.js?v=46"></script><script src="weather.js?v=46"></script><link rel="stylesheet" href="trek.css?v=46"><script src="trek.js?v=46"></script><script src="ridge.js?v=46"></script><link rel="stylesheet" href="boss.css?v=46"><script src="boss.js?v=46"></script><link rel="stylesheet" href="quests.css?v=46"><script src="quests.js?v=46"></script><link rel="stylesheet" href="kit.css?v=46"><script src="kit.js?v=46"></script><script src="camp.js?v=46"></script><link rel="stylesheet" href="explore.css?v=46"><script src="explore.js?v=46"></script><script src="langtown.js?v=46"></script><script src="langextra.js?v=46"></script><script src="langmain.js?v=46"></script><script src="locale.js?v=46"></script><script src="relay.js?v=46"></script><link rel="stylesheet" href="expedition.css?v=46"><script src="atlas.js?v=46"></script><script src="expedition.js?v=46"></script><script src="moves.js?v=46"></script><script src="lookouts.js?v=46"></script><link rel="stylesheet" href="lantern.css?v=46"><script src="passage.js?v=46"></script><script src="passage-seeds.js?v=46"></script><script src="lantern.js?v=46"></script><script src="range.js?v=46"></script><script src="range-art.js?v=46"></script><script src="range-fx.js?v=46"></script><script src="traverse.js?v=46"></script><link rel="stylesheet" href="outfit.css?v=46"><script src="outfit.js?v=46"></script><script src="game.js?v=46"></script>
+<link href="village.css?v=47" rel="stylesheet"><link href="town.css?v=47" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
+<script src="trail-squirrel.js?v=47"></script><script src="scenery.js?v=47"></script><script src="friends.js?v=47"></script><script src="workshop.js?v=47"></script><script src="village.js?v=47"></script><script src="landmarks.js?v=47"></script><script src="seorak.js?v=47"></script><script src="town.js?v=47"></script><script src="halla.js?v=47"></script><script src="jiri.js?v=47"></script><script src="wolchul.js?v=47"></script><link rel="stylesheet" href="journal.css?v=47"><script src="decor.js?v=47"></script><script src="journal.js?v=47"></script><script src="weather.js?v=47"></script><link rel="stylesheet" href="trek.css?v=47"><script src="trek.js?v=47"></script><script src="ridge.js?v=47"></script><link rel="stylesheet" href="boss.css?v=47"><script src="boss.js?v=47"></script><link rel="stylesheet" href="quests.css?v=47"><script src="quests.js?v=47"></script><link rel="stylesheet" href="kit.css?v=47"><script src="kit.js?v=47"></script><script src="camp.js?v=47"></script><link rel="stylesheet" href="explore.css?v=47"><script src="explore.js?v=47"></script><script src="langtown.js?v=47"></script><script src="langextra.js?v=47"></script><script src="langmain.js?v=47"></script><script src="locale.js?v=47"></script><script src="relay.js?v=47"></script><link rel="stylesheet" href="expedition.css?v=47"><script src="atlas.js?v=47"></script><script src="expedition.js?v=47"></script><script src="moves.js?v=47"></script><script src="lookouts.js?v=47"></script><link rel="stylesheet" href="lantern.css?v=47"><script src="passage.js?v=47"></script><script src="passage-seeds.js?v=47"></script><script src="lantern.js?v=47"></script><script src="range.js?v=47"></script><script src="range-art.js?v=47"></script><script src="range-fx.js?v=47"></script><script src="traverse.js?v=47"></script><link rel="stylesheet" href="outfit.css?v=47"><script src="outfit.js?v=47"></script><script src="intro.js?v=47"></script><script src="game.js?v=47"></script>
 </html>

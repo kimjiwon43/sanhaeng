@@ -88,7 +88,7 @@ const RangeFx=(()=>{
    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+delay;
    s.buffer=noise;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-   s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+d+.02)
+   s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+d+.02)
  }
  const air=(a,b,d,v)=>hiss('bandpass',a,b,d,v);
  function thud(k,precise){
@@ -98,7 +98,7 @@ const RangeFx=(()=>{
    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
    o.frequency.setValueAtTime(precise?190:150,t);o.frequency.exponentialRampToValueAtTime(58,t+.11);
    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
-   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)
+   o.connect(g).connect(bus);o.start(t);o.stop(t+.15)
  }
  return {feel,launch,land,fall,heading,reset,pose,dip,shake,landing,world,overlay,sparks,pop,get count(){return bits.length+pops.length+rings.length}}
 })();

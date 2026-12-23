@@ -1,7 +1,8 @@
 'use strict';
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),ui=document.querySelector('#ui'),bg=new Image();
 bg.src='ridges.png';
-let queue=null,W,H,S,mode='home',now=0,clock=0,run,aim,fly,toast=0,fx=[],face=1,ac,beat=0,seq=0;
+let homeAt=0,bus=null;
+let queue=null,W,H,S,mode='home',now=0,clock=0,run,aim,fly,toast=0,face=1,ac,beat=0,seq=0;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),key=location.search==='?qa'?'san2.qa':'san2.bukhan.1';
 let save={nuts:0,hut:0,wins:0,best:0,bird:false,sound:true,flags:[],records:[]};
 let volatile=false, recovered=false, lastGood=null;
@@ -65,15 +66,22 @@ function resize(){
  aim=null;queue=null;
 }
 resize();addEventListener('resize',resize);
-function unlock(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
+function unlock(){try{
+ if(!ac){
+   // One limiter for every voice keeps stacked chimes from clipping.
+   ac=new (window.AudioContext||window.webkitAudioContext)();
+   bus=ac.createDynamicsCompressor();bus.threshold.value=-14;bus.ratio.value=6;bus.attack.value=.004;bus.release.value=.16;
+   const gain=ac.createGain();gain.gain.value=1.5;bus.connect(gain).connect(ac.destination)
+ }
+ if(ac.state==='suspended')ac.resume()}catch{}}
 function ping(n,d=.22,v=.055,delay=0){
  if(!ac||!save.sound)return;
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
  o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.01)
+ o.connect(g).connect(bus);o.start(t);o.stop(t+d+.01)
 }
 function music(){
- if(now<beat||!ac||!save.sound)return;
+ if(now<beat||!ac||!save.sound||Intro.active())return;
  if(mode==='rangePause')return;
  if(mode==='rangePlay'){
    const game=Traverse.game,{k,i}=game.a;
@@ -123,6 +131,7 @@ function rescueAt(i){
 const zone=i=>run.wol?(i<12?'영암 들녘':i<25?'구름다리':'천황봉'):run.jiri?(i<12?'지리산 계곡':i<30?'장터목':'천왕봉'):run.halla?(i<12?'제주 오름':i<27?'구상나무 숲':'백록담 능선'):run.seorak?(i<12?'설악 계곡':i<24?'울산바위':'대청봉'):i<12?'북한산성 숲길':i<24?'노적봉 바윗길':'백운대 암릉';
 const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const dailyLabel=()=>save.daily?.day===dayKey()?'오늘 '+save.daily.score+'점':'오늘의 도전';
+const theme=(a=run,i=a.i)=>a.seorak?(i>=24?0:3):a.wol?4:1;
 function randomStep(a){
  a.seed=(Math.imul(1664525,a.seed)+1013904223)>>>0;
  return a.seed/4294967296
@@ -133,8 +142,8 @@ function checkpoint(m){
 }
 function restoreTrip(){
  const t=save.trip;if(!t)return;
- run=JSON.parse(JSON.stringify(t.run));clock=t.clock;fly=null;fx=[];toast=0;
- run.cam=run.i;run.land=clock;run.offset=0;
+ run=JSON.parse(JSON.stringify(t.run));clock=t.clock;fly=null;toast=0;
+ run.cam=run.i;run.land=clock;run.offset=0;RangeFx.reset();
  screens(t.mode)
 }
 // Eight deliberate edge landings, clear of mandatory rope and lift destinations.
@@ -163,7 +172,7 @@ function screens(m){
  switch(m){
  case 'lantern':Lantern.hub();break;
  case 'home':
- ui.innerHTML=Locale.menu()+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot><div class="launchRow">'+Traverse.link()+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
+ ui.innerHTML=Locale.menu().replace(/<\/div>$/,Intro.link()+'</div>')+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot><div class="launchRow">'+Traverse.link()+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
  case 'town':Town.enter();break;
  case 'store':Kit.shop();break;
  case 'quests':Quests.show();break;
@@ -175,31 +184,54 @@ function screens(m){
  case 'sky':ui.innerHTML=expeditionMenu();break;
  case 'routes':
  ui.innerHTML=save.trip?panel('진행 중인 산행',(save.trip.run.wol?'월출산':save.trip.run.jiri?'지리산':save.trip.run.halla?'한라산':save.trip.run.seorak?'설악산':'북한산')+' · '+height(save.trip.run.i,save.trip.run)+'m',btn('이어 오르기','continue',true),btn('산행을 포기하고 새로 선택','discard'),btn('마을로','town')):
- panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),Traverse.link(),btn('북한산 · 백운대 836 m<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));break;
+ panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),Traverse.link(),btn('북한산 · 백운대 836 m<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));if(!save.trip)trailCards();break;
  case 'daily':
  ui.innerHTML=panel('오늘의 북한산','매일 새 코스 · 로프 재도전 보정 없음\n당일 최고 점수를 여권에 남깁니다.\n오늘 첫 완등 보너스 +20 도토리'+(save.daily?.day===dayKey()?'<small>오늘 최고 '+save.daily.score+'점 · 보상 수령 완료</small>':'')+(save.trip?'\n시작하면 진행 중인 산행이 종료됩니다.':''),btn('오늘의 도전 시작','challenge',true),save.wins?btn('달빛 산행 · 반딧불 최고 '+(save.lights||0)+'/9','night'):'',btn('돌아가기','home'));break;
  case 'hut':case 'pets':case 'shop':Village.show(m);break;
  case 'records':Relay.show();break;
  case 'views':ui.innerHTML=Lookouts.page();break;
  case 'book':
- ui.innerHTML=panel('산행 여권','<small>다섯 봉우리의 기록</small>',row(btn('사진첩','album'),btn('도전 과제','goals')),btn(Lookouts.title(),'views'),btn(Relay.title(),'records'),Journal.ready()?btn('별빛 귀환 · 엔딩','ending',true)+(Journal.after()?btn('여섯 갈래의 봄 · 후일담','epilogue'):''):'', '<p>'+badges.map((_,i)=>badgeLine(i,save.medals?.[i]||0)).join('\n')+'\n\n구조대 깃발 · '+(save.patrolFlags&1?'★':'☆')+' 북한산 '+(save.patrolFlags&2?'★':'☆')+' 설악산 '+(save.patrolFlags&4?'★':'☆')+' 한라산 '+(save.patrolFlags&8?'★':'☆')+' 지리산 '+(save.patrolFlags&16?'★':'☆')+' 월출산\n천황봉 '+(save.wolWins||0)+'회\n천왕봉 '+(save.jiriWins||0)+'회 · 벌꿀 최고 '+(save.honeyBest||0)+'/10\n백운대 '+(save.wins-(save.seorakWins||0)-(save.hallaWins||0)-(save.jiriWins||0)-(save.wolWins||0))+'회 · 대청봉 '+(save.seorakWins||0)+'회\n백록담 '+(save.hallaWins||0)+'회 · 감귤 최고 '+(save.citrusBest||0)+'/7\n최고 점수 '+save.best+'  ·  별 '+(save.stars||0)+'개\n'+(save.bird?'박새와 친구가 되었어요':'박새를 만나 완등하면 동료가 돼요')+'\n'+['숲길','암벽','무실수','꽃길'].map((v,i)=>(save.flags.includes(i)?'★ ':'☆ ')+v).join('  ')+'<small>'+save.records.map(v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>')+'</small></p>',btn('돌아가기','home'));break;
+ ui.innerHTML=panel('산행 여권','<small>다섯 봉우리의 기록</small>',row(btn('사진첩','album'),btn('도전 과제','goals')),btn(Lookouts.title(),'views'),btn(Relay.title(),'records'),Journal.ready()?btn('별빛 귀환 · 엔딩','ending',true)+(Journal.after()?btn('여섯 갈래의 봄 · 후일담','epilogue'):''):'', '<div class="ledger">'+badges.map(([name,task,max],i)=>{
+   const n=save.medals?.[i]||0,stars=[.3,.65,1].filter(q=>n>=Math.ceil(max*q)).length;
+   return '<div><b>'+name+'</b><span>'+task+' '+n+'/'+max+'</span><i>'+'★'.repeat(stars)+'<s>'+'★'.repeat(3-stars)+'</s></i><em>'+Journal.wins()[i]+'회</em><u class="'+((save.patrolFlags||0)>>i&1?'got':'')+'">⚑</u></div>'
+ }).join('')+'</div><span class="trailStats"><b>'+'최고 점수 '+save.best+'</b><b>'+'별 '+(save.stars||0)+'개</b></span><div class="stamps">'+['숲길','암벽','무실수','꽃길'].map((v,i)=>'<span class="'+(save.flags.includes(i)?'got':'')+'">'+v+'</span>').join('')+'</div><small>'+(save.bird?'박새와 친구가 되었어요':'박새를 만나 완등하면 동료가 돼요')+'</small>'+(save.records.length?'<small>'+save.records.map(v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>')+'</small>':''),btn('돌아가기','home'));break;
  case 'play':
  ui.innerHTML=bar(tag('♥ '+a.hp+' · 줄 '+a.rope),'<div class=hud>'+(a.sky?'★ '+(a.stars||0)+'/8':a.night?'반딧불 '+a.lights+'/9':zone(a.i))+'  '+height(a.i)+'m<progress max='+topStep()+' value='+a.i+'></progress></div>'+'<button aria-label="일시정지" data-id="pause">Ⅱ</button>')+'<div id=tip></div><div id=foot>'+tag(Lookouts.hint()||(typeof Moves!=='undefined'&&Moves.hint())|| (Ridge.active(a,a.i)?Ridge.hint(a):a.sky&&a.levels[a.i+1]?.star?'별을 짧게 탭 · 키보드 A 후 ← → 로 조준':a.levels[a.i+1]?.bridge?'흔들다리 · 종이 있는 쪽 끝에 착지!':a.levels[a.i+1]?.fork?'벌꿀 '+a.honey+'/10 · 좁은 꿀단지 발판 +400점':grove()?'귤 '+a.citrus+'/7 · 수확! 표시가 뜨면 점프':rescueAt(a.i+1)?'구조 '+a.rescued.length+'/3 · '+(globalThis.matchMedia?.('(pointer:coarse)').matches?'동물을 탭하세요':'민트 선에 착지 (A 후 ← →)'):lift()&&save.liftLearned?'↑↑  ·  +180':lift()?'두 번 탭 또는 스페이스 두 번 · 금색 +180':grip()?(assist()?'로프 속도 완화 · 초록에서 놓기':'로프 · 초록 구간에서 손을 떼세요'):isLight(a.i+1)?'민트빛 원에 착지 · 반딧불 +250점':a.i===0?'누른 채 좌우로 조준하고 놓아 점프':a.i===1?'금빛 중앙 5연속 착지 → 안전줄 +1':a.i===2&&sprint()?'금색 막대가 남을 때 중앙 착지 +100점':a.i===2?'빨간 발판에선 숫자가 끝나기 전에 점프':a.i===3?'점프 중 한 번 더 탭하면 방향 보정':bloom(a.i)?'꽃길 · 공중에서 발판을 다시 탭!':a.i===5?'가장자리의 별을 노리면 +300점':a.i===4?'민트 발판 중앙을 짧게 탭하면 자동 추적':('도토리 '+a.nuts+'　·　연속 '+a.combo+'　·　'+a.score+'점')))+'</div>'+Kit.bar()+Lookouts.guide(a);break;
  case 'path':ui.innerHTML=panel(a.wol?'구름다리 갈림길':a.jiri?'계곡 갈림길':a.halla?'사라오름 갈림길':a.seorak?'단풍 계곡 갈림길':'산성 갈림길','현재 목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n필요한 재료에 맞춰 길을 골라요.',btn('솔숲길 · 넓은 발판 · 박새와 목재','forest',true),btn('화강암길 · 좁은 발판 · 여우와 광석','cliff'),Relay.offer(a),Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):'');break;
  case 'power':ui.innerHTML=panel(a.wol?'달빛 쉼터':a.jiri?'장터목 대피소':a.halla?'진달래밭 대피소':a.seorak?'설악 대피소':'노적봉 쉼터','마지막 암릉에는 옆바람이 불어요.\n정상까지 쓸 장비 하나를 골라요.',btn('등산화 · 착지 범위 확대','boots',true),btn('바람막이 · 돌풍 무시','wind'),btn('도토리 주머니 · 수집량 두 배','bag'),Camp.invite(),a.patrol?btn('숨은 길 탐험 · '+(a.maps?.[a.i]?.done?'완료':a.i===12?'1장':'2장'),'explore'):'');break;
  case 'pause':
- if(globalThis.matchMedia?.('(pointer:coarse)').matches){
+ {
    const metrics='<span class="trailStats"><b>'+height(a.i)+' m</b><b>♥ '+a.hp+'</b><b>'+Locale.tr('안전줄')+' × '+a.rope+'</b></span>';
-   ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+metrics+
-     '<small>'+Locale.tr('손을 떼면 점프해요. 공중에서 한 번 더 탭해 방향을 바꿔요.')+'</small>',
+   const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
+   ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+' · '+Village.loadout(a)+metrics+'<span class="winMark">목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개</span>'+
+     '<small>'+Locale.tr('손을 떼면 점프해요. 공중에서 한 번 더 탭해 방향을 바꿔요.')+'</small>'+(touch?'':'<small class="keys">스페이스 자동 조준 · ← → 수동 조절</small>'),
      btn('계속 오르기','resume',true),row(sound(),btn('마을로','town')),btn('이번 산행 포기','abandon'));
    break
  }
- ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+'\n'+Village.loadout(a)+'\n목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n조준선을 발판 위에 맞춰 손을 떼세요.\n점프 중 탭 또는 ← → 로 한 번 보정\n꽃길 보정 착지 보상 · 세 번 성공 시 도장\nH 꿀길 조준 · 스페이스 자동 조준 · ← → 수동 조절\n마을에서 이어 오를 수 있어요.',btn('계속 오르기','resume',true),row(sound(),btn('마을로','town')),btn('이번 산행 포기','abandon'));break;
  case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>',btn('다시 도전','retry',true),Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
  case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null),btn('다른 산 오르기','routes'),Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
  case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
  }
+}
+// Real scenery behind each mountain button, painted once per session.
+const trailArt=new Map();
+function trailCards(){
+ let drew=false;
+ ['start','seorak','halla','jiri','wol'].forEach((id,k)=>{
+   const button=ui.querySelector('[data-id="'+id+'"]');if(!button)return;
+   let tile=trailArt.get(k);
+   if(!tile){
+     drew=true;
+     [()=>scene(4),drawSeorak,drawHalla,drawJiri,drawWolchul][k](c,W,H,20,now);
+     tile=document.createElement('canvas');tile.width=300;tile.height=66;
+     const z=Math.min(W,680),deep=66*z/300;
+     tile.getContext('2d').drawImage(canvas,(W-z)*.5,H*[.43,.28,.42,.31,.47][k]-deep/2,z,deep,0,0,300,66);
+     tile.setAttribute('aria-hidden','true');if(bg.complete&&bg.naturalWidth)trailArt.set(k,tile)
+   }
+   const label=document.createElement('span');label.innerHTML=button.innerHTML;
+   button.classList.add('panorama');button.replaceChildren(tile,label)
+ });
+ if(drew)render()
 }
 let pendingExit=null;
 function confirmExit(id){
@@ -209,6 +241,7 @@ function confirmExit(id){
    btn('취소','keepTrip',true),btn('산행 종료','endTrip'))
 }
 function gameBack(){
+ if(Intro.active()){Intro.close();return true}
  const dialog=ui.querySelector('dialog[open]');
  if(dialog){dialog.close();return true}
  if(Traverse.active())return Traverse.back();
@@ -225,6 +258,7 @@ function gameBack(){
 }
 ui.onclick=e=>{
  const id=e.target.closest('button')?.dataset.id;if(!id)return;unlock();ping(76);if(mode==='play'&&/^skill-[0-2]$/.test(id)){Kit.use(+id.at(-1));return}
+ if(id==='intro'){Intro.open();return}
  if(id==='keepTrip'){gameBack();return}
  if(id==='endTrip'){
    if(!pendingExit)return;
@@ -264,18 +298,18 @@ ui.onclick=e=>{
  case 'retry':start(!!run.day,!!run.night,!!run.seorak,!!run.halla,!!run.jiri,!!run.wol,!!run.sky,run.leg);break;
  case 'resume':screens('play');break;
  case 'relay':if(mode==='path')Relay.toggle();break;
- case 'forest':case 'cliff':run.route=id;generate(13,24);screens('play');break;
- case 'boots':case 'wind':case 'bag':run.power=id;generate(25,topStep());screens('play');break;
+ case 'forest':case 'cliff':run.route=id;generate(13,24);screens('play');RangeFx.heading(zone(12),id==='forest'?'솔숲길':'화강암길');break;
+ case 'boots':case 'wind':case 'bag':run.power=id;generate(25,topStep());screens('play');RangeFx.heading(zone(run.wol||run.halla||run.jiri?30:24),height(24)+' m');break;
  case 'download':{render();const a=document.createElement('a');a.download=run.wol?'Wolchulsan.png':run.jiri?'Jirisan.png':run.halla?'Hallasan.png':run.seorak?'Seoraksan.png':'Bukhansan.png';a.href=canvas.toDataURL();a.click();break}
  default:screens(id);
  }
 };
 function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=false,sky=false,leg=null){
- clock=0;keyboard=0;fly=null;fx=[];face=1;toast=0;
+ clock=0;keyboard=0;fly=null;face=1;toast=0;
  run={ridge:!daily&&!night,seals:0,sky,wol,feat:0,jiri,honey:0,halla,citrus:0,patrol:!daily&&!night,rescued:[],seorak,night,lights:0,day:daily?dayKey():0,seed:daily?dayKey():Math.floor(Math.random()*4294967296),i:0,hp:3+(save.hut>=2?1:0),rope:1+(save.hut>=1?1:0),nuts:0,score:0,max:0,combo:0,misses:0,cam:0,land:-1,levels:[{x:0,w:175}]};
  if(leg!=null){run.leg=leg;run.season=[0,2,3][leg%3]}
  run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;
- run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);screens('play')
+ run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),badges[course(run)][0])
 }
 function generate(lo,hi){
  const a=run,l=a.levels;
@@ -359,7 +393,7 @@ function launch(){
    const u=tension(),b=run.levels[run.i+1];
    end=arrival()+u*b.w*.98;
  }face=end<x?-1:1;
- fly={x,end,t:0,quick:sprint()&&run.i>0&&clock-run.land<=1.15,fruit:grove()&&canPick(),lift:lift(),rope:grip(),time:clock+flightTime};aim=null;keyboard=0;ping(67);ping(74,.2,.04,.07)
+ fly={x,end,t:0,quick:sprint()&&run.i>0&&clock-run.land<=1.15,fruit:grove()&&canPick(),lift:lift(),rope:grip(),time:clock+flightTime};aim=null;keyboard=0;RangeFx.launch(theme(),x,-run.i*120);ping(67);ping(74,.2,.04,.07)
 }
 // Keep the final quarter of flight for buffering the next jump.
 const sprint=()=>run.patrol&&!run.wol&&!run.jiri&&!run.halla&&!run.seorak;
@@ -496,7 +530,7 @@ function finish(win){
  Quests.finish(a,win);Village.finish(a,win);store();screens(win?'win':'lost')
 }
 function miss(){
- const a=run;if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
+ const a=run;RangeFx.fall(fly?fly.end:feet(),-(a.i+(fly?1:0))*120);if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
  const caught=a.rope>0;if(caught)a.rope--;else a.hp--;
  ping(41,.4);
  if(!a.hp&&a.ridge&&!a.sky&&a.i>=24&&!a.evacuated&&!Journal.wins()[course(a)]){
@@ -575,7 +609,7 @@ function update(dt){
  Relay.landing(a);
  const event=a.leg!=null?Lantern.land(a,b,perfect):"";
  const material=Village.landed(a);
- for(let j=0;j<14;j++)fx.push({x,y:i*120,t:clock,v:j*2.4});
+ RangeFx.land(theme(a,i),x+a.offset,-i*120,{precise:perfect,streak:a.combo,star,friend:saved,ring:picked||rang||soaring||honey||flower,label:'정중앙'});
  ping(72+Math.min(a.combo,12));
  if(perfect&&a.combo%5===0)a.rope++;
  if(i===topStep()){a.cam=i;return a.ridge?screens('boss'):finish(true)}
@@ -584,7 +618,7 @@ function update(dt){
    const streak=perfect&&a.combo%5===0;
    if(streak)ping(88,.38,.06,.1)
    const special=star?(a.relay?'★ −2s · +300':'별 +300점'):streak?'안전줄 +1':b.bird?'박새 · 안전줄 +1':'';
-   message(event||discovery||(seal?Ridge.titles[course(a)]+' '+a.seals+'/6 · +450': [rang?'풍경종 '+a.feat+'/10 · +400':'',soaring?'3칸 순풍 · +180':fast?(a.chain%3?'속공 ×'+a.chain:'속공 ×'+a.chain+' · +400'):'',honey?(a.honey%2?'벌꿀 +400 · 바로 점프!':'발판 고정 · 목재와 광석 +1'):'',picked?'감귤 '+a.citrus+'/7 · '+(a.citrus%3?'3칸 붕괴 방지':'안전줄 +1'):'',saved?'구조 '+a.rescued.length+'/3 · +350점':'',caughtLight?'반딧불 +250':'',flower?'꽃길 '+a.flowers+'/3 · 도토리 +'+(a.season===0?7:5):'',material,special].filter(Boolean).join(' · ')||(perfect?'정중앙!  ×'+a.combo:'착지!')));
+   message(event||discovery||(seal?Ridge.titles[course(a)]+' '+a.seals+'/6 · +450': [rang?'풍경종 '+a.feat+'/10 · +400':'',soaring?'3칸 순풍 · +180':fast?(a.chain%3?'속공 ×'+a.chain:'속공 ×'+a.chain+' · +400'):'',honey?(a.honey%2?'벌꿀 +400 · 바로 점프!':'발판 고정 · 목재와 광석 +1'):'',picked?'감귤 '+a.citrus+'/7 · '+(a.citrus%3?'3칸 붕괴 방지':'안전줄 +1'):'',saved?'구조 '+a.rescued.length+'/3 · +350점':'',caughtLight?'반딧불 +250':'',flower?'꽃길 '+a.flowers+'/3 · 도토리 +'+(a.season===0?7:5):'',material,special].filter(Boolean).join(' · ')||''));
    if(buffered&&!grip()&&!lift()){aim=buffered;if(buffered.auto)aim={x:arrival()-drift()};if(buffered.released)launch()}
  }
 }
@@ -640,6 +674,23 @@ function bird(x,y){
  const v=y+Math.sin(now*6)*4;
  box(x-14,v,21,10,ink);box(x-5,v-9,12,12,ink);box(x+4,v-6,3,3,'white');box(x+7,v-2,5,3,'#ffbd34');box(x-8,v+3,13,6,'#ffdf66');box(x-16,v-3+Math.sin(now*18)*5,13,8,'#76a5ac')
 }
+// Life around the title: campfire, sleepy friends, birds and drifting light.
+function campsite(y){
+ const dark=c.createLinearGradient(0,y+20,0,H);dark.addColorStop(0,'#0a1b3000');dark.addColorStop(1,'#0a1b30d0');
+ c.fillStyle=dark;c.fillRect(-W/2,y+20,W,H-y-20);
+ for(let i=0;i<5;i++){
+   const x=((now*(17+i*3)+i*131)%(W+120))-W/2-60,v=H*(.41+i%3*.024)+Math.sin(now*1.3+i)*6,f=Math.sin(now*9+i*2)>0?-4:3;
+   box(x,v,4,2,'#1b3a55');box(x-5,v+f,5,2,'#1b3a55');box(x+4,v+f,5,2,'#1b3a55')
+ }
+ const fx0=122,flick=Math.sin(now*11)+Math.sin(now*17.3);
+ const warm=c.createRadialGradient(fx0,y-14,3,fx0,y-14,74+flick*3);
+ warm.addColorStop(0,'#ffc65a70');warm.addColorStop(1,'#ff8a3000');c.fillStyle=warm;c.fillRect(fx0-80,y-94,160,96);
+ box(fx0-15,y-7,30,6,ink);box(fx0-13,y-6,26,3,'#8a4a2c');box(fx0-9,y-10,18,5,ink);box(fx0-7,y-9,14,3,'#b0683a');
+ for(let j=0;j<9;j++){const h=[7,13,19,24,27,22,17,12,6][j]+Math.sin(now*13+j*1.9)*4;box(fx0-9+j*2,y-9-h,3,h,'#ff6a2c');box(fx0-9+j*2,y-9-h*.66,3,h*.66,'#ffb52e');if(j>1&&j<7)box(fx0-9+j*2,y-9-h*.34,3,h*.34,'#fff3b0')}
+ for(let j=0;j<7;j++){const u=(now*.42+j*.143)%1;box(fx0+Math.sin(now*2+j*2)*11,y-30-u*76,3,3,u<.6?'#ffd45acc':'#ff8a4a66')}
+ drawFriend(c,'hare',160,y-15,36,now,-1);
+ drawFriend(c,'tit',-91,y-112+Math.sin(now*2)*1.5,27,now,1);
+}
 function home(photo){
  if(!photo&&mode!=='home')return;
  if(photo&&run.night)moonlight();
@@ -648,7 +699,9 @@ function home(photo){
  rock(0,y,410,0);
  if(!photo)cabin(-91,y);else{box(-126,y-139,75,140,ink);box(-121,y-134,65,134,'#44546a');if(save.lang==='en')text('PEAK',-89,y-70,19);else [...Locale.tr(run.wol?'천황봉':run.jiri?'천왕봉':run.halla?'백록담':run.seorak?'대청봉':'백운대')].forEach((t,i)=>text(t,-89,y-103+29*i,22));text(run.wol?'809 m':run.jiri?'1915 m':run.halla?'1947 m':run.seorak?'1708 m':'836 m',-89,y-12,14)}
  if(!photo)Lantern.display(y);
- face=1;squirrel(48,y-3,113,photo?'cheer':'idle',0,now%1);
+ if(!photo)campsite(y);
+ const hop=photo?0:clamp((now-homeAt)/.5,0,1),lift0=photo||hop===1?0:Math.sin(hop*Math.PI)*46;
+ face=1;squirrel(photo?48:38-70*(1-(photo?1:hop)),y-3-lift0,113,photo?'cheer':hop<1?'jump':'idle',0,hop<1?hop:now%1);
  if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
  text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'',0,H*.169,20);
  const g=c.createLinearGradient(0,H*.195,0,H*.32);
@@ -656,8 +709,17 @@ function home(photo){
  const title=photo?'완등!':'산행 2';
  const size=!photo&&save.lang==='en'?Math.min(68,W/7):82;
  if(!photo&&innerHeight<650)c.translate(0,15);
- text(title,0,H*.318+7,size,'#9e4226',12);text(title,0,H*.318,size,g,7);
- text(photo?Journal.label(run)+' · '+new Date().toLocaleDateString('ko-KR'):'다람쥐의 작은 모험',0,H*.377,18,cream,5);
+ // The logo drops in, settles, then catches the light every few seconds.
+ const d=now-homeAt,fall=photo||d>.7?0:-((1-Math.min(1,d/.42))**2)*H*.3-(d>.42?Math.sin((d-.42)/.28*Math.PI)*9:0),logo=Math.max(H*.318,W<900&&H>520?182:0),tag=logo+H*.059,ty=logo+fall;
+ text(title,0,ty+11,size,'#4a1f2c',16);text(title,0,ty+7,size,'#9e4226',12);text(title,0,ty,size,g,7);
+ const sweep=(now-homeAt)%4.6-1;
+ if(!photo&&sweep>0&&sweep<1){
+   const u=-190+sweep*380,shine=c.createLinearGradient(u-34,-18,u+34,18);
+   shine.addColorStop(0,'#ffffff00');shine.addColorStop(.5,'#ffffffe8');shine.addColorStop(1,'#ffffff00');
+   text(title,0,ty,size,shine,0)
+ }
+ if(!photo){box(-104,tag-19,208,27,'#0d2a40d8');box(-100,tag-21,200,2,'#ffd77a');box(-100,tag+8,200,2,'#ffd77a')}
+ text(photo?Journal.label(run)+' · '+new Date().toLocaleDateString('ko-KR'):'다람쥐의 작은 모험',0,tag,18,cream,4);
 }
 const isLight=i=>run.night&&[2,5,10,14,17,22,26,33,36].includes(i);
 function lightX(i,t){
@@ -706,7 +768,7 @@ function play(){
        box(u-10,y-4,20,5,'#ffe868');box(u-11,y-19,22,6,ink);box(u-8,y-31,16,14,ink);
        box(u-6,y-29,12,13,'#ffbb29');box(u-9,y-18,18,3,cream);box(u-2,y-13,5,5,'#ffbf17')
      }
-   }else rock(x,y,b.w,i,(a.juice>i||a.anchor>i)&&b.crack?{...b,crack:false}:b);
+   }else rock(x,y+(i===a.i&&!fly?RangeFx.dip():0),b.w,i,(a.juice>i||a.anchor>i)&&b.crack?{...b,crack:false}:b);
    if(b.amber)box(x-b.w/2,y-4,b.w,5,'#ff9c45');
    if(b.moon&&i>a.i)text('☽',x+22,y-46,21,'#fff7a1');
    if(b.scenicPath){
@@ -814,13 +876,20 @@ function play(){
      c.beginPath();c.moveTo(px,py-28);c.lineTo(pos(a.i+1,clock),y-164);
      c.strokeStyle=ink;c.lineWidth=6;c.stroke();c.strokeStyle='#ffcc38';c.lineWidth=3;c.stroke()
    }
-   squirrel(px,py,65,fly.rope?'run':fly.glide?'glide':'jump',fly.rope?-.17:.32*k-.16,k);
+   if(!fly.rope&&!fly.returning)for(let j=1;j<7;j++){
+     const q=Math.max(0,k-.05-j*.045),[tx,ty]=airPosition(q),d=9-j;
+     box(tx-d/2,y+ty-28-d/2,d,d,(a.combo>=5?'#ffdc4a':a.combo>=2?'#a9ffd6':'#ffffff')+['b0','8c','68','4a','30','1c'][j-1])
+   }
+   const [wide,tall]=RangeFx.pose(k,true);
+   c.save();c.translate(Math.round(px),Math.round(py));c.scale(wide,tall);
+   squirrel(0,0,65,fly.rope?'run':fly.glide?'glide':'jump',fly.rope?-.17:.32*k-.16,k);c.restore();
  }else{
    if(a.levels[a.i+1])face=(!aim||grip()?pos(a.i+1,clock):target())>x?1:-1;
    const elapsed=clock-a.land;
    const pose=aim?'aim':clock-a.hurt<.32?'hurt':elapsed<.24?'land':'idle';
    box(x-19,y-3,38,4,'#33203677');
-   squirrel(x,y-2,65,pose,0,clamp(elapsed/.24,0,1));
+   const [wide,tall]=RangeFx.pose(0,false);
+   c.save();c.translate(Math.round(x),Math.round(y-2+RangeFx.dip()));c.scale(wide,tall);squirrel(0,0,65,pose,0,clamp(elapsed/.24,0,1));c.restore();
    if(a.levels[a.i].crack&&!(a.juice>a.i||a.anchor>a.i)){
      const px=pos(a.i,clock),left=limit()-clock+a.land;
      box(px-32,y+16,64,9,ink);box(px-30,y+18,60*clamp(left/limit(),0,1),5,left<1?'#ff6845':'#ffd762');
@@ -880,8 +949,7 @@ function play(){
  if(fly)Lookouts.trail(k);
  if(fly?.move!=null)Moves.trail(cx,y+cy,k);
  Village.follow(a,cx,y+cy+Math.sin(k*Math.PI)*19,face,now,perch,a.levels[a.i].w);
- for(const f of fx){let k=(clock-f.t)*2;box(f.x+Math.cos(f.v)*60*k,base+a.cam*120-f.y+Math.sin(f.v)*55*k-18,6*(1-k),6*(1-k),'#ffe876')}
- fx=fx.filter(f=>clock-f.t<.5);Relay.hud(a);
+ RangeFx.world(base+a.cam*120);Relay.hud(a);RangeFx.overlay();
 }
 function render(){
  if(Traverse.active()){Traverse.render();return}
@@ -907,7 +975,9 @@ function render(){
  else if(run?.seorak&&(inGame||mode==='photo'||mode==='win'))drawSeorak(c,W,H,inGame?viewCam:42,now);
  else scene(inGame?viewCam:mode==='photo'||mode==='win'?36:0);
  if(inGame||mode==='photo'||mode==='win')Weather.draw(c,W,H,run,now);
- c.save();c.translate(Math.floor(W/2),0);
+ const [jx,jy]=mode==='play'?RangeFx.shake():[0,0];
+ if(mode==='win')RangeFx.sparks();
+ c.save();c.translate(Math.floor(W/2)+Math.round(jx),Math.round(jy));
  if(inGame)play();else home(mode==='win'||mode==='photo');
  c.restore();if(!['play','home','photo'].includes(mode))box(0,0,W,H,'#09183373');
 }
@@ -924,5 +994,5 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-screens('home');storageNotice();requestAnimationFrame(frame)
+screens('home');storageNotice();Intro.first();requestAnimationFrame(frame)
 if(recovered)setTimeout(()=>{recovered=false;storageNotice()},5000)

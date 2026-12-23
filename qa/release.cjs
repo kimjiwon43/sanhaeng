@@ -12,8 +12,8 @@ const rules=['passage.cjs','range.cjs'].map(f=>new Promise((ok,no)=>{
 const root=path.resolve(__dirname,'../sanhaeng2');
 const server=http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html';
- if(!/^[a-z0-9-]+\.(js|css|html|woff2|png)$/i.test(name)||!fs.existsSync(path.join(root,name)))return res.writeHead(404).end();
- const mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',png:'image/png'};
+ if(!/^[a-z0-9-]+\.(js|css|html|woff2|png|mp4)$/i.test(name)||!fs.existsSync(path.join(root,name)))return res.writeHead(404).end();
+ const mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',png:'image/png',mp4:'video/mp4'};
  res.setHeader('Content-Type',mime[name.split('.').pop()]||'application/octet-stream');
  fs.createReadStream(path.join(root,name)).pipe(res)
 });

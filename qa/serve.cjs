@@ -1,7 +1,7 @@
 // Tiny static server shared by QA scripts. node qa/serve.cjs 5270 also runs the game.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(process.env.GAME_ROOT||path.join(__dirname,'../sanhaeng2'));
-const mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',png:'image/png',txt:'text/plain'};
+const mime={js:'text/javascript',css:'text/css',html:'text/html',woff2:'font/woff2',png:'image/png',txt:'text/plain',mp4:'video/mp4'};
 const server=http.createServer((q,r)=>{
  const f=path.basename(q.url.split('?')[0])||'index.html',p=path.join(root,f);
  if(!fs.existsSync(p))return r.writeHead(404).end();

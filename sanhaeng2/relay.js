@@ -40,7 +40,7 @@ const Relay=(()=>{
    const forest=say('숲길','Forest','森林'),cliff=say('암벽','Cliff','岩壁');
    const record=(i,route)=>{const r=save.times?.[i+'-'+route];return r?fmt(r[2]):'—'};
    ui.innerHTML=panel(title(),say('완등한 산에서 수호전만 연습해요. 힌트 없이 3단계를 마치면 최소 터치 수가 기록돼요.','Practice on peaks you have climbed. Beat all 3 rounds without hints to record your fewest taps.','可练习已登顶的山峰。不用提示完成三轮即可记录最少点击次数。'),
-     ...badges.map(([name],i)=>'<button data-id="practice-'+i+'" '+(wins[i]?'':'disabled')+'>'+name+' · '+(wins[i]?(save.trials?.[i]||'—')+say('회',' taps','次'):say('미완등','Locked','未登顶'))+'<small>'+forest+' '+record(i,'forest')+'　'+cliff+' '+record(i,'cliff')+'</small></button>'),btn(say('산행 여권','Passport','登山护照'),'book'))
+     ...badges.map(([name],i)=>'<button data-id="practice-'+i+'" '+(wins[i]?'':'disabled')+'>'+name+' · '+(wins[i]?(save.trials?.[i]?save.trials[i]+say('회',' taps','次'):say('기록 없음','No record','暂无纪录')):say('미완등','Locked','未登顶'))+'<small>'+forest+' '+record(i,'forest')+'　'+cliff+' '+record(i,'cliff')+'</small></button>'),btn(say('산행 여권','Passport','登山护照'),'book'))
  }
  function practice(k){
    if(mode!=='records'||!Journal.wins()[k])return;
