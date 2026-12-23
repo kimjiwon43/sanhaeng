@@ -13,7 +13,7 @@ const RangeFx=(()=>{
      add(bits,{x,y0:-y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.55-up*Math.random(),s:size*(.5+Math.random()*.6),c:colors[i%colors.length],t:now,life:life*(.6+Math.random()*.5)})
    }
  }
- const pop=(s,x,y,color,size=17)=>add(pops,{s,x,y0:-y,color,size,t:now});
+ const pop=(s,x,y,color,size=17,kind='')=>{if(kind)pops=pops.filter(p=>p.kind!==kind);add(pops,{s,x,y0:-y,color,size,kind,t:now})};
  const ring=(x,y,color,r=46)=>add(rings,{x,y0:-y,color,r,t:now});
  // World space: y is negative upward, one ledge is 143. world(shift) receives
  // the screen height of the trailhead.
@@ -21,13 +21,13 @@ const RangeFx=(()=>{
  function land(k,x,y,o){
    at=now;
    burst(x,y,o.precise?16:9,dust[k],o.precise?120:80,50);
-   thud(k,o.precise);
-   if(o.precise){ring(x,y,o.streak>=5?'#ffdc4a':'#8fffcb',o.streak>=5?64:44);pop(o.label+(o.streak>1?' ×'+o.streak:''),x,y-74,o.streak>=5?'#ffdc4a':'#a9ffd6',o.streak>=5?21:17)}
+   thud(k,o.precise);Settings.buzz(o.star||o.friend?[14,40,22]:o.precise?16:7);
+   if(o.precise){ring(x,y,o.streak>=5?'#ffdc4a':'#8fffcb',o.streak>=5?64:44);pop(o.label+(o.streak>1?' ×'+o.streak:''),x,y-74,o.streak>=5?'#ffdc4a':'#a9ffd6',o.streak>=5?21:17,'precise')}
    if(o.star){burst(x,y-20,18,['#fff6b0','#ffdc3f','#ff9d2e'],150,110,7,.8);ring(x,y-14,'#ffdc3f',70)}
    if(o.friend)for(let i=0;i<7;i++)add(bits,{x:x+(i-3)*7,y0:20-y,vx:(i-3)*13,vy:-90-20*(i%3),s:13,c:'#ff8fa0',heart:true,t:now,life:.95});
    if(o.ring)burst(x,y-30,14,['#91ffba','#ffffff','#ffdf55'],150,80,6,.7)
  }
- function fall(x,y){hurt=now;burst(x,y,12,['#ff8a66','#ffd1a0','#ffffff'],130,80,6,.5);air(900,160,.42,.09)}
+ function fall(x,y){Settings.buzz([45,35,70]);hurt=now;burst(x,y,12,['#ff8a66','#ffd1a0','#ffffff'],130,80,6,.5);air(900,160,.42,.09)}
  function heading(a,b){title=a;sub=b;titleAt=now}
  function reset(){bits=[];pops=[];rings=[];at=hurt=titleAt=-9}
  // Landing squash settles back like a spring.
@@ -88,7 +88,7 @@ const RangeFx=(()=>{
    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+delay;
    s.buffer=noise;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-   s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+d+.02)
+   s.connect(f).connect(g).connect(Settings.sfx);s.start(t);s.stop(t+d+.02)
  }
  const air=(a,b,d,v)=>hiss('bandpass',a,b,d,v);
  function thud(k,precise){
@@ -98,7 +98,7 @@ const RangeFx=(()=>{
    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
    o.frequency.setValueAtTime(precise?190:150,t);o.frequency.exponentialRampToValueAtTime(58,t+.11);
    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
-   o.connect(g).connect(bus);o.start(t);o.stop(t+.15)
+   o.connect(g).connect(Settings.sfx);o.start(t);o.stop(t+.15)
  }
  return {feel,launch,land,fall,heading,reset,pose,dip,shake,landing,world,overlay,sparks,pop,get count(){return bits.length+pops.length+rings.length}}
 })();

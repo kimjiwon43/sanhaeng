@@ -1,13 +1,13 @@
 // Opening film and title screen, first visit to replay. node qa/intro.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build47/intro');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build48/intro');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),58000).unref();
 (async()=>{
  const srv=process.argv[3]?{url:process.argv[3],close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});
  const errors=[];
  async function open(w,h,extra={}){
-  const x=await b.newContext({viewport:{width:w,height:h},...extra}),p=await x.newPage();p.setDefaultTimeout(15000);
+  const x=await b.newContext({viewport:{width:w,height:h},locale:'ko-KR',...extra}),p=await x.newPage();p.setDefaultTimeout(15000);
   p.on('pageerror',e=>errors.push(e.stack));return [p,n=>p.screenshot({path:path.join(out,n+'.png')})]
  }
  async function first(name,w,h,extra,how){
@@ -26,12 +26,17 @@ const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('time
    for(let i=0;i<o.length;i++){const [t,r]=o[i];if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)bad.push(t+' off screen');for(let j=0;j<i;j++){const [u,q]=o[j];if(Math.min(r.right,q.right)-Math.max(r.left,q.left)>2&&Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top)>2)bad.push(t+' over '+u)}}return bad});
   assert.deepEqual(hit,[],name);
   await p.reload();await p.waitForTimeout(500);assert(!await p.evaluate(()=>Intro.active()),'plays only once');
-  await p.click('[data-id=intro]');await p.waitForFunction(()=>document.querySelector('#intro video')?.currentTime>.3);
+  await p.click('[data-id=settings]');await p.waitForSelector('#settings .panel');await shot(name+'-settings');
+  const box=await p.evaluate(()=>{const r=document.querySelector('#settings .panel').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});assert(box,'settings fit '+name);
+  await p.click('[data-set=intro]');await p.waitForFunction(()=>document.querySelector('#intro video')?.currentTime>.3);
   await p.evaluate(()=>gameBack());assert(!await p.evaluate(()=>Intro.active()),'back closes it');
   await p.waitForFunction(()=>!document.querySelector('#intro'));
+  // A new player goes straight to the first climb; the peak list comes after the first summit.
+  await p.click('[data-id=routes]');await p.waitForFunction(()=>mode==='play'&&run.first);
+  await p.evaluate(()=>{delete save.trip;save.wins=1;save.guided=true;screens('home')});
   await p.click('[data-id=routes]');await p.waitForTimeout(500);await shot(name+'-peaks');
   assert.equal(await p.locator('.panorama canvas').count(),5);
-  await p.click('[data-id=start]');await p.waitForFunction(()=>mode==='play');await p.waitForTimeout(1200);await shot(name+'-hike');
+  await p.click('[data-id=start]');await p.waitForFunction(()=>mode==='play'&&!run.first);await p.waitForTimeout(1200);await shot(name+'-hike');
   console.log('PASS',name,how);await p.close()
  }
  // A broken or missing film must never block the game.

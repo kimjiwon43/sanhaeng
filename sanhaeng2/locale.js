@@ -33,6 +33,7 @@ const Locale=(()=>{
    '구름다리 갈림길':['Skybridge junction','云桥岔路'],'사라오름 갈림길':['Sara Oreum junction','纱罗岳岔路'],
    '단풍 계곡 갈림길':['Maple Valley junction','枫谷岔路'],
    '고정 · 네 칸 바람과 붕괴 방지':['Anchor · Block wind and collapse for 4 jumps','固定 · 四次跳跃内防风防塌'],
+   '톱질하기':['Saw','锯木'],'곡괭이 휘두르기':['Mine','采矿'],'안전줄 가득 · 도토리 +3':['Ropes full · Acorns +3','安全绳已满 · 橡果 +3'],'두 번 탭 · 금색 +180':['Tap twice · Gold +180','连点两次 · 金色 +180'],
    '첫 여정 끝':['First journey complete','初次旅程结束']
  });
  for(const pet of ['박새','산토끼','제주 노루','반달가슴곰','수리부엉이','붉은여우']){
@@ -69,7 +70,7 @@ const Locale=(()=>{
    }
  }
  function init(){
-   save.lang??='ko';document.documentElement.lang=save.lang;
+   save.lang??=location.search.startsWith('?qa')?'ko':/^ko/i.test(navigator.language||'ko')?'ko':/^zh/i.test(navigator.language)?'zh':'en';document.documentElement.lang=save.lang;
    document.title=['SANHAENG II','登山记 II'][index()]||'산행 Ⅱ';
    new MutationObserver(translate).observe(ui,{subtree:true,childList:true,characterData:true})
  }

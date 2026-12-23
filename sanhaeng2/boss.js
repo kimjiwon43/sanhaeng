@@ -103,7 +103,7 @@ const Boss=(()=>{
    const b=run.boss,[title,id,story,color]=lore[b.k];
    if(!run.practice)checkpoint('boss');
    const previous=ui.querySelector('.summit')?.scrollTop||0;
-   ui.innerHTML='<div class="panel summit" style="--tone:'+color+'"><section><small>정상 수호전　'+(b.round+1)+' / 3 · '+(run.practice?Relay.say('연습','Practice','练习')+' · '+(b.totalTaps||0):b.assisted?'보너스 +8':'힌트 사용 시 보너스 절반')+'</small><h2>'+title+'</h2><div class="guardian"><canvas width="172" height="54"></canvas></div><p>'+story+'</p><strong aria-live="polite">'+prompt(b)+'</strong></section><div class="summitGrid">'+cells.map(i=>tile(b,i)).join('')+'</div><footer>'+btn(b.help?'힌트 끄기':'힌트','boss-help')+btn('다시','boss-reset')+btn(run.practice?Relay.say('나가기','Exit','退出'):'저장 후 홈','boss-home')+'</footer></div>';
+   ui.innerHTML='<div class="panel summit" style="--tone:'+color+'"><section><small>정상 수호전　'+(b.round+1)+' / 3 · '+(run.practice?Relay.say('연습','Practice','练习')+' · '+(b.totalTaps||0):b.assisted?'보너스 +8':'힌트 사용 시 보너스 절반')+'</small><h2>'+title+'</h2><div class="guardian"><canvas width="172" height="54"></canvas></div><p>'+story+'</p><strong aria-live="polite">'+prompt(b)+'</strong></section><div class="summitGrid">'+cells.map(i=>tile(b,i)).join('')+'</div><footer>'+btn(b.help?'힌트 끄기':'힌트','boss-help')+btn('다시','boss-reset')+btn(run.practice?Relay.say('나가기','Exit','退出'):'저장 후 홈','boss-home')+'</footer>'+(run.practice?'':'<button class="skipBoss" data-id="boss-skip">'+Relay.say('도전 없이 바로 완등','Skip to the summit','跳过，直接登顶')+'</button>')+'</div>';
    ui.firstChild.scrollTop=previous;
    const g=ui.querySelector('canvas').getContext('2d');
    g.imageSmoothingEnabled=false;
@@ -127,6 +127,7 @@ const Boss=(()=>{
    if(id==='boss-home'&&run.practice){screens('records');return true}
    if(id==='boss-home'){checkpoint('boss');screens('home');return true}
    if(id==='boss-help'){b.help=!b.help;b.assisted=true;show();return true}
+   if(id==='boss-skip'&&!run.practice){finish(true);return true}
    if(id==='boss-reset'){prepare(b);show();return true}
    if(!/^boss-[0-8]$/.test(id))return true;
    const i=Number(id.at(-1));

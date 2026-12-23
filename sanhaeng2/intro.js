@@ -4,7 +4,6 @@ const Intro=(()=>{
  const T=Relay.say;
  let root=null,timer=0,url='';
  const active=()=>!!root;
- const link=()=>'<button class="introLink" data-id="intro" aria-label="'+T('인트로 다시 보기','Watch the intro','重看片头')+'">▶ '+T('인트로','Intro','片头')+'</button>';
  function close(){
    if(!root)return;
    const old=root;root=null;clearTimeout(timer);
@@ -32,18 +31,18 @@ const Intro=(()=>{
      if(!v.muted){v.muted=true;return v.play().then(quiet,()=>say(T('▶ 눌러서 시작','▶ Tap to start','▶ 点击开始')))}
      say(T('▶ 눌러서 시작','▶ Tap to start','▶ 点击开始'))
    });
-   v.volume=.8;v.muted=!loud();say(T('불러오는 중…','Loading…','加载中…'));
+   v.volume=.8*Settings.level('music')/.8;v.muted=!loud();say(T('불러오는 중…','Loading…','加载中…'));
    v.onended=close;v.onerror=close;
    v.onplaying=()=>clearTimeout(timer);
    timer=setTimeout(()=>{if(root===el&&v.readyState<3)close()},12000);
    skip.onclick=e=>{e.stopPropagation();unlock();close()};
    el.onclick=()=>{unlock();if(save.sound)v.muted=false;quiet();if(v.paused)go()};
    addEventListener('keydown',keys,true);document.addEventListener('visibilitychange',visible);
-   const src='intro.mp4?v=47';
+   const src='intro.mp4?v=48';
    // The Android asset loader has no byte ranges, so hand the player a whole file there.
    if(location.hostname==='appassets.androidplatform.net')fetch(src).then(r=>r.blob()).then(b=>{if(root===el){url=URL.createObjectURL(b);v.src=url;go()}}).catch(close);
    else{v.src=src;go()}
  }
  function first(){if(!save.introSeen&&location.search!=='?qa')open()}
- return {active,link,open,close,first}
+ return {active,open,close,first}
 })();

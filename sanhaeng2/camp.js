@@ -15,7 +15,7 @@ const Camp=(()=>{
    checkpoint('camp');
    const end=s.step===5;
    ui.innerHTML=panel(wood?'숲길 제재소':'수정 동굴',(end?'채집 완료':(s.step+1)+' / 5　·　민트색 칸에 맞춰요')+'<small>'+(wood?'목재':'광석')+' +'+s.hits+'　·　'+(s.note||'세 번 성공하면 안전줄 +1')+'</small>',
-    '<canvas id=work width=150 height=75></canvas>',end?'':btn(wood?'톱질하기 · Space':'곡괭이 휘두르기 · Space','strike',true),btn(end?'산행 계속':'갈림길로 돌아가기','leave-camp'));
+    '<canvas id=work width=150 height=75></canvas>',end?'':btn(Settings.keys(wood?'톱질하기 · Space':'곡괭이 휘두르기 · Space'),'strike',true),btn(end?'산행 계속':'갈림길로 돌아가기','leave-camp'));
    draw(0)
  }
  function draw(dt){

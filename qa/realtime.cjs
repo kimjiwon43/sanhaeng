@@ -17,7 +17,7 @@ async function play(browser,k){
  p.on('pageerror',e=>log('ERROR '+k+' '+e.message));
  await p.goto('http://127.0.0.1:'+srv.address().port+'/?qa');
  const click=id=>p.click('[data-id="'+id+'"]',{timeout:10000});
- await click('sound');await click('rangeHub');await click('rangeK'+k);
+ await p.evaluate(()=>{save.sound=false;store()});await click('rangeHub');await click('rangeK'+k);
  await p.mouse.move(195,470);
  const down=()=>k%2?p.mouse.down():p.keyboard.down('Space');
  const up=()=>k%2?p.mouse.up():p.keyboard.up('Space');
