@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const R=Function(fs.readFileSync(__dirname+'/../sanhaeng2/range.js','utf8')+';return RangeEngine')();
+const seen=new Set();
+for(const hz of [30,60,120]){
+ let total=0,moves=0;
+ for(let k=0;k<5;k++)for(let r=0;r<10;r++){
+   const a=R.fresh(k,r);
+   let g=R.create(a);
+   if(hz===30){
+     const key=JSON.stringify(g.levels.map(b=>b.x));assert(!seen.has(key));seen.add(key)
+   }
+   for(let i=1;i<=96;i++){
+     const b=g.next();assert(Math.abs(b.x)+b.width/2<=178);
+     if(k>=2)g.down();
+     while(g.meter().u<1-1e-6)g.tick(1/hz);
+     assert(g.meter().ok);
+     if(k===2||k===3)g.up();else g.down();
+     while(g.state==='flight')g.tick(1/hz);
+     assert.equal(a.i,i);moves++;
+     if(i%12===0)g=R.create(a)
+   }
+   assert.equal(g.state,'done');total+=a.time
+ }
+ console.log(hz+'Hz',moves,'landings',Math.round(total/60)+' min, center timing')
+}
