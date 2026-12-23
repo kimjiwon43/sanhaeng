@@ -27,7 +27,28 @@ var sdk = createSDK();
 sdk.on('pause', function (e) { dispatchEvent(new CustomEvent('os-pause', { detail: e || {} })); });
 sdk.on('resume', function (e) { dispatchEvent(new CustomEvent('os-resume', { detail: e || {} })); });
 sdk.on('exit', function () { dispatchEvent(new CustomEvent('os-exit')); });
-sdk.initializeAsync().then(function (info) { if (info.err) return; dispatchEvent(new CustomEvent('os-init', { detail: info })); sdk.setLoadingProgress(100); return sdk.startGameAsync(); }).catch(function (e) { console.error(e); });
+/* 광고 지면 ID: ONEconsole > 수익화 > 인앱 광고에서 발급. 비어 있으면 그 광고는 나오지 않는다 */
+var AD = { interstitial: '', rewarded: '' };
+function connectAds() {
+  var can = { interstitial: !!AD.interstitial && sdk.ads.isSupported('interstitial'), rewarded: !!AD.rewarded && sdk.ads.isSupported('rewarded') && sdk.ads.isSupported('getRewardStatus') };
+  if (!can.interstitial && !can.rewarded) return;
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var load = function (k) { if (can[k]) sdk.ads[k === 'rewarded' ? 'loadRewarded' : 'loadInterstitial']({ placementId: AD[k] }); };
+  load('interstitial'); load('rewarded');
+  window.OneStoreAds = true;
+  Ads.attach({
+    ready: function (k) { return can[k]; },
+    showInterstitial: async function () { var r = await sdk.ads.showInterstitialAsync({ placementId: AD.interstitial }); load('interstitial'); if (r.status !== 'completed') throw new Error(r.reason); return true; },
+    /* 광고 서버가 시청을 확인한 뒤에만 true */
+    showRewarded: async function () {
+      var requestId = crypto.randomUUID(), r = await sdk.ads.showRewardedAsync({ placementId: AD.rewarded, requestId: requestId }); load('rewarded');
+      if (r.status !== 'rewarded') return false;
+      for (var end = Date.now() + 30000; Date.now() < end; await sleep(2000)) { var s = await sdk.ads.getRewardStatusAsync(requestId); if (s.status === 'received') return true; if (s.status === 'failed') return false; }
+      return false;
+    }
+  });
+}
+sdk.initializeAsync().then(function (info) { if (info.err) return; dispatchEvent(new CustomEvent('os-init', { detail: info })); sdk.setLoadingProgress(100); return sdk.startGameAsync().then(connectAds); }).catch(function (e) { console.error(e); });
 </script>
 </head>
 <body>
@@ -50,7 +71,7 @@ sdk.initializeAsync().then(function (info) { if (info.err) return; dispatchEvent
 <script src="js/data.js?v=20261219d"></script>
 <script src="js/core.js?v=20261219d"></script>
 <script src="js/audio.js?v=20261219d"></script>
-<script src="js/ads.js?v=20261219d"></script>
+<script src="js/ads.js?v=20261223a"></script>
 <script src="js/draw/hero.js?v=20261219d"></script>
 <script src="js/draw/hiker.js?v=20261219d"></script>
 <script src="js/draw/hero-wear.js?v=20261219d"></script>

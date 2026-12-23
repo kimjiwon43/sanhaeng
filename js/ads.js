@@ -1,7 +1,7 @@
 'use strict';
 /* 광고 창구. 게임은 Ads.available() / Ads.maybeShowInterstitial(reason) / Ads.showRewarded() 세 개만 부른다.
-   안드로이드 앱(Capacitor)에서만 store/app/ads-native-src.js 번들이 Ads.attach(backend) 로 실제 광고를 연결한다.
-   그 외(웹·토스·itch.io)는 backend 가 없어서 전부 no-op, available()=false → 보상형 버튼도 그려지지 않는다.
+   안드로이드 앱(Capacitor)은 store/app/ads-native-src.js, 원스토어 웹게임은 index.html 이 Ads.attach(backend) 로 실제 광고를 연결한다.
+   그 외(일반 웹·토스·itch.io)는 backend 가 없어서 전부 no-op, available()=false → 보상형 버튼도 그려지지 않는다.
    광고 ID 는 여기 없다(store/app/ads-config.json). 이 파일은 "언제 보여 줄지" 정책만 가진다. */
 
 /* 광고 정책 표 — 숫자는 여기서만 바꾼다 */
@@ -55,7 +55,7 @@ function createAds(env, P) {
 }
 
 const Ads = typeof window === 'undefined' ? null : createAds({
-  isNative() { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } },
+  isNative() { try { return !!window.OneStoreAds || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } },
   inPlay() { return typeof state !== 'undefined' && state.screen === 'play'; },
   now: () => Date.now(),
   storage: window.localStorage,
