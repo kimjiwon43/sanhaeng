@@ -4,7 +4,7 @@ $key = "$HOME\sanhaeng2-key\upload.jks"
 $jdk = "$HOME\android-tools\jdk21\jdk-21.0.13.1+2"
 $plain = { param($s) [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)) }
 $new = -not (Test-Path $key)
-$pass = & $plain (Read-Host "Key password (6+ letters or digits)" -AsSecureString)
+$pass = & $plain (Read-Host "Key password - 6 or more letters and digits" -AsSecureString)
 if ($new) {
   if ($pass -cnotmatch '^[A-Za-z0-9]{6,}$') { throw 'Use 6 or more English letters and digits.' }
   if ($pass -cne (& $plain (Read-Host 'Type it again' -AsSecureString))) { throw 'The two passwords differ.' }

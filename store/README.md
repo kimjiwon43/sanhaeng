@@ -3,9 +3,9 @@
 | 배포처 | 형태 | 올릴 파일 |
 |---|---|---|
 | Google Play | 앱 | `google-play/sanhaeng2-1.0.0.aab` |
-| 원스토어 | 앱 | `onestore/sanhaeng2-1.0.0.apk` (앱 서명 사용 안 함 선택) |
+| 원스토어 | 앱 | `onestore/sanhaeng2-1.0.0.apk`. **주의: "AI를 활용한 게임: 예"는 웹만 등록되고 Android가 막힌다(2026-12-23 확인). 원스토어 문의 필요** |
 | 갤럭시 스토어 | 앱 | `galaxy/sanhaeng2-1.0.0.apk` |
-| itch.io, Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-1.0.0.zip` |
+| itch.io (공개 중: https://kimjiwon43.itch.io/sanhaeng2), Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-1.0.0.zip` |
 | GitHub Pages | 웹 | 공개 중: https://kimjiwon43.github.io/sanhaeng2-play/ |
 
 AAB와 APK는 `sign.ps1`을 실행해야 생긴다. 비밀번호는 실행할 때 직접 입력하고 어디에도 저장되지 않는다.
