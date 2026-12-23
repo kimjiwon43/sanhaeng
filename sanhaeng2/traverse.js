@@ -55,7 +55,7 @@ const Traverse=(()=>{
        trip?card(T('이어 오르기','Resume','继续')+' '+(trip.r+1)+' · '+trip.i+'/96','rangeResume',true):'',
        '<section class="rgTrails">'+paths.map((n,i)=>{
          const best=d.best[k*10+i];
-         return '<button data-id="rangeR'+i+'" '+(i>done||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<small>'+(best?(best.medal?'★ ':'✓ ')+best.score:i>done?'—':local(tasks[i]))+'</small></button>'
+         return '<button data-id="rangeR'+i+'" '+(i>done||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<small>'+(best?(best.medal?'★ ':'✓ ')+best.score+(best.seals?' ◆'+best.seals:''):i>done?'—':local(tasks[i]))+'</small></button>'
        }).join('')+'</section>',trip?card(T('코스 다시 선택','Change trail','更换路线'),'rangeDiscard'):'',card(title(),'rangeHub'))
    }else if(name==='rangeDiscard'){
      ui.innerHTML=panel(T('코스를 포기할까요?','Leave this trail?','放弃路线？'),local(names[k])+' · '+d.trips[k].i+'/96',card(T('취소','Cancel','取消'),'rangeList',true),card(T('이 코스 진행만 삭제','Discard current progress','仅删除当前路线进度'),'rangeErase'))
@@ -258,9 +258,9 @@ const Traverse=(()=>{
      const hint=b.fork?T('중앙 안전줄 · 양끝 도전','Center: rope · Edges: trial','中间安全绳 · 两侧挑战'):
        [T('첫 중앙에 탭','First center tap','首次居中点击'),T('공중에서 탭','Tap in flight','空中点击'),
        (g.side()>0?'→ ':'← ')+T('가장자리','Edge','边缘'),T('중앙 지나 놓기','Release past center','过中点松手'),T('두 번째 꾹 유지','Hold 2nd tap','按住第二次')][k]
-       +'  ◆ '+a.detour.hits+'/4 · '+(a.detour.end-a.i);
+       +'  ◆ '+(a.detour.hits>=4?'✓ '+a.detour.hits:a.detour.hits+'/4')+' · '+(a.detour.end-a.i);
      box(-146,H*.215,292,27,'#0c2138ed');text(hint,0,H*.215+19,15,'#ffe783');
-     if(g.wild()&&k===2)text('◆',target+g.side()*27,base-step-6,16,'#ffeb73')
+     if(g.wild()&&k===2)text('◆',target+g.side()*27,base-step+32,16,'#ffeb73')
    }else if(now<until&&!b.spring)text(banner,0,H*.25,17,'#fff899');
    if(k===0&&b.danger&&!flight&&!fall&&a.assist<2){
      text(T('눈사태','Avalanche','雪崩'),0,base+45,14,'#ffba91');
