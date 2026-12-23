@@ -1,7 +1,7 @@
 // A new owner's first climb, touch only, from launch to the first summit. node qa/first.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');
 const QA=require('./steer.cjs');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build53/first');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build54/first');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),75000).unref();
 (async()=>{
  const srv=process.argv[3]?{url:process.argv[3],close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});

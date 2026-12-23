@@ -11,3 +11,7 @@
 /Build51/
 /Build52/
 /Build53/
+/Build54/
+/store/**/*.aab
+/store/**/*.apk
+/store/**/*.zip
