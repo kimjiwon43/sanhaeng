@@ -22,6 +22,10 @@ const runChecks=()=>{
  check(run.i===1,'keyboard landing');canvas.setPointerCapture=stub;
  const saved=JSON.parse(localStorage.getItem(key));check(saved.trip.run.i===1,'persist');
  const score=run.score;run.i=0;restoreTrip();check(run.i===1&&run.score===score,'restore');
+ gameBack();click('abandon');check(mode==='confirm'&&save.trip.run.i===1,'exit guard');
+ gameBack();check(mode==='pause'&&save.trip.run.i===1,'cancel exit');
+ click('resume');window.dispatchEvent(new Event('pagehide'));check(mode==='pause','background');
+ click('resume');
  const timings=[];
  for(let i=0;i<80;i++){
    const t=performance.now();update(1/60);now+=1/60;render();
@@ -42,7 +46,7 @@ const runChecks=()=>{
  return {errors,scroll,timing:[timings[35],timings[66]].map(x=>x.toFixed(2)),inspect:()=>{
    resize();Object.assign(save,{wins:5,seorakWins:1,hallaWins:1,jiriWins:1,wolWins:1});delete save.trip;
    run.gear={boots:3,rope:3,pouch:3};run.charges=[3,3,3];
-   for(const name of ['home','quests','boss','goals','album','town','store','routes','trek','sky','book','daily','hut','pets','shop','play','pause','path','power','lost','win','photo']){
+   for(const name of ['home','views','quests','boss','goals','album','town','store','routes','trek','sky','book','daily','hut','pets','shop','play','pause','path','power','lost','win','photo']){
      screens(name);Locale.translate();render();audit(name)
    }
    run.i=12;screens('explore');Locale.translate();audit('explore');screens('camp');audit('camp');run.i=1;save.bonds.hare=1;screens('trek');click('trek-hare');audit('puzzle');screens('home')
@@ -64,5 +68,5 @@ f.onload=async()=>{
    }
  }catch(e){log(e.stack)}
 };
-f.src='/?qa';
+localStorage.removeItem('san2.qa');f.src='/?qa';
 </script>

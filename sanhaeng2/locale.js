@@ -3,6 +3,13 @@ const Locale=(()=>{
  const dict={...langTown,...langExtra,...langMain,'산행 2':['SANHAENG II','登山记 II'],'숨은 길 탐험':['Hidden trails','隐秘小径'],'보석 세공':['Gem workshop','宝石工坊'],'다람쥐의 작은 모험':['A squirrel’s adventure','小松鼠的冒险']};
  // Match complete labels before shorter words shared between activities.
  Object.assign(dict,{
+   '손을 떼면 점프해요. 공중에서 한 번 더 탭해 방향을 바꿔요.':['Release to jump. Tap once in midair to adjust your landing.','松手跳跃，空中再点一次可调整方向。'],
+   '안전줄':['Rope','安全绳'],'일시정지':['Pause','暂停'],
+   '산행을 종료할까요?':['End this hike?','结束本次登山？'],
+   '현재 산행을 다시 이어갈 수 없어요.':['You cannot resume this hike.','本次进度将无法恢复。'],
+   '산행 종료':['End hike','结束登山'],'취소':['Cancel','取消'],
+   '저장할 수 없어요 · 저장 공간을 확인하세요':['Cannot save · Check device storage','无法保存，请检查存储空间'],
+   '이전 저장 기록을 복구했어요':['Previous save restored','已恢复上次存档'],
    '박새':['Great tit','大山雀'],'박새와 목재':['Bird & wood','山雀和木材'],
    '박새와 친구가 되었어요':['The bird joined your team!','山雀加入了你的队伍！'],
    '박새를 만나 완등하면 동료가 돼요':['Find the bird and reach the summit to team up.','遇见山雀后登顶，它就会加入队伍。'],

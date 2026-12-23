@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:none;width:100vw;height:100dvh}</style><iframe src="/?qa"></iframe>
+<!doctype html><meta charset=utf-8><style>body{margin:0}iframe{border:none;width:100vw;height:100dvh}</style><iframe></iframe>
 <script>
 const frame=document.querySelector('iframe');
 frame.onload=async()=>{
@@ -38,4 +38,5 @@ const result=w.eval(`(build=>{
 })`);w.location.hash=location.hash;document.body.dataset.result=result(build)
 }catch(e){document.body.dataset.error=e.stack}
 }
+localStorage.removeItem('san2.qa');frame.src='/?qa';
 </script>

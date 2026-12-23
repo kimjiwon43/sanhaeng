@@ -1,4 +1,4 @@
-<meta charset="utf-8"><style>*{margin:0;border:0}iframe{width:100vw;height:100vh}</style><iframe src="/?qa"></iframe>
+<meta charset="utf-8"><style>*{margin:0;border:0}iframe{width:100vw;height:100vh}</style><iframe></iframe>
 <script>
 const f=document.querySelector('iframe');
 f.onload=()=>setTimeout(()=>{
@@ -6,6 +6,7 @@ f.onload=()=>setTimeout(()=>{
  try{
  const test=['#relay','#map','#camp','#event','#wares','#requests','#skills','#smith','#epilogue','#ridge','#trek','#festival','#sky','#winter','#ending','#album','#story','#moon','#owl','#jiri','#peak32','#bear','#jeju','#deer','#lake','#rescue','#follow','#town','#fall','#snow','#night','#room','#glide','#village','#shop','#pets','#peak'].includes(location.hash)?location.hash.slice(1):location.hash==='#ring'?'ring':location.hash==='#play'?'play':location.hash==='#home'?'home':'qa';
 
+ if(location.hash==='#desktop'){f.style.width='1280px';f.style.height='720px'}
  const log=w.eval(`(()=>{
  resize();Object.assign(save,{nuts:0,hut:0,bird:false,wins:0,flags:[],tools:null,bonds:null,wood:0,ore:0,pet:'',equipped:'',built:0});Village.init();const out=[],click=id=>ui.querySelector('[data-id="'+id+'"]').click();
  const locale='${['en','zh'].includes(location.search.slice(1))?location.search.slice(1):'ko'}';
@@ -53,7 +54,7 @@ f.onload=()=>setTimeout(()=>{
  jump(arrival());jump(arrival());const nuts=run.nuts;
  ptr('down',arrival());ptr('up',arrival());update(.2);ptr('down',fly.end);step();
  check(run.flowers===1&&run.nuts>=nuts+6,'flower');
- click('pause');click('abandon');click('routes');click('start');
+ click('pause');click('abandon');click('endTrip');click('routes');click('start');
  function finale(){
    const k=course(run);
    for(let j=0;j<18;j++){
@@ -175,7 +176,7 @@ f.onload=()=>setTimeout(()=>{
  for(let i=1;i<6;i++)jump(arrival());
  check(run.rescued.length===1&&run.stars===1,'magnet');
  check(run.pet==='fox'&&run.tool==='pouch'&&run.rank===3,'loadout');
- click('pause');click('abandon');
+ click('pause');click('abandon');click('endTrip');
  if('${test}'==='follow'){click('town');return 'follow'}walk(1);back();const oldNuts=save.nuts;delete save.greet;walk(2);back();walk(2);check(save.nuts===oldNuts+8,'giftOnce');back();walk(3);if('${test}'==='wares')return 'wares';
  const ores=save.ore;click('buy-ore');check(save.ore===ores+3,'materials');
  const money=save.nuts;click('buy-cord');click('buy-tea');click('buy-snack');check(save.supplies.length===2,'capacity');click('refund-tea');
@@ -219,7 +220,7 @@ f.onload=()=>setTimeout(()=>{
  click('photo');render();click('win');walk(2);click('pet-deer');delete save.playDate;const xp=save.bonds.deer;click('playfriend');click('playfriend');check(save.pet==='deer'&&save.bonds.deer===xp+1,'deer');
  if('${test}'==='deer'){click('town');return 'deer'}
  back();click('routes');click('start');check(run.pet==='deer'&&limit()===3.5,'perk');
- click('pause');click('abandon');click('routes');click('jiri');
+ click('pause');click('abandon');click('endTrip');click('routes');click('jiri');
  for(let j=0;j<48;j++){
    exploreBoth();
    if(mode==='path')click('cliff');if(mode==='power')click('wind');
@@ -326,4 +327,5 @@ f.onload=()=>setTimeout(()=>{
  document.body.dataset.left=d.body.dataset.untranslated||"";document.body.dataset.result=log
  }catch(e){document.body.dataset.error=e.message}
 },650)
+localStorage.removeItem("san2.qa");f.src="/?qa"
 </script>
