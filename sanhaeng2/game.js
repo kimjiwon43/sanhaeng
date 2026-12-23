@@ -70,7 +70,7 @@ function store(){
  storageNotice()
 }
 function resize(){
- const w=innerWidth,h=innerHeight;
+ const w=innerWidth||400,h=innerHeight||670; // a store's frame can start at size 0
  S=Math.min(w/400,h/670);W=Math.round(w/S);H=Math.round(h/S);
  canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false;
  aim=null;queue=null;
@@ -83,9 +83,9 @@ function unlock(){try{
    bus=ac.createDynamicsCompressor();bus.threshold.value=-14;bus.ratio.value=6;bus.attack.value=.004;bus.release.value=.16;
    const gain=ac.createGain();gain.gain.value=2.6;bus.connect(gain).connect(ac.destination);Settings.wire(ac,bus)
  }
- if(ac.state==='suspended')ac.resume()}catch{}}
+ if(ac.state==='suspended'&&!Ads.quiet)ac.resume()}catch{}}
 function ping(n,d=.22,v=.055,delay=0){
- if(!ac||!save.sound)return;
+ if(!ac||!save.sound||Ads.quiet)return;
  if(playing){Settings.pluck(ac,n,d,v,ac.currentTime+delay);return}
  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
  o.type='triangle';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -95,7 +95,7 @@ function ping(n,d=.22,v=.055,delay=0){
 let playing=false;
 function music(){playing=true;try{score()}finally{playing=false}}
 function score(){
- if(now<beat||!ac||!save.sound||Intro.active())return;
+ if(now<beat||!ac||!save.sound||Ads.quiet||Intro.active())return;
  if(mode==='rangePause')return;
  if(mode==='rangePlay'){
    const game=Traverse.game,{k,i}=game.a;
@@ -548,7 +548,7 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();keyboard=clamp(keyboard+(e.key==='ArrowLeft'?-10:10),-185,185);aim={x:keyboard}}
 });
 function blurGame(){Walk.clear();if(Traverse.busy())Traverse.pause();if(mode==='play')screens('pause')}
-addEventListener('pagehide',blurGame);addEventListener('blur',blurGame);document.onvisibilitychange=()=>{if(document.hidden){blurGame();ac?.suspend()}else ac?.resume()};
+addEventListener('pagehide',blurGame);addEventListener('blur',blurGame);document.onvisibilitychange=()=>{if(document.hidden){blurGame();ac?.suspend()}else if(!Ads.quiet)ac?.resume()};
 function message(t){toast=clock+.82;document.querySelector('#tip').textContent=t}
 function finish(win){
  const a=run;if(a.done)return;a.done=true;

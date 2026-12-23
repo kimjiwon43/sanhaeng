@@ -7,7 +7,7 @@ apply plugin: 'com.android.application'
 def stage = tasks.register('stageGame', Sync) {
     from '../sanhaeng2'
     include 'index.html', '*.js', '*.css', 'ridges.png', 'intro.mp4', '*.woff2', '*LICENSE.txt'
-    exclude 'balance.js'
+    exclude 'balance.js', 'onestore.js'
     into layout.buildDirectory.dir('gameAssets')
 }
 android {

@@ -10,7 +10,7 @@ await Promise.all([[390,780,'ko'],[320,568,'en'],[844,390,'zh']].map(async([w,h,
  for(let k=0;k<5;k++){await p.evaluate(k=>Traverse.act('rangeK'+k),k);ok(await p.evaluate(()=>[...document.querySelectorAll('.rgTrails button')].filter(b=>b.textContent.includes('🔒')).length)===7,'seven locks');await tap(p,'rangeR3');ok(await mode(p)==='rangePass','gate '+k);ok(!await p.evaluate(k=>save.traverse.trips[k],k),'no trip')}
  ok((await p.textContent('[data-id=rangeBuy]')).includes('3,300'),'price');
  const over=await p.evaluate(()=>{const q=document.querySelector('.panel'),r=q.getBoundingClientRect();return [r.left<0,r.right>innerWidth,r.top<0,r.bottom>innerHeight,q.scrollWidth>q.clientWidth+1].some(Boolean)});ok(!over,'panel fits');
- await p.screenshot({path:`Build55/pass-${w}.png`});
+ await p.screenshot({path:`Build56/pass-${w}.png`});
  await tap(p,'rangeBuy');await tap(p,'rangeBuy');ok(await p.evaluate(()=>shopLog.calls.join())==='buy','one request');
  await tell(p,{owned:false,note:''});ok(await mode(p)==='rangePass'&&!await p.$('.passNote'),'cancel');
  for(const n of ['pending','offline','failed']){await tap(p,'rangeBuy');await tell(p,{owned:false,note:n});ok(await p.$('.passNote'),n)}

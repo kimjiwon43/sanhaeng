@@ -1,7 +1,7 @@
 // The hardest trail of each range from start to summit on the real clock (about three minutes, five at once). node qa/trail10.cjs [outdir] [url]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build55/trail10'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build56/trail10'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const srv=url?null:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  const all=await Promise.allSettled([0,1,2,3,4].map(async k=>{

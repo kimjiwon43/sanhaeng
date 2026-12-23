@@ -94,7 +94,7 @@ const RangeEngine=(()=>{
  function fresh(k,r){
    return {edition:53,hp:3,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:r<3?2:1,assist:0,time:0}
  }
- function create(a){
+ function create(a,hooks={}){
    const modern=a.edition>=51,levels=course(a.k,a.r,a.edition>=45,modern,a.edition>=52,a.edition>=53),k=a.k,live=a.edition>=52,hard=a.edition>=53;
    // From trail 4 a fall no longer makes the next try much easier, and lines are scarcer.
    const cap=hard?3+(a.outfit?.some(id=>id==='aurora'||id==='pine')?1:0):5,spare=hard&&a.r>=3?1:2,mercy=hard?4:2,slowed=hard?(a.r<3?3:99):modern?3:2;
@@ -185,20 +185,26 @@ const RangeEngine=(()=>{
      if(rain.t>=rain.long+.3)rain={x:off,t:0,long:Math.max(1.05,1.5-a.r*.04)};
      return ''
    }
+   function camp(){
+     if(hard)a.kind=(a.kind||0)+1;
+     Object.assign(a,a.camped,{hp:3,ropes:Math.min(3,spare+(a.kind||0)),assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;if(hard)a.sun=a.dayMax=daylight();off=0;reset();return 'return'
+   }
+   // Once per trail: stand up again on the same ledge.
+   function revive(){if(state!=='spent')return;a.hp=2;a.saved=1;a.assist=0;slid=false;if(hard)a.sun=Math.max(a.sun,feel.dusk);off=0;reset()}
    function commit(){
      const m=meter();spark=!!m.prize;end=m.path;landing=m.goal;state='flight';flight=0;held=false;
      reason=m.rock?'rock':m.ok?'':decoy()&&Math.abs(m.path-m.goal-decoy())<radius()?'fake':'miss'
    }
    function tick(dt){
-     if(state==='done')return;
+     if(state==='done'||state==='spent')return;
      a.time+=dt;
      if(state==='fall'){
        flight+=dt;if(flight>=.47){
          if(modern&&a.hp<=0){
            // Out of hearts: back to the last camp with what was earned up to there.
            // Every return to the same camp is a little kinder: wider landings, another rope, a longer day.
-           if(hard)a.kind=(a.kind||0)+1;
-           Object.assign(a,a.camped,{hp:3,ropes:Math.min(3,spare+(a.kind||0)),assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;if(hard)a.sun=a.dayMax=daylight();off=0;reset();return 'return'
+           if(hooks.spent?.(a)){state='spent';return 'spent'}
+           return camp()
          }
          // Without a rope the hiker slides down, but never past a camp or the start of a trial.
          if(hard&&slid){a.i=Math.max(Math.floor(a.i/24)*24,a.detour?a.detour.end-6:0,a.i-feel.drop);slid=false}
@@ -265,8 +271,8 @@ const RangeEngine=(()=>{
      return why
    }
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}
-   reset();
-   return {a,levels,next,reset,tick,meter,down,up,radius,duration,
+   reset();if(modern&&a.hp<=0&&hooks.spent?.(a))state='spent';
+   return {a,levels,next,reset,tick,camp,revive,meter,down,up,radius,duration,
     catchRing,walk,live,hard,cap,mercy,get reason(){return reason},swell,decoy,get rain(){return rain},get off(){return off},wild,side,has:t=>modern&&state!=='done'&&has(next(),t),limit:()=>feel.once,wait:()=>feel.wait,get idle(){return idle},get spark(){return spark||k===4&&pressing},get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
     get from(){return from},get end(){return end},get landing(){return landing}}
  }

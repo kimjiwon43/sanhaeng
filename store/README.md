@@ -3,7 +3,7 @@
 | 배포처 | 형태 | 올릴 파일 |
 |---|---|---|
 | Google Play | 앱 | `google-play/sanhaeng2-1.0.0.aab` |
-| 원스토어 | 앱 | `onestore/sanhaeng2-1.0.0.apk`. **주의: "AI를 활용한 게임: 예"는 웹만 등록되고 Android가 막힌다(2026-12-23 확인). 원스토어 문의 필요** |
+| 원스토어 | 웹 + 광고 | `onestore/listing.md`, 실행 URL https://kimjiwon43.github.io/sanhaeng2-play/onestore/ . "AI를 활용한 게임: 예"는 웹만 등록된다 |
 | 갤럭시 스토어 | 앱 | `galaxy/sanhaeng2-1.0.0.apk` |
 | itch.io (공개 중: https://kimjiwon43.itch.io/sanhaeng2), Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-1.0.0.zip` |
 | GitHub Pages | 웹 | 공개 중: https://kimjiwon43.github.io/sanhaeng2-play/ |
@@ -22,3 +22,9 @@ AAB와 APK는 `sign.ps1`을 실행해야 생긴다. 비밀번호는 실행할 �
 
 Kind of project: HTML / 파일에서 "This file will be played in the browser" 선택 / 크기 960 x 640 / Mobile friendly, Fullscreen button 켜기.
 브라우저 게임은 후원만 받을 수 있고, 유료로 팔려면 Downloadable로 올려야 한다.
+
+## 원스토어 광고
+
+- 광고 지면 ID가 발급되면 `sanhaeng2/onestore.js` 맨 위 `PLACE`에 넣는다. 비어 있으면 그 종류의 광고는 나오지 않는다.
+- 배포: `sanhaeng2` 파일을 웹 저장소에 복사하고 `node store/onestore.cjs <웹 저장소 폴더>`로 `onestore/index.html`을 만든다.
+- 검사: `node qa/ads.cjs`
