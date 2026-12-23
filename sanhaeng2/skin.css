@@ -66,3 +66,4 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
 @keyframes seal{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.rankSeal{animation:none}}
 @media(max-height:600px){.rankSeal{width:42px;height:42px;font-size:28px;line-height:36px}.sealRow{margin:2px 0}}
+.passNote{color:#ffd98a!important}

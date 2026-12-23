@@ -16,6 +16,7 @@ import java.io.OutputStream;
 public final class GameActivity extends ComponentActivity {
     private WebView game;
     private byte[] pending;
+    private Shop shop;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -59,6 +60,10 @@ public final class GameActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){back();}
         });
+        shop = new Shop(this, json -> {
+            if (game != null) game.evaluateJavascript("typeof Pass!=='undefined' && Pass.update(" + json + ")", null);
+        });
+        game.addJavascriptInterface(shop, "SanhaengShop");
         game.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
@@ -75,8 +80,8 @@ public final class GameActivity extends ComponentActivity {
         game.onPause();
         super.onPause();
     }
-    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();}
-    @Override protected void onDestroy(){if(game!=null)game.destroy();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(shop!=null)shop.check();}
+    @Override protected void onDestroy(){if(shop!=null)shop.close();if(game!=null)game.destroy();super.onDestroy();}
 
     private void exportPhoto(String url){
         if (pending!=null || url.length()>8000000 || !url.startsWith("data:image/")) return;

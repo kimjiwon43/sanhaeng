@@ -1,6 +1,6 @@
 // Walking on the ledge with real keys and two real fingers: reach, pinecones, slides, ranges, and a clear view. node qa/walk.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build54/walk'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build55/walk'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
 (async()=>{const srv=url?{url,close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  const open=async(w,h)=>{const x=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,locale:'ko-KR'}),p=await x.newPage(),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack));
   await p.addInitScript(()=>{if(!localStorage.getItem('san2.bukhan.1'))localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,wins:3,guided:true}))});

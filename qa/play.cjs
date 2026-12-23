@@ -2,7 +2,7 @@
 // Includes one deliberate miss, a ring, pause/resume, and effect bookkeeping.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(__dirname,'../Build54/play');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(__dirname,'../Build55/play');fs.mkdirSync(out,{recursive:true});
 const views=[[390,780,'ko'],[360,640,'en'],[1280,720,'zh'],[844,390,'ko'],[430,932,'en']];
 (async()=>{
  const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required']});

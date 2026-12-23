@@ -8,6 +8,9 @@
 | itch.io (공개 중: https://kimjiwon43.itch.io/sanhaeng2), Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-1.0.0.zip` |
 | GitHub Pages | 웹 | 공개 중: https://kimjiwon43.github.io/sanhaeng2-play/ |
 
+앱은 무료이고, 종주 4~10번 코스를 인앱 상품 `full_pass` 한 번 결제로 연다. 웹 버전은 잠그지 않는다.
+**APK의 결제는 Google Play에서만 동작한다.** 원스토어나 갤럭시 스토어에 APK를 내려면 그 스토어의 결제로 바꿔야 한다.
+
 AAB와 APK는 `sign.ps1`을 실행해야 생긴다. 비밀번호는 실행할 때 직접 입력하고 어디에도 저장되지 않는다.
 **`내 폴더\sanhaeng2-key\upload.jks`와 비밀번호를 꼭 따로 보관할 것.** 잃어버리면 원스토어와 갤럭시 스토어의 업데이트가 막힌다. 공개 저장소에 올리지 않는다.
 

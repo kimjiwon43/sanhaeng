@@ -17,7 +17,10 @@ Fifty trails across Naejang, Odae, Geumgang, Taebaek and Songni. Spot the false 
 ■ Rescue, collect, dress up
 Save animals along the way, craft gear and outfits with acorns, grow the village and keep summit photos in your passport. Choose from four animals to climb with.
 
+■ Free to start
+Five mountains and trails 1–3 of every range are free. A single purchase opens the other 35 harder trails. No subscription.
+
 ■ Nothing in the way
-No ads. No in-app purchases. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
+No ads. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
 
 한국어, English, 简体中文
