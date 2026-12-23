@@ -51,7 +51,7 @@ async function runTrek(){
    if(id<119)click('ltGo');
    await new Promise(done=>setTimeout(done,0))
  }
- click('ltFestival');assert(mode==='ltEnd','festival');render();
+ assert(Object.keys(save.lantern.medals).length===120,'medals');click('ltDecor');assert(!save.lantern.decor,'lights off');click('ltDecor');assert(save.lantern.decor,'lights on');click('ltFestival');assert(mode==='ltEnd','festival');render();
  click('lantern');click('ltRegion0');click('ltStage0');
  const nuts=save.nuts;
  for(const d of Passage.solve(Passage.build(0,PassageSeeds[0])))click('ltTile'+(Passage.pos(save.lantern.active.s)+d));

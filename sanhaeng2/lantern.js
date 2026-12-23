@@ -28,7 +28,22 @@ const Lantern=(()=>{
  const cleared=()=>Object.keys(data().best).length;
  const completed=()=>data().summits===15;
  const progress=()=>cleared()+'/120';
- const link=()=>btn('✦ '+title()+'　'+progress(),'lantern');
+ const medals=()=>Object.keys(data().medals||{}).length;
+ const trim=()=>btn(T('축제 장식','Festival lights','节日灯饰')+' '+(data().decor===false?'OFF':'ON'),'ltDecor');
+ function garland(x,y,n){
+   const colors=['#ff8956','#6eddf6','#fec04b','#8add88','#dca3ff'];
+   for(let i=0;i<5;i++){
+     const u=x+(i-2)*30,v=y+Math.round(8-i*(i-4)*-2+Math.sin(now*2+i));
+     box(u-15,v-3,30,2,ink);
+     if(i>=n)continue;
+     box(u-7,v-3,14,21,ink);box(u-6,v,12,13,colors[i]);
+     box(u-4,v+2,8,9,'#fff9bb');box(u-1,v+18,3,6,colors[i])
+   }
+ }
+ function display(y){
+   if(!save.lantern||save.lantern.decor===false||data().summits<3)return;
+   garland(-89,y-111,Math.floor(data().summits/3))
+ }
  const current=()=>Math.min(119,cleared());
  let board,tip='',mark=-1,region=0;
  function entry(){
@@ -52,7 +67,7 @@ const Lantern=(()=>{
    const msg=done?T('다섯 산의 등불이 모두 켜졌어요.','All five ranges are aglow.','五座山的灯火都亮了。'):
      climb&&save.trip&&save.trip.run.leg!==leg?T('기존 산행을 먼저 마쳐 주세요.','Finish your current hike first.','请先完成当前登山。'):
      climb?descriptions()[index]:T(...stories[k]);
-   ui.innerHTML='<section class="panel ltHub"><h2>'+title()+'</h2><div class="ltCount">◆ '+progress()+'　▲ '+d.summits+'/15</div><div class="ltCards">'+cards+'</div><p>'+msg+'</p><small>'+T('길 8개마다 정상에 한 번 올라요.','Eight trails, then one summit.','每完成8条小径，攀登一次山顶。')+'</small>'+primary+row(btn(T('지역 지도','Map','地图'),'ltRegion'+k),btn('홈','home'))+'</section>'
+   ui.innerHTML='<section class="panel ltHub"><h2>'+title()+'</h2><div class="ltCount">◆ '+progress()+'　▲ '+d.summits+'/15　★ '+medals()+'/120</div><div class="ltCards">'+cards+'</div><p>'+msg+'</p><small>'+T('길 8개마다 정상에 한 번 올라요.','Eight trails, then one summit.','每完成8条小径，攀登一次山顶。')+'</small>'+primary+(d.summits>=3?trim():'')+row(btn(T('지역 지도','Map','地图'),'ltRegion'+k),btn('홈','home'))+'</section>'
  }
  function map(k){
    if(k<0||k>Math.min(4,Math.floor(data().summits/3)))return;
@@ -62,7 +77,7 @@ const Lantern=(()=>{
      const leg=k*3+j;
      return '<div class="ltStrip"><b>'+a+' '+(data().summits>leg?'✓':'')+'</b><div>'+Array.from({length:8},(_,i)=>{
        const id=leg*8+i,best=data().best[id],locked=id>currentId||leg>data().summits;
-       return '<button data-id="ltStage'+id+'" class="'+(best?'lit':locked?'':'gold')+'" '+(locked?'disabled':'')+'>'+(id+1)+(best?'<small>'+best+'</small>':'')+'</button>'
+       return '<button data-id="ltStage'+id+'" class="'+(best?'lit':locked?'':'gold')+'" '+(locked?'disabled':'')+'>'+(id+1)+(best?'<small>'+(data().medals?.[id]?'★ ':'')+best+'</small>':'')+'</button>'
      }).join('')+'</div></div>'
    }).join('');
    ui.innerHTML=panel(badges[k][0],T('아래 숫자는 최소 이동 기록이에요.','Small numbers show your best move counts.','小数字表示最佳步数。'),...groups,btn(title(),'lantern'))
@@ -93,7 +108,7 @@ const Lantern=(()=>{
    }).join('');
    const hud=Array.from({length:3},(_,i)=>lit&(1<<i)?'◆':'◇').join(' ');
    const instructions=board.kinds.map(j=>rules()[j]).join('<br>');
-   ui.innerHTML='<section class="ltBoard lt'+region+'"><div class="ltGrid">'+grid+'</div><div class="ltInfo"><strong>'+badges[region][0]+' · '+(a.id+1)+'/120</strong><div class="ltScore">'+hud+'　'+a.steps+(P.hasKey(s)?'　⚷':'')+(board.tide?'　'+tide:'')+'</div><p>'+T('등불 3개를 모아 깃발로','Light three lamps, then reach the flag','收集三盏灯后抵达旗帜')+'</p><small>'+instructions+'</small><div role="status">'+(tip||T('옆 칸 탭 · 방향키','Tap a neighbor · Arrow keys','点击邻格 · 方向键'))+'</div>'+row(btn('↶','ltUndo'),btn(T('힌트','Hint','提示'),'ltHint'),board.tide?btn(T('대기','Wait','等待'),'ltWait'):'')+row(btn(T('처음부터','Reset','重置'),'ltReset'),btn(T('지도','Map','地图'),'ltRegion'+region))+'</div></section>';
+   ui.innerHTML='<section class="ltBoard lt'+region+'"><div class="ltGrid">'+grid+'</div><div class="ltInfo"><strong>'+badges[region][0]+' · '+(a.id+1)+'/120</strong><div class="ltScore">'+hud+'　'+a.steps+(P.hasKey(s)?'　⚷':'')+(board.tide?'　'+tide:'')+'</div><p>'+T('등불 3개를 모아 깃발로','Light three lamps, then reach the flag','收集三盏灯后抵达旗帜')+'</p><small>'+instructions+'</small><div role="status">'+(tip||T('옆 칸 탭 · 밀기 · 방향키','Tap · Swipe · Arrows','点击 · 滑动 · 方向键'))+'</div>'+row(btn('↶','ltUndo'),btn(T('힌트','Hint','提示'),'ltHint'),board.tide?btn(T('대기','Wait','等待'),'ltWait'):'')+row(btn(T('처음부터','Reset','重置'),'ltReset'),btn(T('지도','Map','地图'),'ltRegion'+region))+'</div></section>';
    const sprite=ui.querySelector('canvas');
    TrailSquirrel.draw(sprite.getContext('2d'),32,48,31,'idle',now,null,{})
  }
@@ -111,15 +126,18 @@ const Lantern=(()=>{
  function clearBoard(a){
    const d=data(),best=d.best[a.id],fresh=!best;
    d.best[a.id]=Math.min(best||Infinity,a.steps);
+   const par=P.solve(board).length;
+   if(a.steps===par)(d.medals??={})[a.id]=true;
    if(fresh)save.nuts+=2;
    delete d.active;store();ping(88);ping(95,.3,.05,.13);
    mode='ltClear';ui.dataset.mode=mode;
    const next=a.id+1;
-   ui.innerHTML=panel('◆ ◆ ◆',badges[region][0]+' · '+next+'/120<br>'+T('이동','Moves','步数')+' '+a.steps+' · '+T('최고','Best','最佳')+' '+d.best[a.id]+(fresh?'<small>'+T('도토리 +2','Acorns +2','橡果 +2')+'</small>':''),
+   ui.innerHTML=panel(a.steps===par?'★ ★ ★':'◆ ◆ ◆',badges[region][0]+' · '+next+'/120<br>'+T('이동','Moves','步数')+' '+a.steps+' · '+T('최고','Best','最佳')+' '+d.best[a.id]+'<small>'+T('최단 경로','Shortest path','最短路径')+' '+par+'</small>'+(fresh?'<small>'+T('도토리 +2','Acorns +2','橡果 +2')+'</small>':''),
      next%8?btn(T('다음 길','Next trail','下一关'),'ltStage'+next,true):btn(title(),'lantern',true),btn(T('지도','Map','地图'),'ltRegion'+region))
  }
  function act(id){
    if(id==='lantern'){open();return}
+   if(id==='ltDecor'){data().decor=data().decor===false;store();hub();return}
    if(id==='ltGo'){begin(current());return}
    if(id.startsWith('ltRegion')){map(Number(id.slice(8)));return}
    if(id.startsWith('ltStage')){begin(Number(id.slice(7)));return}
@@ -149,6 +167,27 @@ const Lantern=(()=>{
    if(id==='ltReset'){a.s=board.start;a.steps=0;a.undo=[]}
    store();paint()
  }
+ // Keep pointer capture on the original cell for taps. Consume the synthetic
+ // click after a swipe so one gesture never advances two squares.
+ let drag=null,swipeEnd=-Infinity;
+ addEventListener('pointerdown',e=>{
+   if(mode!=='ltBoard'||!e.isPrimary||!e.target.closest('.ltGrid'))return;
+   drag={x:e.clientX,y:e.clientY,id:e.pointerId}
+ });
+ addEventListener('pointercancel',()=>{drag=null});
+ addEventListener('pointerup',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   drag=null;
+   if(mode!=='ltBoard'||Math.max(Math.abs(dx),Math.abs(dy))<22)return;
+   swipeEnd=performance.now();unlock();
+   move(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):9*Math.sign(dy))
+ });
+ addEventListener('click',e=>{
+   if(e.detail&&performance.now()-swipeEnd<150&&e.target.closest('.ltGrid')){
+     e.preventDefault();e.stopPropagation()
+   }
+ },true);
  function back(){
    if(mode==='lantern')screens('home');
    else if(mode==='ltBoard'||mode==='ltClear')map(region);
@@ -199,5 +238,5 @@ const Lantern=(()=>{
    }
  }
  function linkResult(a){return a.leg!=null?btn('✦ '+title()+' · '+data().summits+'/15','lantern',true):''}
- return {link,entry,hub,act,back,completed,descriptions,decorate,land,finish,sky,linkResult}
+ return {display,entry,hub,act,back,completed,descriptions,decorate,land,finish,sky,linkResult}
 })();

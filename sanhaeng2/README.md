@@ -1,6 +1,12 @@
-# 산행 2 · Build 42 RC2
+# 산행 2 · Build 43 RC3
 
-Android 빌드와 검증 기록은 [출시 점검](../RELEASE-42.md)을 참고하세요.
+Android 빌드와 검증 기록은 [출시 점검](../RELEASE-43.md)을 참고하세요.
+
+**등불 대장정**에서 120개 길의 등불을 밝히고 15번의 산행에 도전하세요. 방향키·스와이프·옆 칸 탭으로 이동하며, 최단 경로를 찾으면 별을 받습니다.
+
+Lantern Trek adds 120 trails and 15 ascents. Swipe, tap a neighboring tile or use arrow keys. Earn a star by matching the shortest path.
+
+灯火远征包含120条小径与15次登山。滑动、点击邻格或使用方向键移动，按最短路径通关即可获得星星。
 
 시작 화면에서 한국어, English, 中文을 선택합니다. 일반 산행의 12·24구간에서 숨은 길 탐험을 열고 별 두 개를 모으세요. 출구 전에 보석을 찾으면 보상을 두 배 받습니다. 공방에서 같은 산의 보석 4개, 8개로 안전줄을 두 단계까지 늘릴 수 있습니다.
 

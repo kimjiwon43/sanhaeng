@@ -595,6 +595,7 @@ function home(photo){
  pine(-162,y,1.67);pine(165,y,1.32);
  rock(0,y,410,0);
  if(!photo)cabin(-91,y);else{box(-126,y-139,75,140,ink);box(-121,y-134,65,134,'#44546a');if(save.lang==='en')text('PEAK',-89,y-70,19);else [...Locale.tr(run.wol?'천황봉':run.jiri?'천왕봉':run.halla?'백록담':run.seorak?'대청봉':'백운대')].forEach((t,i)=>text(t,-89,y-103+29*i,22));text(run.wol?'809 m':run.jiri?'1915 m':run.halla?'1947 m':run.seorak?'1708 m':'836 m',-89,y-12,14)}
+ if(!photo)Lantern.display(y);
  face=1;squirrel(48,y-3,113,photo?'cheer':'idle',0,now%1);
  if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
  text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'',0,H*.169,20);

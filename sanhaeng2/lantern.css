@@ -24,7 +24,7 @@
 .ltGrid button{position:relative;min-width:0;min-height:0;padding:0;border:none;border-radius:3px;box-shadow:inset 0 -3px #13293544;background:var(--a);font:900 clamp(14px,4vw,26px) sans-serif;color:#fff}
 .ltGrid button:nth-child(2n){background-color:var(--b)}
 .ltGrid button.near{outline:1px solid #ffffb886;outline-offset:-2px}
-.ltGrid button.tree{background:#122637;opacity:1;box-shadow:none}
+.ltGrid button.tree{pointer-events:none;background:#122637;opacity:1;box-shadow:none}
 .ltGrid .tree:before{content:'';position:absolute;inset:5% 8% 10%;background:linear-gradient(var(--glow) 18%,var(--pine) 18% 52%,#183e47 52% 59%,var(--pine) 59% 88%,#b77946 88%);clip-path:polygon(45% 0,55% 0,55% 12%,68% 12%,68% 24%,80% 24%,80% 40%,67% 40%,93% 70%,78% 70%,100% 88%,58% 88%,58% 100%,42% 100%,42% 88%,0 88%,22% 70%,7% 70%,33% 40%,20% 40%,20% 24%,32% 24%,32% 12%,45% 12%)}
 .ltGrid .tree:nth-child(3n):before{inset:20% 12% 5%}
 .ltGrid .lamp:before{content:'';position:absolute;inset:19% 28%;background:linear-gradient(#542e37 14%,#ff852b 14% 31%,#fff4a0 31% 69%,#ff852b 69% 86%,#542e37 86%);border-radius:30%;box-shadow:0 0 11px 3px #ffcc56}
@@ -36,6 +36,9 @@
 .ltGrid button.gust{color:#fff193;background:#765494}
 .ltGrid button.high{background:#1757a4;color:#82d8ff}
 .ltGrid button.low{background:#4a998e;color:#d2fff5}
+.ltGrid .path:nth-child(5n):before{content:"";position:absolute;left:18%;bottom:17%;width:14%;height:9%;background:#ffeda433;box-shadow:5px -4px #12283844}
+.ltGrid .lamp{animation:lampGlow 1.6s ease-in-out infinite alternate}
+@keyframes lampGlow{to{filter:brightness(1.3)}}
 .ltGrid button.beacon{outline:3px solid #ffdd49;outline-offset:-3px}
 .ltGrid canvas{position:absolute;inset:0;width:100%;height:100%;background:#ffe9a3;border-radius:25%;z-index:1}
 .ltInfo{width:min(calc(100vw - 52px),340px);text-align:center;touch-action:pan-y}
