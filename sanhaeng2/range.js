@@ -18,11 +18,11 @@ const RangeEngine=(()=>{
      const x=rest?0:Math.round(dir*(p[(i+r*3+Math.floor(i/10))%8]*.89+(rand()-.5)*34));
      const hard=clamp((i/length+r/9)/2,0,1);
      const width=rest?118:Math.round(100-30*hard+(rand()-.5)*14);
-     const gust=!rest&&(phase===3||phase===6||r===9)&&i%3!==1;
+     const gust=!rest&&(phase===3||phase===6||r===1||r===5||r===9)&&i%3!==1;
      const danger=!rest&&i>3&&(i+phase)%(r<3?5:4)===0;
-     const bonus=!rest&&i%4===2;
-     const friend=i%24===11;
-     const span=.94+rand()*.65-.16*hard+(rest?.15:0);
+     const bonus=!rest&&(r===4?i%2===0:i%4===2);
+     const friend=i%24===11||(r===2&&i%12===5);
+     const span=(.94+rand()*.65-.16*hard+(rest?.15:0))*(r===7&&i%2?.84:1);
      return {i,x,width,span,dir:x>0?1:-1,gust,danger,rest,bonus,friend,phase,
        spring:!rest&&i%12===8,shard:rand()>.5?1:-1}
    })
@@ -42,10 +42,11 @@ const RangeEngine=(()=>{
      const z=u*Math.PI/2;
      const wave=k===0?-Math.cos(z):k===1?-Math.cos(z)*.90:
          k===2?Math.sin(-1.35*Math.cos(z)):k===3?clamp(u-1,-1,1):-Math.cos(z);
-     const wind=b.gust?Math.sin(4*z+b.i)*12:0;
-     const offset=(wave*(k===3?119:101)+wind)*b.dir;
+     const wind=b.gust?Math.sin(4*z+b.i)*(a.r===5?19:12):0;
+     const raw=(wave*(k===3?119:101)+wind)*b.dir;
+     const offset=k===1?raw:clamp(b.x+raw,-170,170)-b.x;
      const path=k===1?b.x:b.x+offset;
-     const goal=k===1?b.x-offset*.69:b.x;
+     const goal=k===1?clamp(b.x-offset*.69,-145,145):b.x;
      const rock=k===2&&b.danger&&u%2<.83;
      const ok=Math.abs(path-goal)<=radius()&&!rock;
      return {path,goal,ok,rock,offset,u}
@@ -86,6 +87,7 @@ const RangeEngine=(()=>{
        a.i++;a.assist=0;a.streak=precise?a.streak+1:0;a.best=Math.max(a.best,a.streak);
        if(star)a.stars++;if(pet)a.friends++;
        a.score+=100+(precise?50:0)+(star?200:0)+(pet?350:0)+(b.spring?80:0);
+       if(a.perk===3)a.score+=25;
        if(a.streak&&a.streak%6===0)a.ropes=Math.min(5,a.ropes+1);
        reset();
        return state==='done'?'summit':b.rest?'camp':pet?'friend':star?'star':precise?'perfect':'land'

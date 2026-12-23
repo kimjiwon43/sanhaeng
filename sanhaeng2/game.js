@@ -136,7 +136,7 @@ function screens(m){
  switch(m){
  case 'lantern':Lantern.hub();break;
  case 'home':
- ui.innerHTML=Locale.menu()+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot><div class="launchRow">'+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
+ ui.innerHTML=Locale.menu()+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot><div class="launchRow">'+Traverse.link()+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
  case 'town':Town.enter();break;
  case 'store':Kit.shop();break;
  case 'quests':Quests.show();break;
@@ -148,7 +148,7 @@ function screens(m){
  case 'sky':ui.innerHTML=expeditionMenu();break;
  case 'routes':
  ui.innerHTML=save.trip?panel('진행 중인 산행',(save.trip.run.wol?'월출산':save.trip.run.jiri?'지리산':save.trip.run.halla?'한라산':save.trip.run.seorak?'설악산':'북한산')+' · '+height(save.trip.run.i,save.trip.run)+'m',btn('이어 오르기','continue',true),btn('산행을 포기하고 새로 선택','discard'),btn('마을로','town')):
- panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),btn('북한산 · 백운대 836 m<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));break;
+ panel('어느 산에 오를까요?','동물 옆 민트 선에 착지하면 구조 성공!<small>세 마리와 완등하면 구조대 깃발과 도토리 +15</small>',Journal.picks(),Traverse.link(),btn('북한산 · 백운대 836 m<small>54구간 · '+Ridge.titles[0]+' '+(save.ridges?.[0]||0)+'/6 · 빠른 연속 착지</small>','start',true),btn('설악산 · 대청봉 1,708 m<small>60구간 · '+Ridge.titles[1]+' '+(save.ridges?.[1]||0)+'/6 · 상승기류 연속 도약</small>','seorak'),btn('한라산 · 백록담 1,947 m<small>63구간 · '+Ridge.titles[2]+' '+(save.ridges?.[2]||0)+'/6 · 감귤 수확과 제주 노루</small>','halla'),btn('지리산 · 천왕봉 1,915 m<small>66구간 · '+Ridge.titles[3]+' '+(save.ridges?.[3]||0)+'/6 · 꿀길과 반달곰</small>','jiri'),btn('월출산 · 천황봉 809 m<small>57구간 · '+Ridge.titles[4]+' '+(save.ridges?.[4]||0)+'/6 · 흔들다리와 수리부엉이</small>','wol'),Expedition.link(),btn('동료 탐험','trek'),save.wins?btn('★ 별길 원정','sky'):'',row(btn('마을 산책','town'),btn('홈','home')));break;
  case 'daily':
  ui.innerHTML=panel('오늘의 북한산','매일 새 코스 · 로프 재도전 보정 없음\n당일 최고 점수를 여권에 남깁니다.\n오늘 첫 완등 보너스 +20 도토리'+(save.daily?.day===dayKey()?'<small>오늘 최고 '+save.daily.score+'점 · 보상 수령 완료</small>':'')+(save.trip?'\n시작하면 진행 중인 산행이 종료됩니다.':''),btn('오늘의 도전 시작','challenge',true),save.wins?btn('달빛 산행 · 반딧불 최고 '+(save.lights||0)+'/9','night'):'',btn('돌아가기','home'));break;
  case 'hut':case 'pets':case 'shop':Village.show(m);break;
@@ -184,6 +184,7 @@ function confirmExit(id){
 function gameBack(){
  const dialog=ui.querySelector('dialog[open]');
  if(dialog){dialog.close();return true}
+ if(Traverse.active())return Traverse.back();
  if(mode==='home')return false;
  if(mode==='lantern'||mode.startsWith('lt')){Lantern.back();return true}
  if(mode==='routes'||mode==='book'){screens('home');return true}
@@ -205,6 +206,7 @@ ui.onclick=e=>{
    return
  }
  if(save.trip&&['discard','abandon','challenge','night'].includes(id)){confirmExit(id);return}
+ if(id.startsWith('range')){Traverse.act(id);return}
  if(id==='lantern'||id.startsWith('lt')){Lantern.act(id);return}
  if(id.startsWith('atlas')){Expedition.act(id);return}
  if(/^practice-[0-4]$/.test(id)){Relay.practice(+id.at(-1));return}
@@ -347,6 +349,10 @@ function airPosition(k){
  -120*k+(fly.lift&&!g?84*k*k:(g?.boost||0)*(1-smooth))-(rope?85:([510,185,420,205,375][fly.move]||290))*k*(1-k)-26*Math.sin(u*Math.PI)**2]
 }
 canvas.onpointerdown=e=>{
+ if(Traverse.busy()){
+   if(e.isPrimary&&e.button===0){canvas.setPointerCapture(e.pointerId);Traverse.down(e.pointerId)}
+   return
+ }
  if(fly?.returning||e.isPrimary===false)return;
  if(mode==='play'&&fly?.lift){
    if(e.button===0&&e.isPrimary!==false)glide(fly.end);
@@ -359,6 +365,7 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{if(aim?.id===e.pointerId)aim.x=inputX(e)};
 canvas.onpointerup=e=>{
+ if(Traverse.busy()){Traverse.up(e.pointerId);return}
  if(aim?.id!==e.pointerId)return;
  if(e.clientY<0||e.clientY>innerHeight||e.clientX<0||e.clientX>innerWidth){aim=null;return}
  canvas.onpointermove(e);
@@ -366,8 +373,14 @@ canvas.onpointerup=e=>{
  aim.quick=clock-aim.down<.21&&Math.abs(aim.x-aim.origin)<8;
  launchOrBuffer()
 };
-canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(aim?.id===e.pointerId)aim=null};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(Traverse.busy())Traverse.up(e.pointerId,true);if(aim?.id===e.pointerId)aim=null};
+addEventListener('keyup',e=>{if(e.code==='Space'&&Traverse.busy())Traverse.up('key')});
 addEventListener('keydown',e=>{
+ if(Traverse.active()){
+   if(e.code==='Escape'&&!e.repeat){e.preventDefault();Traverse.back()}
+   if(e.code==='Space'&&Traverse.busy()){e.preventDefault();if(!e.repeat)Traverse.down('key')}
+   return
+ }
  if(mode==='camp'&&e.code==='Space'&&!e.target.closest?.('button')){e.preventDefault();if(!e.repeat)Camp.act('strike');return}
  if(mode==='play'&&/^Digit[123]$/.test(e.code)){if(!e.repeat)Kit.use(+e.code.at(-1)-1);return}
  if(e.target.closest?.('button')&&e.code==='Space')return;
@@ -403,7 +416,7 @@ addEventListener('keydown',e=>{
  }}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();keyboard=clamp(keyboard+(e.key==='ArrowLeft'?-10:10),-185,185);aim={x:keyboard}}
 });
-function blurGame(){if(mode==='play')screens('pause')}
+function blurGame(){if(Traverse.busy())Traverse.pause();if(mode==='play')screens('pause')}
 addEventListener('pagehide',blurGame);addEventListener('blur',blurGame);document.onvisibilitychange=()=>{if(document.hidden){blurGame();ac?.suspend()}else ac?.resume()};
 function message(t){toast=clock+.82;document.querySelector('#tip').textContent=t}
 function finish(win){
@@ -832,6 +845,7 @@ function play(){
  fx=fx.filter(f=>clock-f.t<.5);Relay.hud(a);
 }
 function render(){
+ if(Traverse.active()){Traverse.render();return}
  if(mode==='lantern'||mode.startsWith('lt')){
    const k=Math.min(4,Math.floor((save.lantern?.summits||0)/3));
    if(k)[null,drawSeorak,drawHalla,drawJiri,drawWolchul][k](c,W,H,16,now);
@@ -861,11 +875,12 @@ function render(){
 let last=0,lastPaint=-Infinity;
 function frame(t){
  const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
+ if(Traverse.busy()&&!document.hidden)Traverse.tick(dt);
  if(mode==='camp'&&!document.hidden)Camp.draw(dt);
  if(mode==='play'&&!document.hidden){update(dt);const tip=document.querySelector('#tip');if(tip&&toast<clock)tip.textContent=''}
- if(!['pause','confirm'].includes(mode)&&!document.hidden&&!(mode==='town'&&ui.querySelector('dialog[open]')))music();
+ if(!['pause','confirm','rangePause'].includes(mode)&&!document.hidden&&!(mode==='town'&&ui.querySelector('dialog[open]')))music();
  // Keep jump physics at display cadence. Limit idle scenery to 24 fps.
- if(!document.hidden&&(['play','camp','photo'].includes(mode)||t-lastPaint>=40)){
+ if(!document.hidden&&(Traverse.busy()||['play','camp','photo'].includes(mode)||t-lastPaint>=40)){
    render();lastPaint=t
  }
  requestAnimationFrame(frame)
