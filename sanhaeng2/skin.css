@@ -57,3 +57,12 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
 #pads button.on{background-color:#2d6a78;transform:translateY(3px)}
 #pads svg{width:30px;height:30px;display:block;margin:auto;pointer-events:none}
 @media(max-height:530px){#pads{bottom:14px;max-width:none}#pads button{width:62px;height:54px}}
+/* Summit rank. */
+.sealRow{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+.sealRow .winScore{margin:0}
+.rankSeal{flex:none;width:58px;height:58px;font-size:42px;font-weight:bold;line-height:52px;text-align:center;border:3px solid;background:#0d2a40;box-shadow:inset 0 0 0 3px #0b1e33,0 4px #0b1e33;text-shadow:0 3px #0b1e33;animation:seal .45s .25s both cubic-bezier(.2,1.5,.5,1)}
+.rk0{color:#b9c7d8}.rk1{color:#7fe3b0}.rk2{color:#8fd8ff}.rk3{color:#ffdc4a}
+#ui .rkt{margin-left:7px;padding:0 5px;border:1px solid;background:#0d2a40}#ui .rkt.rk0{color:#b9c7d8}#ui .rkt.rk1{color:#7fe3b0}#ui .rkt.rk2{color:#8fd8ff}#ui .rkt.rk3{color:#ffdc4a}
+@keyframes seal{from{transform:scale(2.6) rotate(-14deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.rankSeal{animation:none}}
+@media(max-height:600px){.rankSeal{width:42px;height:42px;font-size:28px;line-height:36px}.sealRow{margin:2px 0}}

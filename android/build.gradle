@@ -17,8 +17,8 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 52
-        versionName '1.0.0-rc12'
+        versionCode = 53
+        versionName '1.0.0-rc13'
     }
     sourceSets.main.assets.srcDir('build/gameAssets')
     tasks.named('preBuild').configure { dependsOn stage }

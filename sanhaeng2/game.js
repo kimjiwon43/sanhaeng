@@ -14,6 +14,7 @@ function checkProfile(data){
  for(const field of ['nuts','hut','wins','best']){
    if(data[field]!=null&&!Number.isFinite(data[field]))throw Error(field)
  }
+ if(data.ranks!=null&&(typeof data.ranks!=='object'||Object.values(data.ranks).some(v=>!Number.isInteger(v)||v<0||v>3)))throw Error('ranks');
  if(data.heat!=null&&(typeof data.heat!=='object'||Object.values(data.heat).some(v=>!Number.isInteger(v)||v<0||v>3)))throw Error('heat');
  if(data.outfit!=null&&!Outfit.validate(data.outfit))throw Error('outfit');
  if(data.traverse){
@@ -23,6 +24,7 @@ function checkProfile(data){
      if(!v||String(v.k)!==id||!Number.isInteger(v.k)||v.k<0||v.k>4||
         !Number.isInteger(v.r)||v.r<0||v.r>9||!Number.isInteger(v.i)||v.i<0||v.i>=96||
         !Number.isFinite(v.score)||!Number.isFinite(v.time)||
+        v.sun!==undefined&&!(Number.isFinite(v.sun)&&Number.isFinite(v.dayMax)&&v.dayMax>0)||
         v.hp!==undefined&&!(Number.isInteger(v.hp)&&v.hp>=0&&v.hp<=3)||
         v.camped!==undefined&&!(Number.isInteger(v.camped?.i)&&v.camped.i>=0&&v.camped.i<=v.i&&Number.isFinite(v.camped.score)))throw Error('range save')
    }
@@ -226,7 +228,7 @@ function screens(m){
    break
  }
  case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>'+(a.plan&&!a.day&&!a.first?'<small>'+Relay.say('다음 도전엔 안전줄을 '+Hazard.lost(a)+'개 더 드려요','Next try starts with '+Hazard.lost(a)+' extra rope'+(Hazard.lost(a)>1?'s':''),'下次出发多带 '+Hazard.lost(a)+' 条安全绳')+'</small>':''),btn('다시 도전','retry',true),Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
- case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null),btn('다른 산 오르기','routes'),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
+ case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.plan?seal(cleanRank(a),a.score)+'<span class="trailStats"><b>★ '+(a.stars||0)+'</b><b>♥ '+a.rescued.length+'/3</b><b>✿ '+(a.flowers||0)+'/3</b><b>× '+a.max+'</b></span>':'')+(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol&&(!a.plan||a.rescued.length===3)?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+(a.plan?'':a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n')+'도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null),btn('다른 산 오르기','routes'),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
  case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
  }
 }
@@ -248,7 +250,11 @@ const steepPick=()=>save.wins?'<div class="steep">'+[[false,'보통 길','Normal
 // A mountain remembers: each summit makes the next climb there one step rougher, a lost hike one step kinder.
 const heat=k=>clamp(Math.floor(+save.heat?.[k]||0),0,3);
 const heatName=n=>Relay.say('험난 +','Rough +','险度 +')+n;
-const grade=k=>(heat(k)?'<i class="grade peak">'+heatName(heat(k))+'</i>':'')+((save.steepWins||0)>>k&1?'<i class="grade peak">▲</i>':'')+'<i class="grade">'+Relay.say('난이도','Level','难度')+' '+'●'.repeat(k+1)+'<s>'+'●'.repeat(4-k)+'</s></i>';
+// The summit seal: a letter for how clean the climb was, next to the score.
+const letters='CBAS',seal=(n,score)=>'<span class="sealRow"><b class="rankSeal rk'+n+'">'+letters[n]+'</b><span class="winScore">'+score.toLocaleString('en-US')+'<i>pt</i></span></span>';
+const cleanRank=a=>a.camped?Math.min(1,a.misses>5?0:1):a.misses<2?3:a.misses<4?2:a.misses<6?1:0;
+const best=k=>save.ranks?.[k]!=null?' <b class="rkt rk'+save.ranks[k]+'">'+letters[save.ranks[k]]+'</b>':'';
+const grade=k=>(heat(k)?'<i class="grade peak">'+heatName(heat(k))+'</i>':'')+((save.steepWins||0)>>k&1?'<i class="grade peak">▲</i>':'')+'<i class="grade">'+Relay.say('난이도','Level','难度')+' '+'●'.repeat(k+1)+'<s>'+'●'.repeat(4-k)+'</s>'+best(k)+'</i>';
 // Real scenery behind each mountain button, painted once per session.
 const trailArt=new Map();
 function trailCards(list){
@@ -568,6 +574,7 @@ function finish(win){
  if(win&&a.steep){a.reward+=40;save.steepWins=(save.steepWins||0)|1<<course(a);a.mark='▲ '+Relay.say('험한 길 완등','Steep trail cleared','险路登顶')+' · +40<br>'+(a.mark||'')}
  if(win&&a.heat){a.reward+=8*a.heat;a.mark=heatName(a.heat)+' '+Relay.say('완등','cleared','登顶')+' · +'+8*a.heat+'<br>'+(a.mark||'')}
  if(a.plan&&!a.day)(save.heat??={})[course(a)]=clamp(heat(course(a))+(win?1:-1),0,3);
+ if(win&&a.plan&&!a.day)(save.ranks??={})[course(a)]=Math.max(cleanRank(a),save.ranks?.[course(a)]??0);
  if(win&&a.ridge)Ridge.finish(a);
  if(win&&a.sky){
    const id=course(a),records=save.sky??={},old=records[id]||0,n=a.stars||0;

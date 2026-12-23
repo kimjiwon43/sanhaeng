@@ -1,7 +1,7 @@
 // Screenshots of every range and the base hike. node qa/shots.cjs <outdir>
 const fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build52/shots');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build53/shots');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};
 setTimeout(()=>stop('timeout'),50000).unref();
 (async()=>{

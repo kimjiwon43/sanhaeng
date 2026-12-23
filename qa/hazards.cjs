@@ -1,6 +1,6 @@
 // Each stretch must reward the right decision and punish the thoughtless one. Real touches. node qa/hazards.cjs [outdir] [url]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert');const QA=require('./steer.cjs');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build52/hazards');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build53/hazards');fs.mkdirSync(out,{recursive:true});
 const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('timeout'),85000).unref();
 (async()=>{const srv=process.argv[3]?{url:process.argv[3],close(){}}:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});
  const open=async(name,w,h,extra={})=>{const x=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,locale:'ko-KR'}),p=await x.newPage(),errors=[];p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.stack));

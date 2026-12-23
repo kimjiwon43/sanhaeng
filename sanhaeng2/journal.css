@@ -8,4 +8,4 @@
 #ui[data-mode=ending] .panel{margin:auto;padding:10px}
 #ui[data-mode=ending] #foot button{font-size:14px;margin:0;padding:5px}
 
-@media(max-width:350px){#ui .seasons button{font-size:11px;padding:4px 0}}
+@media(max-width:350px){#ui .seasons button{font-size:10.5px;padding:4px 0;letter-spacing:-.4px}}

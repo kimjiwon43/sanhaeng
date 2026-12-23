@@ -1,7 +1,7 @@
 // Five Ranges stretches: a well-timed press lands, a careless one falls; hearts, camp return, old trips. node qa/twists.cjs [outdir] [url]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build52/twists'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build53/twists'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const srv=url?null:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  const open=async(w,h,lang='ko')=>{
@@ -25,7 +25,7 @@ const out=path.resolve(process.argv[2]||'Build52/twists'),url=process.argv[3];fs
  const jobs=[0,1,2,3,4].map(k=>async()=>{
   const {ctx,p,errors}=await open(...[[390,780],[320,568],[1100,620],[360,640],[430,932]][k]);
   const spots=await p.evaluate(k=>{const o={};for(let r=2;r<10;r++)for(const b of RangeEngine.create(RangeEngine.fresh(k,r)).levels)if(b.twist&&!b.extra&&!o[b.twist]&&b.i!==b.leg)o[b.twist]=[r,b.i-1];return o},k);
-  assert.equal(Object.keys(spots).length,6,JSON.stringify(spots));
+  assert.equal(Object.keys(spots).length,9,JSON.stringify(spots));
   for(const [t,[r,i]] of Object.entries(spots)){
    await at(p,k,r,i);assert(await p.evaluate(t=>Traverse.game.has(t),t));
    assert.equal(await jump(p,k,true),'land',k+t);
@@ -36,11 +36,21 @@ const out=path.resolve(process.argv[2]||'Build52/twists'),url=process.argv[3];fs
    await at(p,k,r,i);await p.waitForTimeout(900);await p.screenshot({path:path.join(out,k+'-'+t+'.png')});
    if(t!=='chase')assert.equal(await p.evaluate(()=>Traverse.game.a.miss),0,'idle '+k+t)
   }
+  // Daylight: it runs down, night costs a heart even with a rope, and a perk at camp makes the day longer.
+  await at(p,k,1,2,{sun:1.2,dayMax:60});await p.waitForFunction(()=>Traverse.game.a.hp===2,null,{timeout:4000});await p.waitForTimeout(120);await p.screenshot({path:path.join(out,k+'-dark.png')});
+  assert.deepEqual(await p.evaluate(()=>[Traverse.game.a.ropes,Traverse.game.a.i,Traverse.game.a.sun>10]),[2,2,true]);
+  // Without a rope a fall costs two steps, but never crosses a camp.
+  for(const [from,to] of [[31,29],[25,24]]){await at(p,k,4,from,{ropes:0,hp:3,camped:{i:24,score:0,stars:0,friends:0,rings:0,seals:0}});await jump(p,k,false);await p.waitForFunction(()=>Traverse.game.state==='ready');assert.deepEqual(await p.evaluate(()=>[Traverse.game.a.i,Traverse.game.a.hp]),[to,2],'slide '+from)}
+  await p.evaluate(k=>{const a=RangeEngine.fresh(k,4);Object.assign(a,{i:24,camp:true});save.traverse={trips:{[k]:a},best:{},last:k};Traverse.act('rangeK'+k);Traverse.act('rangeResume')},k);
+  const day=await p.evaluate(()=>Traverse.game.a.dayMax);await p.click('[data-id=rangeP3]');assert(Math.abs(await p.evaluate(()=>Traverse.game.a.dayMax)/day-1.25)<.01,'lantern');
+  // A trip begun in the previous build has no daylight and the old stretches.
+  await at(p,k,4,2,{edition:52,ropes:2});await p.waitForTimeout(150);assert.deepEqual(await p.evaluate(()=>[Traverse.game.a.sun??null,Traverse.game.levels.some(l=>['decoy','feint','pulse'].includes(l.twist))]),[undefined,false].map(v=>v===undefined?null:v));
   // Out of hearts: back to the camp with its score, and the trip still loads after a reload.
   await at(p,k,4,29,{hp:1,ropes:0,score:900,camped:{i:24,score:700,stars:1,friends:1,rings:0,seals:0}});
   await jump(p,k,false);await p.waitForFunction(()=>Traverse.game.a.i===24);
   await p.waitForTimeout(500);await p.screenshot({path:path.join(out,k+'-return.png')});
   assert.deepEqual(await p.evaluate(()=>{const a=Traverse.game.a;return [a.hp,a.ropes,a.score,a.returns,a.stars]}),[3,2,700,1,1]);
+  assert(await p.evaluate(()=>Traverse.game.a.kind===1&&Traverse.game.radius()>0));
   await p.reload();assert.deepEqual(await p.evaluate(k=>{const a=save.traverse.trips[k];return [a.i,a.hp,a.camped.i]},k),[24,3,24]);
   // A trip begun in an earlier build keeps its old rules.
   await at(p,k,4,29,{edition:45,hp:undefined,ropes:0});
