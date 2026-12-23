@@ -7,7 +7,7 @@ const noop=()=>{},mock={getContext:()=>({}),dataset:{},querySelector:()=>({}),qu
 mock.innerHTML='';
 const world=vm.createContext({window:{},document:{querySelector:()=>mock,addEventListener:noop},Image:class{},innerWidth:390,innerHeight:844,location:{search:'?qa'},localStorage:{getItem:()=>null,setItem:noop},addEventListener:noop,requestAnimationFrame:noop,navigator:{},console,rnd,out:[]});
 vm.runInContext('const Locale={init(){},menu(){return ""},tr:s=>s};Math.random=rnd',world);
-for(const f of ['settings.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','traverse.js','outfit.js','intro.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
+for(const f of ['settings.js','heroes.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','traverse.js','outfit.js','intro.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
 vm.runInContext(`
 checkpoint=()=>{};store=()=>{};const Boss={show:()=>finish(true)};
 const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283*rnd());

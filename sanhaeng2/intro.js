@@ -38,7 +38,7 @@ const Intro=(()=>{
    skip.onclick=e=>{e.stopPropagation();unlock();close()};
    el.onclick=()=>{unlock();if(save.sound)v.muted=false;quiet();if(v.paused)go()};
    addEventListener('keydown',keys,true);document.addEventListener('visibilitychange',visible);
-   const src='intro.mp4?v=48';
+   const src='intro.mp4?v=49';
    // The Android asset loader has no byte ranges, so hand the player a whole file there.
    if(location.hostname==='appassets.androidplatform.net')fetch(src).then(r=>r.blob()).then(b=>{if(root===el){url=URL.createObjectURL(b);v.src=url;go()}}).catch(close);
    else{v.src=src;go()}

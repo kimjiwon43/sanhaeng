@@ -1,16 +1,19 @@
 'use strict';
 // One pixel grid for all parts. Origin at the boots, right-facing.
 const TrailSquirrel=(()=>{
- const colors={K:'#291827',D:'#64202a',B:'#9b341e',b:'#bf451b',O:'#ed641a',o:'#ff9331',Y:'#ffc95b',C:'#ffe1a1',W:'#fffae1',P:'#ff9778',R:'#ed292e',r:'#ff623d',G:'#1f463b',g:'#39804b',L:'#a8c943',S:'#b2202a'};
- const tail=[
+ const base={K:'#291827',D:'#64202a',B:'#9b341e',b:'#bf451b',O:'#ed641a',o:'#ff9331',Y:'#ffc95b',C:'#ffe1a1',W:'#fffae1',P:'#ff9778',R:'#ed292e',r:'#ff623d',G:'#1f463b',g:'#39804b',L:'#a8c943',S:'#b2202a'};
+ const baseTail=[
  '        KKKK K','     KKKWWWWKWKK','   KKWWWWWWWWCooK','  KWWWCWCCCCoooOOK',' KWWCCCCCooooOOOOOK',' KWWCCCoooOOOOOOOOK','KWWCCCooOOOOObbbbOOK','KWCCCooOOObbbbbbbbOK','KCCCooOOObbbBBBBbbOK','KCCCoOOObbBBDDBBBbOK',' KCoOOObbBDDKKDBBbOK',' KCoOObbBDKK KDBBbOK','  KooObBDK   KDBbbOK','   KObbBK    KDBbOOK','    KBBK     KDBbOOK','     KK      KDBbbOK','             KDBbbOOK','              KDBbbOOKK','              KDBBbbOOOK','               KDBBbbbOOK','                KDDDBBBBKK','                  KKKKKK'];
- const head=[
+ const baseHead=[
  '   K         K','  KoK       KoK','  KooKK     KooK','  KoPOOK   KoOOK','  KoPPbOKKKOOOOK','  KoPPbooooooooKK','  KOPBOOOOOOOOOooK','   KbOOOOOOOOOOOoK','   KOOOObbOOOOOOooK','  KOOObBOOOOOOCCOoK','  KObBBOOOOOOCCCCOK',' KbbOOOOOOOCCCKKCCKK','KbbOOOCCCCCCCWKKWCKKK',' KbOOCCCCCCCCWKKWWKKK','KbbOCCWWPPPCWWBDWWWWK',' KbCCWWWWWWWWWWWWWWK','  KbCCWWWWWWWWKWWKK','   KBBCCCCWWWWWKK','     KKBBBBBKKK','       KKKKK'];
  const chest=['    KKKKKKK','   KbOOOOOoK','  KbOOOOCWWK','  KbOOOCCWWWK',' KbOOOCCWWWWK',' KbOOOCCWWWWK','KbOOOCCCWWWWK','KbOOOCCWWWWK','KBbbOOCCWWCK',' KBBbbbCCCK','  KKKKKKKK'];
  const bag=['  KKKKKKKK',' KYYCCCCYYK',' KYCbbYbYYK',' KYoYbYooBK','  KKKKKKKK',' KLLggggGK','KLggggggGGK','KgGGGGGGGGK','KGGKYYKggGK','KgLKYbKggGK','KgggGGggGGK','KGgggggGGK',' KGGGGGGK','  KKKKKK'];
  const scarf=['KKKKK','SRRRrKKKKKKKKK',' DSRRRRRRRrrrK','   KSSSRRRRRK','      KKSSRK','        KKK'];
  const cache=new Map();
- function frame(p,f,eq){
+ const parts=new Map();
+ const look=h=>{if(!parts.has(h.id))parts.set(h.id,{colors:{...base,...h.colors},tail:h.tail?h.tail(baseTail):baseTail,head:h.head||baseHead,classic:!h.head});return parts.get(h.id)};
+ function frame(p,f,eq,hero){
+   const {colors,tail,head,classic}=look(hero);
    const tile=document.createElement('canvas');tile.width=60;tile.height=52;
    const g=tile.getContext('2d');
    function dot(x,y,v,w=1,h=1){if(!colors[v])return;g.fillStyle=colors[v];g.fillRect(30+Math.round(x),46+Math.round(y),w,h)}
@@ -41,20 +44,20 @@ const TrailSquirrel=(()=>{
    paw(-1,-7+y,jump?-3-lift:hang?-4:-2,hang?-5-wave*3:jump?-3-lift*.3:-3+Math.min(0,y),true);
    part(scarf,-3+x,-17+y);
    part(head,x-4,-33+y);
-   dot(x+1,y-28,'P');
-   if(hit||yay||p==='idle'&&f===10){dot(x+10,-22+y,'C',2,4);dot(x+9,-21+y,'K',4,1);if(yay)dot(x+10,-22+y,'K',2,1)}
+   if(classic)dot(x+1,y-28,'P');
+   if(hit||yay||p==='idle'&&f===10){if(classic)dot(x+10,-22+y,'C',2,4);else dot(x+9,-22+y,'C',2,3);dot(x+9,-21+y,'K',4,1);if(yay)dot(x+10,-22+y,'K',2,1)}
    else dot(x+10,-22+y,'W');
-   dot(x+13,-18+y,'K',2);dot(x+15,-19+y,'K');
+   if(classic){dot(x+13,-18+y,'K',2);dot(x+15,-19+y,'K')}
    paw(x+1,-13+y,hang?-3:yay?-7:glide?-10:jump?-5:x+6,hang?-30-wave*4:yay?-19+y:glide?-15:jump?-9-lift:-10+y);
    if(eq?.length){Outfit.layer(g,eq,x,y,0);Outfit.layer(g,eq,x,y,2)}
    return tile;
  }
  function draw(c,x,y,h,key,t,eq,o={}){
    const f=(key==='glide'||key==='jump'||key==='land')?Math.round(Math.max(0,Math.min(1,o.phase??.5))*11):Math.floor(t*(key==='idle'?4:11))%12;
-   const id=key+f+':'+(eq||[]).join(',');
+   const hero=o.hero||Heroes.current(),id=hero.id+key+f+':'+(eq||[]).join(',');
    if(!cache.has(id)){
      if(cache.size>=220)cache.delete(cache.keys().next().value);
-     cache.set(id,frame(key,f,eq))
+     cache.set(id,frame(key,f,eq,hero))
    }
    c.save();c.translate(x,y);c.rotate(o.rot||0);c.scale(h/33*(o.sx||1),h/33*(o.sy||1));c.imageSmoothingEnabled=false;c.drawImage(cache.get(id),-30,-46);c.restore();return true
  }

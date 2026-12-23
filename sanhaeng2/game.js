@@ -180,7 +180,8 @@ function screens(m){
  switch(m){
  case 'lantern':Lantern.hub();break;
  case 'home':
- ui.innerHTML=(save.wins||save.guided?'':Locale.menu())+bar(tag('도토리 '+n+' · 완등 '+save.wins),btn('⚙ '+Relay.say('설정','Settings','设置'),'settings'))+'<div id=foot><div class="launchRow">'+(fresh()?'':Traverse.link()+Lantern.entry())+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+(fresh()?'<p class="promise">'+Relay.say('정상에 오르면 마을과 새로운 산이 열려요','Reach the summit to open the village and more peaks','登顶后开启村庄和更多山峰')+'</p>':row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily')))+'</div>';break;
+ ui.innerHTML=(save.wins||save.guided?'':Locale.menu())+bar(tag('도토리 '+n+' · 완등 '+save.wins),btn('⚙ '+Relay.say('설정','Settings','设置'),'settings'))+Heroes.bubble()+'<div id=foot><div class="launchRow">'+(fresh()?'':Traverse.link()+Lantern.entry())+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+(fresh()?'<p class="promise">'+Relay.say('정상에 오르면 마을과 새로운 산이 열려요','Reach the summit to open the village and more peaks','登顶后开启村庄和更多山峰')+'</p>':row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily')))+'</div>';break;
+ case 'hero':Heroes.show();break;
  case 'town':Town.enter();break;
  case 'store':Kit.shop();break;
  case 'quests':Quests.show();break;
@@ -285,6 +286,7 @@ ui.onclick=e=>{
  if(id==='routes'&&mode==='home'&&fresh()&&!save.trip){start();return}
  if(mode==='play'&&/^skill-[0-2]$/.test(id)){Kit.use(+id.at(-1));return}
  if(id==='intro'){Intro.open();return}
+ if(id==='hero'||id.startsWith('hero-')){Heroes.act(id);return}
  if(id==='keepTrip'){gameBack();return}
  if(id==='endTrip'){
    if(!pendingExit)return;
@@ -739,6 +741,7 @@ function home(photo){
  if(!photo)campsite(y);
  const hop=photo?0:clamp((now-homeAt)/.5,0,1),lift0=photo||hop===1?0:Math.sin(hop*Math.PI)*46;
  face=1;squirrel(photo?48:38-70*(1-(photo?1:hop)),y-3-lift0,113,photo?'cheer':hop<1?'jump':'idle',0,hop<1?hop:now%1);
+ if(!photo)Heroes.place(innerWidth/2+38*S,(y-3-113*1.12)*S,y*S);
  if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
  text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'',0,H*.169,20);
  const g=c.createLinearGradient(0,H*.195,0,H*.32);
