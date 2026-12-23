@@ -87,7 +87,8 @@ function music(){
    beat=now+[.49,.54,.38,.45,.41][k]*(game.wild()?.83:1);
    const j=seq++%16,shift=[0,2,-3,5][Math.floor(i/24)]||0;
    if(j%4===0)ping(notes[0]-24+shift+(j===8?7:0),1,.022);
-   if(notes[j]&&(seq%64<48||game.wild()))ping(notes[j]+shift,.55,.016);
+   if(notes[j]&&(seq%64<48||game.wild())){ping(notes[j]+shift,.6,.017);ping(notes[j]+shift,.9,.006,.26);ping(notes[j]+shift,1,.003,.52)}
+   if(j%8===0)for(const n of [7,16])ping(notes[0]-12+shift+(j?5:0)+n-12,2.4,.0065);
    return
  }
  beat=now+(mode==='play'?.36:.49);

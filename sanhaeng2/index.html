@@ -78,13 +78,31 @@ button:focus-visible{outline:3px solid white;outline-offset:2px}
 @media(max-width:450px){#ui[data-mode=home] #foot .launchRow button{font-size:12px!important}.launchRow{gap:4px!important}#ui[data-mode=rangePlay] #bar .tag{padding:8px 4px;font-size:11px}}
 @media(max-height:530px){#ui[data-mode=home] #foot .launchRow{width:55%}#ui[data-mode=home] #foot .row{width:45%}}
 @media(min-height:610px){
- #ui[data-mode=rangeWin],#ui[data-mode=rangeEnd]{align-items:flex-start;padding-top:10dvh}
- #ui[data-mode=rangeWin] .panel,#ui[data-mode=rangeEnd] .panel{max-height:54dvh}
+ #ui[data-mode=rangeWin],#ui[data-mode=rangeEnd]{align-items:flex-start;padding-top:6dvh}
+ #ui[data-mode=rangeWin] .panel,#ui[data-mode=rangeEnd] .panel{max-height:63dvh}
 }
 @media(max-width:360px){
  #ui[data-mode=home] #foot .launchRow button[data-id=rangeHub]{font-size:12px!important;white-space:nowrap}
 }
+/* Five Ranges: menus slide in, and the summit is seen before its score card. */
+#ui:is([data-mode=rangeHub],[data-mode=rangeList],[data-mode=rangeCamp],[data-mode=rangeEnd]) .panel{animation:arrive .24s ease-out both}
+#ui[data-mode=rangeWin] .panel{animation:arrive .42s 1.15s ease-out both}
+@keyframes arrive{0%{opacity:0;visibility:hidden;transform:translateY(16px)}1%{visibility:visible}100%{opacity:1;visibility:visible;transform:none}}
+.winScore{display:block;color:#ffe48a;font-size:34px;line-height:1.3;text-shadow:0 3px #8b4223}
+.winScore i{font-size:15px;font-style:normal;margin-left:6px}
+.winMark{display:inline-block;font-size:14px;padding:4px 11px;border-radius:8px;background:#0f2638;color:#a9bccb}
+.winMark.got{background:#ffd257;color:#5a2b1c}
+#ui[data-mode=rangeWin] .trailStats{margin:9px 0 4px}
+.trailStats b:nth-child(3){color:#9fe9ff}.trailStats b:nth-child(4){color:#d9b8ff}
+@media(min-height:531px){
+ #ui[data-mode=home] #foot .launchRow{flex-wrap:wrap}
+ #ui[data-mode=home] #foot .launchRow .gold{order:-1;flex:1 0 100%;font-size:20px!important;margin:0 0 7px;padding:12px 3px}
+}
+@media(min-width:900px) and (min-aspect-ratio:13/10){
+ #ui[data-mode=rangeWin]{justify-content:flex-start;align-items:center;padding:12px 12px 12px 7vw}
+ #ui[data-mode=rangeWin] .panel{max-height:96%}
+}
 </style>
-<link href="village.css?v=45" rel="stylesheet"><link href="town.css?v=45" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
-<script src="trail-squirrel.js?v=45"></script><script src="scenery.js?v=45"></script><script src="friends.js?v=45"></script><script src="workshop.js?v=45"></script><script src="village.js?v=45"></script><script src="landmarks.js?v=45"></script><script src="seorak.js?v=45"></script><script src="town.js?v=45"></script><script src="halla.js?v=45"></script><script src="jiri.js?v=45"></script><script src="wolchul.js?v=45"></script><link rel="stylesheet" href="journal.css?v=45"><script src="decor.js?v=45"></script><script src="journal.js?v=45"></script><script src="weather.js?v=45"></script><link rel="stylesheet" href="trek.css?v=45"><script src="trek.js?v=45"></script><script src="ridge.js?v=45"></script><link rel="stylesheet" href="boss.css?v=45"><script src="boss.js?v=45"></script><link rel="stylesheet" href="quests.css?v=45"><script src="quests.js?v=45"></script><link rel="stylesheet" href="kit.css?v=45"><script src="kit.js?v=45"></script><script src="camp.js?v=45"></script><link rel="stylesheet" href="explore.css?v=45"><script src="explore.js?v=45"></script><script src="langtown.js?v=45"></script><script src="langextra.js?v=45"></script><script src="langmain.js?v=45"></script><script src="locale.js?v=45"></script><script src="relay.js?v=45"></script><link rel="stylesheet" href="expedition.css?v=45"><script src="atlas.js?v=45"></script><script src="expedition.js?v=45"></script><script src="moves.js?v=45"></script><script src="lookouts.js?v=45"></script><link rel="stylesheet" href="lantern.css?v=45"><script src="passage.js?v=45"></script><script src="passage-seeds.js?v=45"></script><script src="lantern.js?v=45"></script><script src="range.js?v=45"></script><script src="range-art.js?v=45"></script><script src="traverse.js?v=45"></script><link rel="stylesheet" href="outfit.css?v=45"><script src="outfit.js?v=45"></script><script src="game.js?v=45"></script>
+<link href="village.css?v=46" rel="stylesheet"><link href="town.css?v=46" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
+<script src="trail-squirrel.js?v=46"></script><script src="scenery.js?v=46"></script><script src="friends.js?v=46"></script><script src="workshop.js?v=46"></script><script src="village.js?v=46"></script><script src="landmarks.js?v=46"></script><script src="seorak.js?v=46"></script><script src="town.js?v=46"></script><script src="halla.js?v=46"></script><script src="jiri.js?v=46"></script><script src="wolchul.js?v=46"></script><link rel="stylesheet" href="journal.css?v=46"><script src="decor.js?v=46"></script><script src="journal.js?v=46"></script><script src="weather.js?v=46"></script><link rel="stylesheet" href="trek.css?v=46"><script src="trek.js?v=46"></script><script src="ridge.js?v=46"></script><link rel="stylesheet" href="boss.css?v=46"><script src="boss.js?v=46"></script><link rel="stylesheet" href="quests.css?v=46"><script src="quests.js?v=46"></script><link rel="stylesheet" href="kit.css?v=46"><script src="kit.js?v=46"></script><script src="camp.js?v=46"></script><link rel="stylesheet" href="explore.css?v=46"><script src="explore.js?v=46"></script><script src="langtown.js?v=46"></script><script src="langextra.js?v=46"></script><script src="langmain.js?v=46"></script><script src="locale.js?v=46"></script><script src="relay.js?v=46"></script><link rel="stylesheet" href="expedition.css?v=46"><script src="atlas.js?v=46"></script><script src="expedition.js?v=46"></script><script src="moves.js?v=46"></script><script src="lookouts.js?v=46"></script><link rel="stylesheet" href="lantern.css?v=46"><script src="passage.js?v=46"></script><script src="passage-seeds.js?v=46"></script><script src="lantern.js?v=46"></script><script src="range.js?v=46"></script><script src="range-art.js?v=46"></script><script src="range-fx.js?v=46"></script><script src="traverse.js?v=46"></script><link rel="stylesheet" href="outfit.css?v=46"><script src="outfit.js?v=46"></script><script src="game.js?v=46"></script>
 </html>

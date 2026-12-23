@@ -2,8 +2,13 @@
 const {chromium}=require('playwright-core');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
-require('./passage.cjs');
-require('./range.cjs');
+// Rule simulations run beside the browser pages, each in its own process.
+const {spawn}=require('node:child_process');
+const rules=['passage.cjs','range.cjs'].map(f=>new Promise((ok,no)=>{
+ let out='';const p=spawn(process.execPath,[path.join(__dirname,f)]);
+ p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);
+ p.on('close',code=>{console.log(f+'\n'+out.trim());code?no(Error(f+' failed')):ok()})
+}));
 const root=path.resolve(__dirname,'../sanhaeng2');
 const server=http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html';
@@ -16,8 +21,11 @@ async function main(){
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
    const base='http://127.0.0.1:'+server.address().port+'/';
-   for(const file of ['outfit-test.html','range-test.html','lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide']){
-     const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:!file.includes('desktop')});
+   const queue=['outfit-test.html','range-test.html','lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide'];
+   // A private profile per page keeps saves apart, so four can run at once.
+   const check=async file=>{
+     const context=await browser.newContext({viewport:{width:1280,height:800},hasTouch:!file.includes('desktop')});
+     const page=await context.newPage();
      const errors=[];
      page.on('pageerror',e=>errors.push(e.message));
      await page.goto(base+file);
@@ -34,8 +42,10 @@ async function main(){
      }else if(file.startsWith('test.'))assert.match(result,/ending.*after.*practice4/);
      else assert.match(result,/^PASS/);
      console.log('PASS',file,result.slice(0,96));
-     await page.close()
-   }
+     await context.close()
+   };
+   await Promise.all([...Array(4)].map(async()=>{while(queue.length)await check(queue.shift())}));
+   await Promise.all(rules)
  }finally{await browser.close()}
 }
 server.listen(0,'127.0.0.1',()=>main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close()));

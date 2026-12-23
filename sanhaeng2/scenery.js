@@ -35,8 +35,8 @@ const RidgeArt=(()=>{
  }
  function rock(x,y,w,i,b={}){
    const tall=i===0,m=Math.round(w/2),h=tall?280:35;
-   const p=b.crack?['#ffe08c','#ff7340','#c83835','#80253b']:b.moving?['#e6ffff','#54ebdb','#158293','#19536b']:b.moss?['#dcffb4','#76d07e','#328d64','#205452']:b.heath?['#ffe1e9','#fa75b9','#bc3f85','#534069']:b.basalt?['#ffe36b','#bdc33b','#448b64','#254747']:b.snow?['#ffffff','#c5edff','#79accd','#43557d']:b.maple?['#fff5a0','#ffac39','#c35425','#943239']:['#ffff9e','#c3df48','#64a638','#306544'];
-   const zone=typeof run!=='undefined'&&run?.wol?'moon':b.basalt||b.heath?'lava':b.moss?'forest':b.snow?'ice':b.maple?'amber':'granite';
+   const p=b.tones||(b.crack?['#ffe08c','#ff7340','#c83835','#80253b']:b.moving?['#e6ffff','#54ebdb','#158293','#19536b']:b.moss?['#dcffb4','#76d07e','#328d64','#205452']:b.heath?['#ffe1e9','#fa75b9','#bc3f85','#534069']:b.basalt?['#ffe36b','#bdc33b','#448b64','#254747']:b.snow?['#ffffff','#c5edff','#79accd','#43557d']:b.maple?['#fff5a0','#ffac39','#c35425','#943239']:['#ffff9e','#c3df48','#64a638','#306544']);
+   const zone=b.zone||(typeof run!=='undefined'&&run?.wol?'moon':b.basalt||b.heath?'lava':b.moss?'forest':b.snow?'ice':b.maple?'amber':'granite');
    const stone={
      moon:['#373054','#56517d','#8888b2','#c3c6ea','#f3deff'],
      lava:['#292941','#414057','#625e71','#98867f','#d3b197'],
