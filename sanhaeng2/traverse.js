@@ -43,6 +43,12 @@ const Traverse=(()=>{
      ui.innerHTML=panel(title()+'　'+total()+'/50',T('퍼즐 없는 산행 · 산마다 10개 코스','No puzzles · 10 trails per range','纯登山 · 每座山10条路线'),
        ...names.map((n,i)=>card((count(i)===10?'★ ':'')+local(n)+'　'+count(i)+'/10<small>'+local(zones[i][0])+'　'+(d.trips[i]?T('이어서','Resume','继续')+' '+d.trips[i].i+'/96':local(zones[i][3]))+'</small>','rangeK'+i,i===k)),
        total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):'',Outfit.link(),card(T('홈','Home','首页'),'home'));
+     names.forEach((_,i)=>{
+       const button=ui.querySelector('[data-id="rangeK'+i+'"]');
+       const label=document.createElement('span');
+       label.innerHTML=button.innerHTML;button.classList.add('panorama');
+       button.replaceChildren(RangeArt.postcard(i),label)
+     })
    }else if(name==='rangeList'){
      const trip=d.trips[k],done=count(k);
      ui.innerHTML=panel(local(names[k]),local(guide[k])+'<small>'+T('화면 또는 스페이스 · 24칸마다 쉼터','Tap or Space · Camp every 24','点击或空格 · 每24步休息')+'</small>',

@@ -74,6 +74,22 @@ function ping(n,d=.22,v=.055,delay=0){
 }
 function music(){
  if(now<beat||!ac||!save.sound)return;
+ if(mode==='rangePause')return;
+ if(mode==='rangePlay'){
+   const game=Traverse.game,{k,i}=game.a;
+   const notes=[
+     [79,0,86,0,83,81,0,0,76,0,79,0,74,0,0,0],
+     [72,76,0,79,0,74,76,0,69,72,74,0,67,0,0,0],
+     [69,0,72,76,0,79,76,0,74,0,69,72,0,67,0,0],
+     [76,79,81,0,84,0,83,79,76,0,74,0,72,0,0,0],
+     [74,0,81,86,0,83,81,0,78,79,0,74,0,69,0,0]
+   ][k];
+   beat=now+[.49,.54,.38,.45,.41][k]*(game.wild()?.83:1);
+   const j=seq++%16,shift=[0,2,-3,5][Math.floor(i/24)]||0;
+   if(j%4===0)ping(notes[0]-24+shift+(j===8?7:0),1,.022);
+   if(notes[j]&&(seq%64<48||game.wild()))ping(notes[j]+shift,.55,.016);
+   return
+ }
  beat=now+(mode==='play'?.36:.49);
  const i=seq++%16,root=mode==='play'&&run.night?-5:mode==='play'&&run.i>=24?5:0;
  if(i%4===0)ping([48,45,41,43][i/4]+root,1,.032);

@@ -25,6 +25,12 @@ const RangeArt=(()=>{
    const sx=w*(route%2?.74:.24),sy=h*(.23+.03*zone);
    for(let i=4;i>0;i--)disc(sx,sy,15+i*5,'#fff6b111');
    disc(sx,sy,16,night?'#fff8da':'#fff3b1');
+   if(k===0||k===4){
+     for(let x=0;x<w;x++){
+       const y=h*(.21+.07*Math.sin(x*.046+zone)+.03*Math.sin(x*.092));
+       for(let j=0;j<6;j++)rect(x,y-j*3,1,4,(k===0?'#7affe7':'#e6abff')+['48','38','27','19','10','08'][j])
+     }
+   }
    if(night)for(let i=0;i<120;i++)rect(rand()*w,rand()*h*.47,1,1,'#fffdee99');
    for(let i=0;i<w/7;i++){
      const x=rand()*w,y=rand()*h*.34+h*.11;
@@ -78,7 +84,20 @@ const RangeArt=(()=>{
        pine(x,y+4,14,false)
      }
    }
+   // A suspended footbridge between the spires, and a cedar pavilion mirrored in the lake.
+   if(k===2){
+     for(let i=0;i<w;i++){
+       const y=h*(.48-zone*.037)+Math.sin(Math.PI*i/w)*16;
+       rect(i,y,1,3,pal[6]);rect(i,y-7,1,1,pal[5]);
+       if(i%7===0)rect(i,y-7,1,9,pal[6])
+     }
+   }
    if(k===3){
+     const u=w*(zone%2?.2:.76),v=h*.69;
+     for(let j=-12;j<=12;j+=6)rect(u+j,v-18,3,18,'#642535');
+     rect(u-16,v-6,32,3,'#ff994b');
+     for(let j=-20;j<=20;j++)rect(u+j,v-26+Math.abs(j)*.45-(Math.abs(j)>16?3:0),1,5,'#191d39');
+     rect(u-1,v-31,2,6,'#ffd679');
      for(let i=0;i<w/5;i++)maple(rand()*w,h*.69,10+rand()*21);
      const y=Math.floor(h*.69);
      for(let i=0;i<h-y;i++){
@@ -99,7 +118,7 @@ const RangeArt=(()=>{
      }
    }
    if(k===1){
-     const x=w*.19,y=h*.56;
+     const x=w*(zone%2?.19:.72),y=h*.56;
      rect(x-24,y,48,17,'#812f24');
      for(let i=-18;i<20;i+=9)rect(x+i,y+2,6,13,'#ffdf85');
      for(let i=-30;i<=30;i++)rect(x+i,y-12+Math.abs(i)*.35-(Math.abs(i)>24?4:0),1,7,'#182d45');
@@ -169,5 +188,11 @@ const RangeArt=(()=>{
    if(b.friend&&active)drawFriend(c,['hare','tit','bear','fox','owl'][k],x,y-24,39,t,1);
    if(b.rest&&b.i){box(x-42,y-47,4,45,ink);box(x-38,y-47,23,15,'#ff654c');box(x-34,y-43,6,6,'#fff9cc')}
  }
- return {scene,platform}
+ function postcard(k){
+   const img=make(k,180,133,0,1);
+   const tile=document.createElement('canvas');tile.width=160;tile.height=42;
+   tile.getContext('2d').drawImage(img,k===1?0:20,k===1?43:k===3?56:27,160,42,0,0,160,42);
+   tile.setAttribute('aria-hidden','true');return tile
+ }
+ return {scene,platform,postcard}
 })();
