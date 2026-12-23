@@ -50,3 +50,10 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
  #ui .panel>h2{font-size:15px;margin-bottom:4px;padding:2px 18px 3px}
  #ui .panel button:not(.panorama):not(.heroGrid *):not(.maze *):not(.trekGrid *):not(.summitGrid *):not(.atlasGrid *):not(.ltGrid *){margin-top:3px;margin-bottom:3px;padding-top:4px;padding-bottom:4px}
 }
+/* Walking pads, one under each thumb. */
+#pads{position:fixed;left:0;right:0;bottom:calc(max(23px,env(safe-area-inset-bottom)) + 50px);display:flex;justify-content:space-between;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));max-width:760px;margin:auto;pointer-events:none;z-index:2}
+#pads[hidden]{display:none}
+#pads button{width:68px;height:62px;min-height:0;padding:0;border:5px solid transparent;border-bottom-width:8px;border-image:var(--key) 4 4 6/5px 5px 8px stretch;border-radius:0;background:#18394dc8;background-clip:padding-box;box-shadow:none;color:#ffe49a;touch-action:none}
+#pads button.on{background-color:#2d6a78;transform:translateY(3px)}
+#pads svg{width:30px;height:30px;display:block;margin:auto;pointer-events:none}
+@media(max-height:530px){#pads{bottom:14px;max-width:none}#pads button{width:62px;height:54px}}

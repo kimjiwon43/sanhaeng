@@ -47,7 +47,7 @@ const Traverse=(()=>{
  const plain=()=>g.a.edition>=51&&(g.a.r>=3||g.has('veil'));
  const covered=()=>{if(!g.has('veil')||g.state==='fall')return false;if(g.state==='flight')return g.f/g.duration()<.7;
    if(k>=2&&g.state==='ready')return false;const u=g.t;return k===1?u%1.7>.75:u>.55};
- let k=0,g=null,input=null,banner='',until=0,stamp=false,award=false;
+ let k=0,g=null,input=null,restAt=-9,banner='',until=0,stamp=false,award=false;
  const busy=()=>mode==='rangePlay';
  const step=143,world=i=>-i*step;
  const active=()=>mode.startsWith('range');
@@ -140,13 +140,16 @@ const Traverse=(()=>{
  }
  function tick(dt){
    const a=g.a,seals=a.seals||0,hits=a.detour?.hits,streak=a.streak,ropes=a.ropes,spot=g.end,ledge=g.landing,stars=a.stars,friends=a.friends,rings=a.rings||0,fell=g.state;
+   g.walk(Walk.dir(),dt);
    const event=g.tick(dt);if(!event)return;
-   if(event==='retry'){input=null;return}
+   if(event==='nut'){save.nuts++;ping(88,.2);ping(95,.2,.04,.06);RangeFx.pop(T('도토리','Acorn','橡果')+' +1',g.from,world(a.i)-70,'#ffd98a',15);store();return}
+   if(event==='retry'){input=null;restAt=now;return}
    if(event==='return'){input=null;ping(53,.4);screen('rangePlay');RangeFx.reset();RangeFx.heading(T('쉼터에서 다시','Back at camp','从营地再出发'),a.i+'/96 · ♥ 3');store();return}
    if(g.state==='fall'){
-     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
+     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울!','Pinecone!','松果！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
    }
   
+   restAt=now;
    RangeFx.land(k,g.from+clamp(spot-ledge,-60,60),world(a.i),{precise:a.streak>streak,streak:a.streak,star:a.stars>stars,friend:a.friends>friends,ring:(a.rings||0)>rings,label:T('정중앙','Perfect','完美')});
    if(a.ropes>ropes)RangeFx.pop('◈ +1',g.from,world(a.i)-104,'#8fe9ff',16);
    const f=Outfit.field();
@@ -192,6 +195,15 @@ const Traverse=(()=>{
    if(id!==barKey){barKey=id;barEnd=(ui.querySelector('#bar')?.getBoundingClientRect().bottom||60)/S}
    return Math.max(barEnd+5,H*.108)
  }
+ function nut(x,y){box(x-7,y-13,14,14,ink);box(x-5,y-7,10,6,'#e08b35');box(x-3,y-2,6,2,'#ffbb44');box(x-6,y-12,12,5,'#8a4d2a');box(x-1,y-15,3,3,ink);box(x-3,y-6,2,3,'#fff087')}
+ function manner(a,pace){
+   if(g.rain&&Math.abs(g.off-g.rain.x)<24&&g.rain.t>.5&&g.rain.t<g.rain.long)return pace?'walk':'scared';
+   if(pace)return Math.abs(g.off)>=g.levels[a.i].width/2-7?'edge':'walk';
+   const t=now-restAt;
+   if(a.assist&&t<1.4)return 'sad';if(a.streak&&t<.8)return 'proud';
+   if(k===0&&g.next().danger&&g.meter().u>1.5)return 'scared';
+   return TrailSquirrel.habit(t,a.i)
+ }
  function render(){
    const inTrip=['rangePlay','rangeCamp','rangePause','rangeWin'].includes(mode);
    const a=inTrip?g.a:null;
@@ -221,7 +233,6 @@ const Traverse=(()=>{
    const [jx,jy]=RangeFx.shake(),sink=RangeFx.dip();
    c.save();c.translate(W/2+Math.round(jx),Math.round(jy));
    box(-W/2-9,-9,W+18,H+18,'#07183714');
-   if(a.r===3)for(let j=0;j<10;j++)box(-W/2,H*.22+j*10,W,20,'#e1f6ff22');
    if(a.r===6){
      for(let i=0;i<18;i++){
        const d=i%2?1:-1;
@@ -237,6 +248,10 @@ const Traverse=(()=>{
      if(j===1&&k===1){box(x-32,v-105,3,104,ink);box(x+30,v-105,3,104,ink)}
      RangeArt.platform(k,x,j?v:v+sink,l.width,l,j===1,now)
    }
+   const home=g.levels[a.i];
+   if(home.nut&&a.eaten!==a.i&&!flight)nut(home.x+home.nut*(home.width/2-14),base+sink-6);
+   if(g.rain&&!flight&&!fall)Walk.falling(home.x+g.rain.x,base+sink,Math.min(1,g.rain.t/g.rain.long),Math.max(0,(g.rain.t-g.rain.long)/.3));
+   for(let j=2;j<4;j++){const l=g.levels[a.i+j-1];if(l?.nut&&!(j===2&&covered()))nut((j===2?target:l.x)+l.nut*(l.width/2-14),base-(j-1)*step-6)}
    let x=g.from,v=base;
    if(g.has('chase')&&a.assist<2&&!flight&&!fall){
      const used=clamp(k>=2&&g.state==='ready'?g.idle/g.wait():m.u/g.limit(),0,1);
@@ -297,7 +312,7 @@ const Traverse=(()=>{
      v=base-step*u-270*u*(1-u)-liftHeight*(1-u)
    }
    if(fall){v+=g.f*g.f*455;x+=dir*g.f*31}
-   face=dir;
+   const pace=!flight&&!fall&&g.state==='ready'&&g.live?Walk.dir():0;face=pace||dir;
    const standing=!flight&&!fall&&!['hold','boost'].includes(g.state),settle=RangeFx.landing(),[wide,tall]=fall?[1,1]:RangeFx.pose(u,flight);
    if(flight)for(let j=1;j<7;j++){
      // Ribbon that brightens with the precision streak.
@@ -306,7 +321,7 @@ const Traverse=(()=>{
    }
    if(standing)box(x-20,v+sink-4,40,4,'#1b203a66');
    c.save();c.translate(Math.round(x),Math.round(v-4+(standing?sink:0)));c.scale(wide,tall);
-   squirrel(0,0,55,flight?'jump':fall?'hurt':g.state==='hold'?'glide':settle<1?'land':'idle',fall?g.f*2:0,flight?u:settle);
+   squirrel(0,0,55,...(flight?airborne({x:g.from,end:g.end},u,a.streak):[fall?'hurt':g.state==='hold'?(k===2?'run':'glide'):g.state==='boost'?'leap':settle<1?'land':manner(a,pace),fall?g.f*2:0,settle]));
    c.restore();
    RangeFx.world(base+world(-a.i));
    if(flight&&g.spark)for(let j=0;j<12;j++){
@@ -324,8 +339,9 @@ const Traverse=(()=>{
    if(k===0&&b.danger&&!flight&&!fall&&a.assist<2){
      text(T('눈사태','Avalanche','雪崩'),0,base+78,15,'#ffd0a8');
      for(let j=0;j<24;j++){
-       const w=j*19%W-W/2,h=H-110*clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1)+Math.sin(j+now*3)*15;
-       box(w,h,21,H-h,'#b1daeb');box(w,h,20,8,'#fff');
+       // Snow creeps along both sides only; the trail and the hiker stay clear.
+       const q=clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1),s=j%2?1:-1,n=j>>1,w=s*(W/2-4-n*7),h=H-(150-n*12)*q+Math.sin(j+now*4)*4;
+       if(h<H){box(w-5,h,10,H-h,'#b1daebd0');box(w-5,h,10,5,'#ffffff')}
      }
    }
    RangeFx.overlay();
@@ -338,5 +354,5 @@ const Traverse=(()=>{
    }
    c.restore()
  }
- return {statTop,active,busy,screen,link,act,back,tick,pause,down,up,render,get game(){return g}}
+ return {walking:()=>busy()&&!!g?.live,statTop,active,busy,screen,link,act,back,tick,pause,down,up,render,get game(){return g}}
 })();

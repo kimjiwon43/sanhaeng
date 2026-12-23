@@ -1,7 +1,7 @@
 // Five Ranges stretches: a well-timed press lands, a careless one falls; hearts, camp return, old trips. node qa/twists.cjs [outdir] [url]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build51/twists'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build52/twists'),url=process.argv[3];fs.mkdirSync(out,{recursive:true});
 (async()=>{
  const srv=url?null:await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome',args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  const open=async(w,h,lang='ko')=>{

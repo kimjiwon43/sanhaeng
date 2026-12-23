@@ -65,10 +65,10 @@ const RangeFx=(()=>{
    const d=now-hurt;
    if(d<.32){c.globalAlpha=(1-d/.32)*.5;const g=c.createRadialGradient(0,H/2,H*.22,0,H/2,H*.72);g.addColorStop(0,'#ff3a2a00');g.addColorStop(1,'#ff3a2a');c.fillStyle=g;c.fillRect(-W/2,0,W,H);c.globalAlpha=1}
    const t=now-titleAt;if(t>feel.title)return;
-   const show=clamp(t/.28,0,1)*clamp((feel.title-t)/.4,0,1),y=H*.335,wide=Math.min(W,440)*show;
+   const show=clamp(t/.28,0,1)*clamp((feel.title-t)/.4,0,1),y=H*.2,wide=Math.min(W-60,250)*show; // between two rows, clear of the next ledges
    c.globalAlpha=show;
-   box(-wide/2,y-34,wide,68,'#0b1e33e0');box(-wide/2,y-34,wide,3,'#ffd77a');box(-wide/2,y+31,wide,3,'#ffd77a');
-   text(title,0,y+2,26,'#ffe48a',5);text(sub,0,y+22,13,'#bff3e0',3);c.globalAlpha=1
+   box(-wide/2,y-22,wide,46,'#0d2a40d8');box(-wide/2,y-22,wide,2,'#ffd77a');box(-wide/2,y+22,wide,2,'#ffd77a');
+   text(title,0,y+1,18,'#ffe48a',4);text(sub,0,y+16,11,'#bff3e0',3);c.globalAlpha=1
  }
  function sparks(){
    // Summit fireworks.

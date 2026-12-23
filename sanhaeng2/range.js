@@ -14,8 +14,9 @@ const RangeEngine=(()=>{
  // slim: small ledge · gale: uneven wind
  const twists=['fast','float','veil','chase','slim','gale'];
  const feel={width:[.84,.62,1.02,.68,.92],span:[.9,.66,1,.72,.93], // each move has its own natural speed
-  fast:.78,slim:.76,drift:[20,32],gale:.1,once:1.62,wait:1.5};
- function season(levels,k,r){
+  fast:.78,slim:.76,drift:[20,32],gale:.1,tight:[.8,.89],pace:138,hit:20,once:1.62,wait:1.5};
+ // `live` marks trails begun from edition 52: tighter, with pinecones and acorns on the ledge itself.
+ function season(levels,k,r,live){
    let seed=99991+k*7919+r*104729;
    const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
    let bag=[],last='';
@@ -45,10 +46,17 @@ const RangeEngine=(()=>{
        }
      }
    }
+   if(live)for(const b of levels){
+     if(b.rest||!b.i)continue;
+     if(!b.fork&&!(b.i%24>12&&b.i%24<=18))b.width=Math.max(k===3?44:38,Math.round(b.width*(feel.tight[0]+.012*r)));b.span*=feel.tight[1]+.008*r;
+     const roll=rand(),after=levels[b.i+1];
+     if(r>0&&roll<.16+.035*r&&after?.twist!=='chase'&&after?.extra!=='chase'){b.cone=true;b.width=Math.max(74,b.width)}
+     else if(roll>.84){b.nut=roll>.92?1:-1;b.width=Math.max(56,b.width)}
+   }
    return levels
  }
  const has=(b,t)=>b?.twist===t||b?.extra===t;
- function course(k,r,modern=true,twisted=false){
+ function course(k,r,modern=true,twisted=false,live=false){
    let seed=1234567+8753*k+23453*r;
    const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
    const levels=Array.from({length:length+1},(_,i)=>{
@@ -73,21 +81,21 @@ const RangeEngine=(()=>{
      return {i,x,width,span,dir:x>0?1:-1,gust,danger,rest,bonus,friend,phase,
        fork:modern&&i%24===12,spring,shard:rand()>.5?1:-1}
    });
-   return twisted?season(levels,k,r):levels
+   return twisted?season(levels,k,r,live):levels
  }
  function fresh(k,r){
-   return {edition:51,hp:3,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:2,assist:0,time:0}
+   return {edition:52,hp:3,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:2,assist:0,time:0}
  }
  function create(a){
-   const modern=a.edition>=51,levels=course(a.k,a.r,a.edition>=45,modern),k=a.k;
+   const modern=a.edition>=51,levels=course(a.k,a.r,a.edition>=45,modern,a.edition>=52),k=a.k,live=a.edition>=52;
    if(modern)a.camped??=snap();
-   let spark=false,pressing=false,caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1,idle=0;
+   let spark=false,pressing=false,caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1,idle=0,off=0,rain=null;
    function snap(){const {i,score,stars,friends,rings=0,seals=0}=a;return {i,score,stars,friends,rings,seals}}
    const next=()=>levels[a.i+1],wear=id=>a.outfit?.includes(id);
    const wild=()=>a.detour&&a.i<a.detour.end;
    const side=()=>((a.i+a.r)%2?1:-1);
    function radius(){
-     return next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+(modern?Math.min(20,a.assist*4):Math.min(18,a.assist*6))+(a.perk===1?6:0)
+     return next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+(modern?Math.min(live?14:20,a.assist*(live?3:4)):Math.min(18,a.assist*6))+(a.perk===1?6:0)
    }
    function meter(){
      const b=next(),u=time*speed/b.span;
@@ -110,7 +118,7 @@ const RangeEngine=(()=>{
      return {path,goal,ok,rock,offset,u,prize}
    }
    function reset(){
-     spark=pressing=caught=false;time=flight=idle=0;held=false;from=end=landing=levels[a.i].x;
+     spark=pressing=caught=false;time=flight=idle=0;held=false;rain=null;from=end=landing=levels[a.i].x+off;
      state=a.i===length?'done':'ready';
      speed=(wild()&&k===0?1.17:1)*(a.perk===2?.85:1)*(a.assist>=(modern?3:2)?.85:1)
    }
@@ -134,6 +142,23 @@ const RangeEngine=(()=>{
    function up(){
      pressing=false;held=false;if(state==='hold')commit()
    }
+   // On the ledge: a stroll, a shower of pinecones, an acorn left at one end.
+   function stand(){return levels[a.i].width/2-6}
+   function walk(dir,dt){
+     if(!live||state!=='ready'||!dir)return false;
+     off=clamp(off+dir*feel.pace*dt,-stand(),stand());from=levels[a.i].x+off;return true
+   }
+   // Pinecones aim at where the hiker stood. The first one leaves time for the first pass.
+   function shower(dt){
+     const b=levels[a.i];if(!live)return '';
+     if(b.nut&&a.eaten!==a.i&&Math.abs(off-b.nut*(b.width/2-14))<9){a.eaten=a.i;a.nuts=(a.nuts||0)+1;a.score+=50;return 'nut'}
+     if(!b.cone)return '';
+     rain??={x:off,t:0,long:Math.max(1.75,next().span/speed*1.4)};
+     const was=rain.t;rain.t+=dt;
+     if(was<rain.long&&rain.t>=rain.long&&Math.abs(off-rain.x)<feel.hit)return 'cone';
+     if(rain.t>=rain.long+.3)rain={x:off,t:0,long:Math.max(1.05,1.5-a.r*.04)};
+     return ''
+   }
    function commit(){
      const m=meter();spark=!!m.prize;end=m.path;landing=m.goal;state='flight';flight=0;held=false;
      reason=m.rock?'rock':m.ok?'':'miss'
@@ -145,9 +170,9 @@ const RangeEngine=(()=>{
        flight+=dt;if(flight>=.47){
          if(modern&&a.hp<=0){
            // Out of hearts: back to the last camp with what was earned up to there.
-           Object.assign(a,a.camped,{hp:3,ropes:2,assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;reset();return 'return'
+           Object.assign(a,a.camped,{hp:3,ropes:2,assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;off=0;reset();return 'return'
          }
-         reset();return 'retry'}return
+         off=0;reset();return 'retry'}return
      }
      if(state==='flight'){
        flight+=dt;
@@ -186,9 +211,10 @@ const RangeEngine=(()=>{
          }
        }
        if(modern&&b.rest&&a.i%24===0&&a.i<length){a.hp=3;a.ropes=Math.max(2,a.ropes);a.camped=snap()}
-       const ring=caught;reset();
+       const ring=caught;off=live?clamp(end-landing,-stand(),stand()):0;reset();
        return state==='done'?'summit':b.rest?(a.i%24===0?'camp':special||'pass'):ring?'ring':pet?'friend':star?'star':special|| (precise?'perfect':'land')
      }
+     if(state==='ready'){const e=shower(dt);if(e==='cone')return fail('cone');if(e)return e}
      if(state==='ready'&&k>=2){idle+=dt;if(has(next(),'chase')&&idle>feel.wait&&a.assist<2)return fail('slide');return}
      time+=dt;
      const u=time*speed/next().span;
@@ -204,7 +230,7 @@ const RangeEngine=(()=>{
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}
    reset();
    return {a,levels,next,reset,tick,meter,down,up,radius,duration,
-    catchRing,wild,side,has:t=>modern&&state!=='done'&&has(next(),t),limit:()=>feel.once,wait:()=>feel.wait,get idle(){return idle},get spark(){return spark||k===4&&pressing},get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
+    catchRing,walk,live,get rain(){return rain},get off(){return off},wild,side,has:t=>modern&&state!=='done'&&has(next(),t),limit:()=>feel.once,wait:()=>feel.wait,get idle(){return idle},get spark(){return spark||k===4&&pressing},get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
     get from(){return from},get end(){return end},get landing(){return landing}}
  }
  return {course,create,fresh,length,twists,feel}

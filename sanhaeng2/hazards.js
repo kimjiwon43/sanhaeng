@@ -1,39 +1,42 @@
 'use strict';
 // What each stretch of a base hike asks of the player. Every kind needs a different decision:
+// drop: step aside · slip: walk against the slide (both in walk.js)
 // rock: when · run: how fast · swing: how far ahead · mist: from memory · fake: which one.
 // On the last ridge of later peaks a second decision joins in: rocks also fall on swings and false ledges.
-// `level` is the peak's place in the order, two higher on the steep trail.
+// `level` is the peak's place in the order, two higher on the steep trail, and up to three higher after wins there.
  // A ledge carries its kind in `hz` (and `rock`), so an unfinished hike keeps it and older saves stay as they were.
 const Hazard=(()=>{
  const T=(...s)=>Relay.say(...s);
  // Test pages check the older rules with fixed inputs, so they climb without hazards.
  const on=location.search!=='?qa';
  const tune={
-  pool:[['rock','run','swing'],['run','fake','rock'],['mist','swing','rock','run'],['fake','mist','run','rock','swing'],['mist','rock','fake','swing','run'],['rock','fake','mist','swing','run'],['rock','fake','mist','swing','run']],
-  rock:[2.5,2.35,2.2,2.05,1.95,1.8,1.7], // seconds between falls
+  pool:[['rock','drop','run','swing'],['slip','fake','rock','run'],['mist','drop','swing','slip','run'],['slip','fake','mist','drop','rock','swing'],['drop','mist','fake','slip','swing','run'],['drop','fake','slip','mist','swing','run'],['drop','fake','slip','mist','swing','run']],
+  rock:[2.3,2.1,2,1.9,1.8,1.7,1.6], // seconds between falls
   hit:[.4,.8],                        // part of a fall that strikes a hiker who lands
   run:[1.5,1.4,1.32,1.26,1.2,1.1,1],     // seconds a brittle ledge holds
-  sway:[66,72,76,80,84,90,96],pace:1.9,       // swing width and speed
-  look:[.95,.85,.75,.7,.65,.55,.45],gap:2.5,    // how long the mist stays open
+  sway:[66,72,76,80,84,90,96],pace:2.1,       // swing width and speed
+  look:[.95,.85,.75,.7,.65,.55,.45],gap:2.5,    // how long a vanishing ledge shows
   tell:[1.1,1.3,1.5,1.6,1.8,2.1,2.4],         // seconds between trembles of a false ledge
-  both:[0,.35,.5,.5,.8,1,1],              // share of ridge ledges with rocks as well
-  tide:[.33,.38,.42,.46,.5,.56,.6],lead:4.5   // cloud sea, in ledges per second
+  both:[.25,.5,.6,.6,.8,1,1],              // share of ridge ledges with rocks as well
+  tide:[.36,.41,.45,.49,.53,.6,.65],lead:4.2   // cloud sea, in ledges per second
  };
  const names={
   rock:[['낙석 구간','Rockfall','落石区'],['! 표시가 사라지면 점프','Jump when the ! clears','“!”消失后再跳']],
   run:[['무너지는 길','Crumbling run','崩塌之路'],['멈추지 말고 계속 점프!','Keep jumping, don\'t stop!','别停，连续跳！']],
   swing:[['그네 발판','Swinging ledges','秋千踏板'],['발판이 갈 곳을 미리 노려요','Aim where it is going','瞄准它要去的地方']],
-  mist:[['안개 구간','Blind mist','迷雾区'],['발판 자리를 기억해요','Remember the ledge','记住踏板的位置']],
+  drop:[['솔방울 비','Falling pinecones','松果雨'],['그림자가 생기면 걸어서 피해요','Walk clear of the shadow','看到影子就走开']],
+  slip:[['미끄러운 발판','Slippery ledges','滑溜踏板'],['미끄러지는 반대쪽으로 걸어요','Walk against the slide','逆着滑动方向走']],
+  mist:[['사라지는 발판','Vanishing ledges','消失的踏板'],['발판 자리를 기억해요','Remember the ledge','记住踏板的位置']],
   fake:[['가짜 발판','False ledges','假踏板'],['흔들리는 쪽이 가짜예요','The trembling one is false','会抖动的是假的']]
  };
- const level=()=>Math.min(6,(run.tough||0)+(run.steep?2:0));
+ const level=()=>Math.min(6,(run.tough||0)+(run.heat||0)+(run.steep?2:0));
  function plan(a){
    if(!on||a.sky||a.night||a.leg!=null)return;
    let seed=(a.layoutSeed^0x5bd1e995)>>>0;
    const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),top=topStep(a),p=Array(top+1).fill('');
    if(a.first){
      // One of each on the first mountain, after a dozen quiet ledges.
-     for(const [k,from,to] of [['rock',13,17],['run',19,23],['swing',26,30],['rock',32,34]])for(let i=from;i<=to;i++)p[i]=k;
+     for(const [k,from,to] of [['rock',13,16],['drop',18,21],['run',23,23],['swing',26,29],['drop',31,34]])for(let i=from;i<=to;i++)p[i]=k;
    }else{
      let bag=[],last='';
      for(let i=4;i<top;){
@@ -49,6 +52,12 @@ const Hazard=(()=>{
  const special=(a,i)=>gripAt(i)||lift(i)||Ridge.gate(a,i)||groveAt(i);
  function build(a,b,i){
    const k=a.plan?.[i];if(!k||i<4||i===12||i===24||i===topStep(a)||b.lookout)return;
+   if(k==='drop'||k==='slip'){
+     if(special(a,i)||b.fork||b.bridge)return;
+     b.hz=k;b.crack=b.moving=false;b.w=Math.max(b.w,k==='drop'?104:88);
+     // Rocks ahead make the hiker wait under the pinecones.
+     if(k==='drop'&&!special(a,i-1)&&a.plan[i-1]===k)b.rock=true;return
+   }
    if(k==='run'){
      if(special(a,i)||b.fork||b.bridge)return;
      b.hz=k;b.crack=true;b.moving=false;return
@@ -84,7 +93,8 @@ const Hazard=(()=>{
    if(b.hz==='swing')return pos(i,clock);
    if(b.hz==='mist'&&hidden(i))return keyboard+drift();
    if(b.hz==='fake')return Math.abs(b.x)*(keyboard<0?-1:1);
-   return arrival()
+   // Space aims at where the ledge is now; leading a moving one is the player's job.
+   return run.walk&&b.moving?pos(i,clock):arrival()
  }
  function trap(b,i){
    if(rocky(b)&&struck(i,fly.time))return 'rock';
@@ -101,27 +111,32 @@ const Hazard=(()=>{
    a.tide=a.i-4;return true
  }
  function landed(){
-   const a=run,k=here()||(a.levels[a.i].hz==='run'?'run':'');
+   const a=run,k=under()||here();
    if(!k||k===a.hazard)return;
    a.hazard=k;const n=names[k];RangeFx.heading(T(...n[0]),T(...n[1]))
  }
+ const under=()=>{const k=run.levels[run.i].hz;return ['run','drop','slip'].includes(k)?k:''};
+ const far=()=>T('멀어요! ◀ ▶ 로 발판 끝까지 걸어가요','Too far! Walk to the edge with ◀ ▶','太远了！用 ◀ ▶ 走到边缘');
  function hint(){
    if(!run.plan||grip()||lift())return '';
-   const k=run.levels[run.i].hz==='run'?'run':here();return k?T(...names[k][1]):''
+   if(run.first&&Walk.need())return far();
+   const k=under()||here();if(!k&&Walk.need()&&(save.walked||0)<14)return far();return k?T(...names[k][1]):''
  }
  const reason=k=>({rock:T('낙석에 맞았어요','Hit by a falling rock','被落石砸中'),fake:T('가짜 발판이었어요','That ledge was false','那是假踏板'),
-   tide:T('구름에 따라잡혔어요','The clouds caught you','被云海追上了'),slow:T('발판이 무너졌어요','The ledge crumbled','踏板塌了')})[k];
- // Round pixel puffs: a shaded base under a bright crown.
- function puff(x,y,r,alpha='f4'){
-   for(const [dy,k,col] of [[.62,.62,'#a9c3d2'],[.4,.92,'#c4d9e4'],[.05,1,'#e2eff5'],[-.35,.88,'#f3fafc'],[-.68,.55,'#ffffff']])box(x-r*k,y+dy*r-r*.2,2*r*k,r*.44,col+alpha)
- }
- // A bank wide and deep enough to cover a ledge anywhere on the row.
+   tide:T('구름에 따라잡혔어요','The clouds caught you','被云海追上了'),cone:T('솔방울에 맞았어요','Hit by a pinecone','被松果砸中'),slip:T('미끄러졌어요','You slid off','滑下去了'),short:T('너무 멀었어요','Too far to reach','距离太远'),slow:T('발판이 무너졌어요','The ledge crumbled','踏板塌了')})[k];
+ // A vanished ledge leaves only a few glints, so nothing ever covers the scenery or the hiker.
  function veil(i,y){
-   const drift=now*14*(i%2?1:-1);
-   for(let row=0;row<2;row++)for(let n=0;n<9;n++){
-     const span=W+120,u=((n*span/9+row*37+i*53+drift*(row?1:.6))%span+span)%span-span/2;
-     puff(u,y+(row?20:0)+Math.sin(now*1.2+n*1.9+row)*4,34+(n*7+i)%3*6)
+   const span=Math.min(W-60,330);
+   for(let n=0;n<7;n++){
+     const t=(now*.55+n*.37+i*.21)%1,u=(n*83+i*47)%span-span/2,s=t<.5?t*2:2-t*2,v=y+n%3*9-6-t*10;
+     c.globalAlpha=s*.8;box(u-1,v,2,2,'#ffffff');if(s>.7){box(u-4,v,8,1,'#dff6ff');box(u,v-3,1,8,'#dff6ff')}
    }
+   c.globalAlpha=1
+ }
+ // The ledge blinks out in a few quick steps instead of being covered.
+ function fade(i){
+   if(run.levels[i]?.hz!=='mist'||i!==run.i+1||fly)return 1;
+   const left=tune.look[level()]-(clock-run.land);return left<.3&&left>0&&Math.floor(left*20)%2?.35:1
  }
  function draw(a,b,i,x,y){
    // Ropes only on the ledge ahead, fading out above it.
@@ -153,10 +168,11 @@ const Hazard=(()=>{
  function tide(yp){
    const a=run;if(a.tide==null||a.first||a.i<4)return;
    const y=yp(a.tide)+18;if(y>H+40)return;
-   const g=c.createLinearGradient(0,y,0,y+150);g.addColorStop(0,'#e4f2f7d8');g.addColorStop(1,'#a9c8d8f2');
+   // Low cloud: a thin crest marks the danger line, with a light haze under it.
+   const g=c.createLinearGradient(0,y,0,H);g.addColorStop(0,'#d7f0fa70');g.addColorStop(1,'#6fa3bd90');
    c.fillStyle=g;c.fillRect(-W/2,y,W,H-y+10);
-for(let u=-W/2-20,j=0;u<W/2+60;u+=46,j++)puff(u+Math.sin(now*.9+j)*9,y+Math.sin(now*1.7+j*1.3)*5,36+j%3*7)
+   for(let u=-W/2;u<W/2;u+=6){const v=Math.round((Math.sin(u*.045+now*1.4)*5+Math.sin(u*.11-now*.9)*3)/2)*2;box(u,y+v-3,6,3,'#ffffffe0');box(u,y+v,6,4,'#cfeaf5b0')}
  }
  const lost=(a,k=course(a))=>Math.min(3,save.losses?.[k]||0);
- return {on,tune,plan,build,swing,struck,danger,hidden,here,blind,auto,trap,limit,tick,landed,hint,reason,veil,draw,tide,lost}
+ return {on,tune,plan,build,swing,struck,danger,hidden,here,blind,auto,trap,limit,tick,landed,hint,reason,level,fade,under,veil,draw,tide,lost}
 })();

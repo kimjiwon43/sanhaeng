@@ -14,6 +14,7 @@ function checkProfile(data){
  for(const field of ['nuts','hut','wins','best']){
    if(data[field]!=null&&!Number.isFinite(data[field]))throw Error(field)
  }
+ if(data.heat!=null&&(typeof data.heat!=='object'||Object.values(data.heat).some(v=>!Number.isInteger(v)||v<0||v>3)))throw Error('heat');
  if(data.outfit!=null&&!Outfit.validate(data.outfit))throw Error('outfit');
  if(data.traverse){
    const d=data.traverse;
@@ -47,6 +48,7 @@ try{
 Village.init();
 if(save.seorakWins>0||save.trip?.run?.seorak&&save.trip.run.i>3)save.liftLearned=true;
 if(typeof Skin!=="undefined")Skin.init();
+Walk.init();
 if(typeof Locale!=="undefined")Locale.init();
 function storageNotice(){
  const notice=document.getElementById?.('storage');
@@ -219,7 +221,7 @@ function screens(m){
    const metrics='<span class="trailStats"><b>'+height(a.i)+' m</b><b>♥ '+a.hp+'</b><b>'+Locale.tr('안전줄')+' × '+a.rope+'</b></span>';
    const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
    ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+' · '+Village.loadout(a)+metrics+'<span class="winMark">목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개</span>'+
-     '<small>'+Locale.tr('손을 떼면 점프해요. 공중에서 한 번 더 탭해 방향을 바꿔요.')+'</small>'+(touch?'':'<small class="keys">스페이스 자동 조준 · ← → 수동 조절</small>'),
+     '<small>'+Locale.tr('손을 떼면 점프해요. 공중에서 한 번 더 탭해 방향을 바꿔요.')+'</small>'+(a.walk?'<small class="keys">'+(touch?Relay.say('◀ ▶ 를 누르면 발판 위를 걸어요','Hold ◀ ▶ to walk on the ledge','按住 ◀ ▶ 在踏板上行走'):Relay.say('← → 걷기 · 스페이스 점프 · A 누른 뒤 ← → 조준','← → walk · Space jump · A, then ← → aim','← → 行走 · 空格跳跃 · 按 A 后 ← → 瞄准'))+'</small>':touch?'':'<small class="keys">스페이스 자동 조준 · ← → 수동 조절</small>'),
      btn('계속 오르기','resume',true),row(btn('⚙ '+Relay.say('설정','Settings','设置'),'settings'),btn(a.first?'홈':'마을로',a.first?'home':'town')),btn('이번 산행 포기','abandon'));
    break
  }
@@ -243,7 +245,10 @@ function lesson(a){
 const detour=(...b)=>b.join('')?'<div class="detour"><small>'+Relay.say('들렀다 가기 · 안 해도 돼요','Side trips · optional','顺路活动 · 可跳过')+'</small>'+b.join('')+'</div>':'';
 // The steep trail is the player's choice, open from the first summit.
 const steepPick=()=>save.wins?'<div class="steep">'+[[false,'보통 길','Normal','普通路'],[true,'험한 길 ▲','Steep ▲','险路 ▲']].map(([v,...t])=>'<button data-id="steep-'+(v?1:0)+'" aria-pressed="'+(!!save.steep===v)+'">'+Relay.say(...t)+'</button>').join('')+'</div>'+(save.steep?'<small class="steepNote">'+Relay.say('더 빠르고 좁아요 · 재도전 없음 · 완등 도토리 +40','Faster and narrower · no second chance · +40 acorns','更快更窄 · 没有第二次机会 · 登顶 +40 橡果')+'</small>':''):'';
-const grade=k=>((save.steepWins||0)>>k&1?'<i class="grade peak">▲</i>':'')+'<i class="grade">'+Relay.say('난이도','Level','难度')+' '+'●'.repeat(k+1)+'<s>'+'●'.repeat(4-k)+'</s></i>';
+// A mountain remembers: each summit makes the next climb there one step rougher, a lost hike one step kinder.
+const heat=k=>clamp(Math.floor(+save.heat?.[k]||0),0,3);
+const heatName=n=>Relay.say('험난 +','Rough +','险度 +')+n;
+const grade=k=>(heat(k)?'<i class="grade peak">'+heatName(heat(k))+'</i>':'')+((save.steepWins||0)>>k&1?'<i class="grade peak">▲</i>':'')+'<i class="grade">'+Relay.say('난이도','Level','难度')+' '+'●'.repeat(k+1)+'<s>'+'●'.repeat(4-k)+'</s></i>';
 // Real scenery behind each mountain button, painted once per session.
 const trailArt=new Map();
 function trailCards(list){
@@ -348,13 +353,13 @@ function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=f
  if(fresh()&&!daily&&!night&&!sky&&leg==null&&!course(run))Object.assign(run,{first:true,ridge:false,patrol:false,season:0,tough:0});
  else if(run.patrol&&!sky&&leg==null)run.tough=course(run);
  if(daily)run.tough=2;
- run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope+=Hazard.lost(run);
- run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),badges[course(run)][0])
+ run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(Hazard.on)run.walk=true;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;if(Hazard.on&&run.tough!=null&&!run.first&&!daily)run.heat=heat(course(run));Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope=run.heat?Math.max(0,run.rope-(run.heat>1?1:0)):run.rope+Hazard.lost(run);
+ run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''))
 }
 // Later peaks ask for more: narrower ledges, more of them moving, less time on the crumbling ones.
-const climbs={width:[1,.86,.77,.7,.65],sway:.09,hurry:.22,ropes:5,cap:3,every:8,narrow:[.92,.82,.76,.72,.66]};
+const climbs={width:[1,.86,.77,.7,.65],sway:.09,hurry:.22,ropes:5,cap:2,every:9,narrow:[.85,.72,.66,.66,.62]};
 function harden(a,b,i){
- const k=(a.plan?climbs.narrow:climbs.width)[a.tough]*(a.steep?.88:1);
+ const k=(a.plan?climbs.narrow:climbs.width)[a.tough]*(a.steep?.88:1)*.95**(a.heat||0);
  b.w=Math.max(b.bridge?80:46,Math.round(b.w*k));
  if(a.tough>1&&i%3===0&&!b.fork&&!b.snow&&!lift(i-1)&&!Ridge.active(a,i-1))b.moving=true
 }
@@ -403,6 +408,7 @@ function arrival(){
 function landingWidth(b){return b.w/2+(run.outfit?.includes('hood')?4:0)+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
 function feet(){
  const elapsed=clock-run.land;
+ if(run.walk)return pos(run.i,clock)+(run.offset||0);
  return pos(run.i,clock)+(run.offset||0)*Math.max(0,1-Math.max(0,elapsed-.12)/.28)**2
 }
 function inputX(e){return clamp(e.clientX/S-W/2,-190,190)}
@@ -441,6 +447,9 @@ function launch(){
  if(grip()){
    const u=tension(),b=run.levels[run.i+1];
    end=arrival()+u*b.w*.98;
+ }else if(run.walk){
+   const far=end;end=Walk.short(end,x);run.short=Math.abs(end-far)>8;
+   if(Math.abs(run.offset||0)>12)save.walked=(save.walked||0)+1
  }face=end<x?-1:1;
  fly={x,end,t:0,quick:sprint()&&run.i>0&&clock-run.land<=1.15,fruit:grove()&&canPick(),lift:lift(),rope:grip(),time:clock+flightTime};aim=null;keyboard=0;RangeFx.launch(theme(),x,-run.i*120);ping(67);ping(74,.2,.04,.07)
 }
@@ -462,15 +471,16 @@ function airPosition(k){
 }
 canvas.onpointerdown=e=>{
  if(Traverse.busy()){
-   if(e.isPrimary&&e.button===0){canvas.setPointerCapture(e.pointerId);Traverse.down(e.pointerId)}
+   if((e.isPrimary||Walk.dir())&&e.button===0){canvas.setPointerCapture(e.pointerId);Traverse.down(e.pointerId)}
    return
  }
- if(fly?.returning||e.isPrimary===false)return;
+ // With one thumb on a walking pad, the other hand's touch is not the primary one.
+ if(fly?.returning||e.isPrimary===false&&!Walk.dir())return;
  if(mode==='play'&&fly?.lift){
-   if(e.button===0&&e.isPrimary!==false)glide(fly.end);
+   if(e.button===0)glide(fly.end);
    return
  }
- if(mode==='play'&&fly&&fly.t<.75&&e.button===0&&e.isPrimary!==false){glide(inputX(e));return}
+ if(mode==='play'&&fly&&fly.t<.75&&e.button===0){glide(inputX(e));return}
  if(mode!=='play'||(fly&&fly.t<.75)||queue||aim||e.button>0)return;
  unlock();canvas.setPointerCapture(e.pointerId);
  aim={id:e.pointerId,x:inputX(e),origin:inputX(e),startX:e.clientX,startY:e.clientY,down:clock}
@@ -489,6 +499,7 @@ canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(Traverse.busy())Traver
 addEventListener('keyup',e=>{if(e.code==='Space'&&Traverse.busy())Traverse.up('key')});
 addEventListener('keydown',e=>{
  if(Traverse.active()){
+   if(Traverse.walking()&&Walk.press(e))return;
    if(e.code==='Escape'&&!e.repeat){e.preventDefault();Traverse.back()}
    if(e.code==='Space'&&Traverse.busy()){e.preventDefault();if(!e.repeat)Traverse.down('key')}
    return
@@ -497,6 +508,8 @@ addEventListener('keydown',e=>{
  if(mode==='play'&&/^Digit[123]$/.test(e.code)){if(!e.repeat)Kit.use(+e.code.at(-1)-1);return}
  if(e.target.closest?.('button')&&e.code==='Space')return;
  if(e.code==='Escape'&&['pause','play','confirm'].includes(mode)){gameBack();return}
+ // Arrows walk; in the air they still correct the jump, and after A they still move the aim.
+ if(Walk.active()&&!aim&&!(fly&&fly.t<.75)&&!e.target.closest?.('button')&&Walk.press(e))return;
  if(fly?.returning)return;
  if(mode==='play'&&fly?.lift){
    if(e.code==='Space'){e.preventDefault();if(!e.repeat)glide(fly.end)}
@@ -528,7 +541,7 @@ addEventListener('keydown',e=>{
  }}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();keyboard=clamp(keyboard+(e.key==='ArrowLeft'?-10:10),-185,185);aim={x:keyboard}}
 });
-function blurGame(){if(Traverse.busy())Traverse.pause();if(mode==='play')screens('pause')}
+function blurGame(){Walk.clear();if(Traverse.busy())Traverse.pause();if(mode==='play')screens('pause')}
 addEventListener('pagehide',blurGame);addEventListener('blur',blurGame);document.onvisibilitychange=()=>{if(document.hidden){blurGame();ac?.suspend()}else ac?.resume()};
 function message(t){toast=clock+.82;document.querySelector('#tip').textContent=t}
 function finish(win){
@@ -553,6 +566,8 @@ function finish(win){
    a.mark=badgeLine(id,value)+(extra?' · 첫 달성 +'+extra:'')
  }
  if(win&&a.steep){a.reward+=40;save.steepWins=(save.steepWins||0)|1<<course(a);a.mark='▲ '+Relay.say('험한 길 완등','Steep trail cleared','险路登顶')+' · +40<br>'+(a.mark||'')}
+ if(win&&a.heat){a.reward+=8*a.heat;a.mark=heatName(a.heat)+' '+Relay.say('완등','cleared','登顶')+' · +'+8*a.heat+'<br>'+(a.mark||'')}
+ if(a.plan&&!a.day)(save.heat??={})[course(a)]=clamp(heat(course(a))+(win?1:-1),0,3);
  if(win&&a.ridge)Ridge.finish(a);
  if(win&&a.sky){
    const id=course(a),records=save.sky??={},old=records[id]||0,n=a.stars||0;
@@ -603,6 +618,7 @@ function update(dt){
  if(!fly){
    if(!(a.juice>a.i||a.anchor>a.i)&&a.levels[a.i].crack&&clock-a.land>limit()){a.levels[a.i].crack=false;miss(a.plan?'slow':'')}
    else if(Hazard.tick(dt))miss('tide');
+   else{const why=Walk.tick(dt);if(why)miss(why)}
    return;
  }
  if(fly.returning){
@@ -625,7 +641,7 @@ function update(dt){
    b.x=b.fork;b.w=56;b.crack=true;if(!ridge)a.honey++;a.score+=400;a.nuts+=6;ping(95,.35)
  }
  const x=pos(i,fly.time),err=Math.abs(x-fly.end),trap=Hazard.trap(b,i);
- if(trap||err>landingWidth(b))return miss(trap);
+ if(trap||err>landingWidth(b))return miss(trap||(a.short?'short':''));
  if(fly.lift&&!save.liftLearned){save.liftLearned=true;store()}
  const soaring=fly.lift&&fly.elapsed>=.12&&fly.elapsed<=.48;
  if(soaring){a.shelter=i+3;a.calm=i+3;a.score+=180;a.nuts+=2;ping(89)}
@@ -723,15 +739,34 @@ function scene(k){
  }
 }
 
-function squirrel(x,y,h,pose='idle',rot=0,phase=0){
+function squirrel(x,y,h,pose='idle',rot=0,phase=0,spin=0){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(face,1);
  const k=pose==='idle'?Math.sin(now*4)*.025:0;
  const eq=Traverse.active()?Traverse.game?.a.outfit:mode==='home'?Outfit.load():run?.outfit;
  if(eq?.includes('comet')&&pose==='jump'){
    for(let i=0;i<8;i++)box(-h*(.5+i*.09),-h*.54+8*Math.sin(now*7+i),5-i*.35,5-i*.35,i%2?'#fffac8':'#d8a1ff')
  }
- if(TrailSquirrel.ready())TrailSquirrel.draw(c,0,0,h,pose,now,eq,{rot,sx:1,sy:1+k,phase});
+ if(TrailSquirrel.ready())TrailSquirrel.draw(c,0,0,h,pose,now,eq,{rot,spin,sx:1,sy:1+k,phase});
  c.restore()
+}
+// What the hiker shows while standing: trouble first, then feelings, then small habits.
+function stance(a,elapsed){
+ if(aim)return 'aim';
+ const hurt=clock-a.hurt;if(hurt<.45)return 'hurt';
+ if(elapsed<.2)return 'land';
+ const busy=Walk.active()?Walk.pose():'';if(busy)return busy;
+ if(hurt<1.5)return 'sad';
+ if(a.combo&&elapsed<.75)return 'proud';
+ const b=a.levels[a.i];
+ if(b.crack&&!(a.juice>a.i||a.anchor>a.i)&&limit()-elapsed<.6||a.tide!=null&&!a.first&&a.i>=4&&a.i-a.tide<1.1)return 'scared';
+ return TrailSquirrel.habit(elapsed,a.i)
+}
+// Pose, lean, phase and spin in the air: long jumps stretch out, a hot streak earns a somersault.
+function airborne(f,k,combo){
+ const lean=.32*k-.16;
+ if(f.rope)return ['run',-.17,k];if(f.glide)return ['glide',lean,k];
+ if(combo>=3&&combo%2&&!f.lift&&k>.16&&k<.84)return ['tuck',0,k,(k-.16)/.68*Math.PI*2];
+ return [Math.abs(f.end-f.x)>112?'leap':'jump',lean,k]
 }
 function bird(x,y){
  const v=y+Math.sin(now*6)*4;
@@ -764,7 +799,7 @@ function home(photo){
  if(!photo)Lantern.display(y);
  if(!photo)campsite(y);
  const hop=photo?0:clamp((now-homeAt)/.5,0,1),lift0=photo||hop===1?0:Math.sin(hop*Math.PI)*46;
- face=1;squirrel(photo?48:38-70*(1-(photo?1:hop)),y-3-lift0,113,photo?'cheer':hop<1?'jump':'idle',0,hop<1?hop:now%1);
+ face=1;squirrel(photo?48:38-70*(1-(photo?1:hop)),y-3-lift0,113,photo?'cheer':hop<1?'jump':now-homeAt<1.5?'cheer':TrailSquirrel.habit(now-homeAt),0,hop<1?hop:now%1);
  if(!photo)Heroes.place(innerWidth/2+38*S,(y-3-113*1.12)*S,y*S);
  if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
  text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'',0,H*.169,20);
@@ -817,6 +852,7 @@ function play(){
  for(let i=Math.max(0,Math.floor(a.cam)-3);i<a.levels.length;i++){
    const b=a.levels[i],x=pos(i,clock),y=yp(i);if(y<-80)break;
    if(Hazard.hidden(i)){Hazard.veil(i,y);continue}
+   c.globalAlpha=Hazard.fade(i);
    Ridge.flag(a,i,x,y);
    if(b.bridge){
      for(let d of [-1,1]){
@@ -834,7 +870,7 @@ function play(){
        box(u-6,y-29,12,13,'#ffbb29');box(u-9,y-18,18,3,cream);box(u-2,y-13,5,5,'#ffbf17')
      }
    }else rock(x,y+(i===a.i&&!fly?RangeFx.dip():0),b.w,i,(a.juice>i||a.anchor>i)&&b.crack?{...b,crack:false}:b);
-   if(b.hz)Hazard.draw(a,b,i,x,y);
+   c.globalAlpha=1;if(b.hz){Hazard.draw(a,b,i,x,y);Walk.ground(a,b,i,x,y)}
    if(b.amber)box(x-b.w/2,y-4,b.w,5,'#ff9c45');
    if(b.moon&&i>a.i)text('☽',x+22,y-46,21,'#fff7a1');
    if(b.scenicPath){
@@ -859,7 +895,7 @@ function play(){
      }
      box(x-13,y-3,26,5,'#ffc43e');box(x-9,y-3,18,2,cream);
      const v=y-34+Math.sin(now*5+i)*3;
-     if(b.moving&&i===a.i+1&&!aim&&!fly&&!grip()){
+     if(b.moving&&!(a.plan&&a.tough)&&i===a.i+1&&!aim&&!fly&&!grip()){
        const dest=arrival();
        box(dest-8,y+7,16,5,ink);box(dest-6,y+8,12,3,'#74ffdb')
      }
@@ -949,14 +985,15 @@ function play(){
    }
    const [wide,tall]=RangeFx.pose(k,true);
    c.save();c.translate(Math.round(px),Math.round(py));c.scale(wide,tall);
-   squirrel(0,0,65,fly.rope?'run':fly.glide?'glide':'jump',fly.rope?-.17:.32*k-.16,k);c.restore();
+   squirrel(0,0,65,...airborne(fly,k,a.combo));c.restore();
  }else{
-   if(a.levels[a.i+1]&&(aim||!Hazard.blind()))face=(!aim||grip()?pos(a.i+1,clock):target())>x?1:-1;
+   if(a.levels[a.i+1]&&!Walk.strolling()&&(aim||!Hazard.blind()))face=(!aim||grip()?pos(a.i+1,clock):target())>x?1:-1;
    const elapsed=clock-a.land;
-   const pose=aim?'aim':clock-a.hurt<.32?'hurt':elapsed<.24?'land':'idle';
+   const pose=stance(a,elapsed);Walk.marks(x,y);
    box(x-19,y-3,38,4,'#33203677');
    const [wide,tall]=RangeFx.pose(0,false);
-   c.save();c.translate(Math.round(x),Math.round(y-2+RangeFx.dip()));c.scale(wide,tall);squirrel(0,0,65,pose,0,clamp(elapsed/.24,0,1));c.restore();
+   c.save();c.translate(Math.round(x),Math.round(y-2+RangeFx.dip()));c.scale(wide,tall);squirrel(0,0,65,pose,0,clamp(elapsed/.2,0,1));c.restore();
+   if(pose==='walk'&&Math.floor(now*9)%2)box(x-face*19,y-6-(now*40)%7,4,4,'#f5e6c2a0');
    if(a.levels[a.i].crack&&!(a.juice>a.i||a.anchor>a.i)){
      const px=pos(a.i,clock),left=limit()-clock+a.land;
      box(px-32,y+16,64,9,ink);box(px-30,y+18,60*clamp(left/limit(),0,1),5,left<1?'#ff6845':'#ffd762');
@@ -1054,6 +1091,7 @@ function frame(t){
  const dt=Math.min(.05,(t-last)/1000);last=t;now+=dt;
  if(Traverse.busy()&&!document.hidden)Traverse.tick(dt);
  if(mode==='camp'&&!document.hidden)Camp.draw(dt);
+ Walk.show();
  if(mode==='play'&&!document.hidden){update(dt);const tip=document.querySelector('#tip');if(tip&&toast<clock)tip.textContent=''}
  if(!['pause','confirm','rangePause'].includes(mode)&&!document.hidden&&!(mode==='town'&&ui.querySelector('dialog[open]')))music();
  // Keep jump physics at display cadence. Limit idle scenery to 24 fps.

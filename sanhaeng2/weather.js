@@ -56,12 +56,12 @@ const Weather=(()=>{
    c.save();c.imageSmoothingEnabled=false;
    c.fillStyle=['#ff6c9621','#19bd9116','#ff751133','#7bbcff42'][s];c.fillRect(0,0,W,H);
    if(m){
-     c.fillStyle=['','#09255149','#cfdeed29','#accefc21'][m];c.fillRect(0,0,W,H)
+     c.fillStyle=['','#09255149','#cfdeed14','#accefc21'][m];c.fillRect(0,0,W,H)
    }
    if(m===2||m===3){
      const f=ribbon(),width=Math.min(W*1.25,760);
-     c.globalAlpha=m===2?.77:.27;
-     for(let j=0;j<6;j++){
+     c.globalAlpha=m===2?.3:.14;
+     for(let j=0;j<3;j++){
        const x=(W-width)/2+W*.35*Math.sin(j*3+t*.14);
        c.drawImage(f,Math.floor(x),Math.floor(H*(.085+j*.146)+Math.sin(j+t*.42+cam*.15)*13),Math.round(width),92)
      }
@@ -91,7 +91,7 @@ const Weather=(()=>{
    }
    if(m===1||m===3){
      const snow=m===3;
-     for(let i=0;i<count*3;i++){
+     for(let i=0;i<count*(m===3?1.4:3);i++){
        const near=i%3===1;
        const x=Math.round((W*12+i*179+(snow?Math.sin(i+t)*19+t*9:-(t*(near?125:86))%W))%W);
        const y=Math.round((i*127+t*(snow?39+i%26:near?530:360)+cam*6)%(H+22))-12;
