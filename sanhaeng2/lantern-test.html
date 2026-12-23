@@ -1,0 +1,67 @@
+<!doctype html><meta charset="utf-8"><pre></pre><iframe width="390" height="844"></iframe>
+<script>
+const frame=document.querySelector('iframe'),log=document.querySelector('pre');
+async function runTrek(){
+ if(key!=='san2.qa')throw Error('QA only');
+ save.sound=false;
+ const assert=(v,m)=>{if(!v)throw Error(m+' '+mode+' '+save.lantern?.summits+' '+run?.i)};
+ const click=id=>{const el=ui.querySelector('[data-id="'+id+'"]');assert(el&&!el.disabled,id);el.click()};
+ const press=code=>document.body.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));
+ let moves=0,jumps=0,bossTaps=0,peakSave=0;
+ click('lantern');click('ltGo');
+ for(let id=0;id<120;id++){
+   const b=Passage.build(id,PassageSeeds[id]),path=Passage.solve(b);
+   assert(mode==='ltBoard'&&save.lantern.active.id===id,'order '+id);
+   if(id%8===0){
+     click('ltHint');
+     const first=path[0];
+     click(first?'ltTile'+(b.start+first):'ltWait');
+     gameBack();click('ltStage'+id);assert(save.lantern.active.steps===1,'resume');
+     click('ltUndo');assert(save.lantern.active.s===b.start,'undo');
+     click('ltReset')
+   }
+   for(const d of path){
+     const p=Passage.pos(save.lantern.active.s);
+     if(id%2)press({'-9':'ArrowUp','9':'ArrowDown','-1':'ArrowLeft','1':'ArrowRight','0':'Space'}[d]);
+     else click(d?'ltTile'+(p+d):'ltWait');
+     moves++
+   }
+   assert(mode==='ltClear'&&save.lantern.best[id]===path.length,'clear '+id);
+   if(id%8!==7){click('ltStage'+(id+1));continue}
+   click('lantern');click('ltClimb');
+   assert(run.leg===Math.floor(id/8),'leg');
+   const leg=run.leg;
+   while(mode==='play'||mode==='path'||mode==='power'){
+     if(mode==='path')click(leg%2?'cliff':'forest');
+     if(mode==='power')click('bag');
+     const i=run.i;
+     if(i===9){click('pause');click('town');click('home');click('continue');assert(run.leg===leg,'resumed leg')}
+     if(i%8===0)render();
+     if(grip())clock=run.land+Math.PI/ropeRate();
+     press(run.levels[i+1].lookout?'KeyF':'Space');
+     if(fly?.lift){update(.18);press('Space')}
+     for(let n=0;n<40&&fly;n++)update(1/60);
+     assert(run.i===i+1,'landing from '+i);jumps++
+   }
+   assert(mode==='boss','boss');
+   for(let j=0;j<100&&mode==='boss';j++){click('boss-'+Boss.hint());bossTaps++}
+   assert(mode==='win'&&save.lantern.summits===leg+1,'summit');
+   peakSave=Math.max(peakSave,localStorage.getItem(key).length);
+   click('lantern');
+   if(id<119)click('ltGo');
+   await new Promise(done=>setTimeout(done,0))
+ }
+ click('ltFestival');assert(mode==='ltEnd','festival');render();
+ click('lantern');click('ltRegion0');click('ltStage0');
+ const nuts=save.nuts;
+ for(const d of Passage.solve(Passage.build(0,PassageSeeds[0])))click('ltTile'+(Passage.pos(save.lantern.active.s)+d));
+ assert(save.nuts===nuts&&save.lantern.summits===15,'duplicate');
+ return JSON.stringify({moves,jumps,bossTaps,peakSave,levels:Object.keys(save.lantern.best).length,summits:save.lantern.summits})
+}
+frame.onload=async()=>{
+ try{document.body.dataset.result=await frame.contentWindow.eval('('+runTrek.toString()+')()')}
+ catch(e){document.body.dataset.error=e.stack}
+ log.textContent=document.body.dataset.error||document.body.dataset.result
+};
+localStorage.removeItem('san2.qa');frame.src='/?qa';
+</script>

@@ -134,8 +134,9 @@ function screens(m){
  if(m==="atlas"){Expedition.draw();return}
  if(Journal.screen(m))return;
  switch(m){
+ case 'lantern':Lantern.hub();break;
  case 'home':
- ui.innerHTML=Locale.menu()+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot>'+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
+ ui.innerHTML=Locale.menu()+bar(tag('도토리 '+n+' · 완등 '+save.wins),sound())+'<div id=foot><div class="launchRow">'+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+row(btn('마을 산책','town'),btn('산행 여권','book'),btn(save.wins?'도전 · 야간':dailyLabel(),'daily'))+'</div>';break;
  case 'town':Town.enter();break;
  case 'store':Kit.shop();break;
  case 'quests':Quests.show();break;
@@ -168,8 +169,8 @@ function screens(m){
    break
  }
  ui.innerHTML=panel('잠시 쉬기',Journal.label(a)+'\n'+Village.loadout(a)+'\n목재 '+(a.wood||0)+' · 광석 '+(a.ore||0)+'개\n조준선을 발판 위에 맞춰 손을 떼세요.\n점프 중 탭 또는 ← → 로 한 번 보정\n꽃길 보정 착지 보상 · 세 번 성공 시 도장\nH 꿀길 조준 · 스페이스 자동 조준 · ← → 수동 조절\n마을에서 이어 오를 수 있어요.',btn('계속 오르기','resume',true),row(sound(),btn('마을로','town')),btn('이번 산행 포기','abandon'));break;
- case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>',btn('다시 도전','retry',true),row(btn('마을 산책','town'),btn('홈','home')));break;
- case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',btn('정상 사진 보기','photo',true),btn('다른 산 오르기','routes'),Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
+ case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>',btn('다시 도전','retry',true),Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
+ case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null),btn('다른 산 오르기','routes'),Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
  case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
  }
 }
@@ -184,6 +185,7 @@ function gameBack(){
  const dialog=ui.querySelector('dialog[open]');
  if(dialog){dialog.close();return true}
  if(mode==='home')return false;
+ if(mode==='lantern'||mode.startsWith('lt')){Lantern.back();return true}
  if(mode==='routes'||mode==='book'){screens('home');return true}
  if(mode==='play'||mode==='pause'){screens(mode==='play'?'pause':'play');return true}
  if(mode==='confirm'){screens(pendingExit.from);pendingExit=null;return true}
@@ -203,6 +205,7 @@ ui.onclick=e=>{
    return
  }
  if(save.trip&&['discard','abandon','challenge','night'].includes(id)){confirmExit(id);return}
+ if(id==='lantern'||id.startsWith('lt')){Lantern.act(id);return}
  if(id.startsWith('atlas')){Expedition.act(id);return}
  if(/^practice-[0-4]$/.test(id)){Relay.practice(+id.at(-1));return}
  if(/^lang-(ko|en|zh)$/.test(id)){save.lang=id.slice(5);document.documentElement.lang=save.lang;document.title=Locale.tr('산행 2');store();screens('home');return}
@@ -227,7 +230,7 @@ ui.onclick=e=>{
  case 'night':if(save.wins)start(false,true);break;
  case 'challenge':start(true);break;
  case 'abandon':screens('home');break;
- case 'retry':start(!!run.day,!!run.night,!!run.seorak,!!run.halla,!!run.jiri,!!run.wol,!!run.sky);break;
+ case 'retry':start(!!run.day,!!run.night,!!run.seorak,!!run.halla,!!run.jiri,!!run.wol,!!run.sky,run.leg);break;
  case 'resume':screens('play');break;
  case 'relay':if(mode==='path')Relay.toggle();break;
  case 'forest':case 'cliff':run.route=id;generate(13,24);screens('play');break;
@@ -236,9 +239,10 @@ ui.onclick=e=>{
  default:screens(id);
  }
 };
-function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=false,sky=false){
+function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=false,sky=false,leg=null){
  clock=0;keyboard=0;fly=null;fx=[];face=1;toast=0;
  run={ridge:!daily&&!night,seals:0,sky,wol,feat:0,jiri,honey:0,halla,citrus:0,patrol:!daily&&!night,rescued:[],seorak,night,lights:0,day:daily?dayKey():0,seed:daily?dayKey():Math.floor(Math.random()*4294967296),i:0,hp:3+(save.hut>=2?1:0),rope:1+(save.hut>=1?1:0),nuts:0,score:0,max:0,combo:0,misses:0,cam:0,land:-1,levels:[{x:0,w:175}]};
+ if(leg!=null){run.leg=leg;run.season=[0,2,3][leg%3]}
  run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;
  run.phase=run.seed%3;Village.setup(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);screens('play')
 }
@@ -261,7 +265,7 @@ function generate(lo,hi){
    if(a.jiri&&[3,8,14,17,21,25,33,38,42,46].includes(i)){
      l[i].fork=x>0?-112:112;l[i].moving=false;l[i].crack=false
    }
-   Ridge.build(a,l[i],i);Lookouts.build(a,l[i],i)
+   Ridge.build(a,l[i],i);Lookouts.build(a,l[i],i);if(a.leg!=null)Lantern.decorate(a,l[i],i)
  }
 }
 const pos=(i,t)=>{const b=run.levels[i];return b.x+(b.bridge?Math.sin(t*1.55+i)*43:b.moving?(run.scenic?Lookouts.motion(run,i,t):Math.sin(t*1.8+i)*26):0)};
@@ -431,6 +435,7 @@ function finish(win){
    a.reward+=bonus;
    a.mark='★ 별길 '+n+'/8 · '+(n===8?'전부 수집':n>=6?'성공':'다음 목표 6개')+(bonus?' +'+bonus:'')+'<br>'+a.mark
  }
+ if(win&&a.leg!=null)Lantern.finish(a);
  if(win)Relay.finish(a);
  save.nuts+=a.reward;
  if(win){
@@ -520,6 +525,7 @@ function update(dt){
  a.nuts+=(a.power==='bag'?2:a.route==='cliff'&&i<=24?2:1)+(perfect?1:0);
  if(b.bird){a.bird=true;a.rope++}
  Relay.landing(a);
+ const event=a.leg!=null?Lantern.land(a,b,perfect):"";
  const material=Village.landed(a);
  for(let j=0;j<14;j++)fx.push({x,y:i*120,t:clock,v:j*2.4});
  ping(72+Math.min(a.combo,12));
@@ -530,7 +536,7 @@ function update(dt){
    const streak=perfect&&a.combo%5===0;
    if(streak)ping(88,.38,.06,.1)
    const special=star?(a.relay?'★ −2s · +300':'별 +300점'):streak?'안전줄 +1':b.bird?'박새 · 안전줄 +1':'';
-   message(discovery||(seal?Ridge.titles[course(a)]+' '+a.seals+'/6 · +450': [rang?'풍경종 '+a.feat+'/10 · +400':'',soaring?'3칸 순풍 · +180':fast?(a.chain%3?'속공 ×'+a.chain:'속공 ×'+a.chain+' · +400'):'',honey?(a.honey%2?'벌꿀 +400 · 바로 점프!':'발판 고정 · 목재와 광석 +1'):'',picked?'감귤 '+a.citrus+'/7 · '+(a.citrus%3?'3칸 붕괴 방지':'안전줄 +1'):'',saved?'구조 '+a.rescued.length+'/3 · +350점':'',caughtLight?'반딧불 +250':'',flower?'꽃길 '+a.flowers+'/3 · 도토리 +'+(a.season===0?7:5):'',material,special].filter(Boolean).join(' · ')||(perfect?'정중앙!  ×'+a.combo:'착지!')));
+   message(event||discovery||(seal?Ridge.titles[course(a)]+' '+a.seals+'/6 · +450': [rang?'풍경종 '+a.feat+'/10 · +400':'',soaring?'3칸 순풍 · +180':fast?(a.chain%3?'속공 ×'+a.chain:'속공 ×'+a.chain+' · +400'):'',honey?(a.honey%2?'벌꿀 +400 · 바로 점프!':'발판 고정 · 목재와 광석 +1'):'',picked?'감귤 '+a.citrus+'/7 · '+(a.citrus%3?'3칸 붕괴 방지':'안전줄 +1'):'',saved?'구조 '+a.rescued.length+'/3 · +350점':'',caughtLight?'반딧불 +250':'',flower?'꽃길 '+a.flowers+'/3 · 도토리 +'+(a.season===0?7:5):'',material,special].filter(Boolean).join(' · ')||(perfect?'정중앙!  ×'+a.combo:'착지!')));
    if(buffered&&!grip()&&!lift()){aim=buffered;if(buffered.auto)aim={x:arrival()-drift()};if(buffered.released)launch()}
  }
 }
@@ -626,6 +632,7 @@ function play(){
  const a=run,base=H*.735,yp=i=>base-(i-a.cam)*120;
  box(-W/2,0,W,H,'#16355b33');
  if(a.night)moonlight();
+ if(a.leg!=null)Lantern.sky(a);
  Lookouts.summitSky(a);
  drawFlanks(a);
  for(let i=Math.max(0,Math.floor(a.cam)-3);i<a.levels.length;i++){
@@ -647,6 +654,8 @@ function play(){
        box(u-6,y-29,12,13,'#ffbb29');box(u-9,y-18,18,3,cream);box(u-2,y-13,5,5,'#ffbf17')
      }
    }else rock(x,y,b.w,i,(a.juice>i||a.anchor>i)&&b.crack?{...b,crack:false}:b);
+   if(b.amber)box(x-b.w/2,y-4,b.w,5,'#ff9c45');
+   if(b.moon&&i>a.i)text('☽',x+22,y-46,21,'#fff7a1');
    if(b.scenicPath){
      for(let n=-1;n<=1;n++)box(x+12*n-3,y+10,6,5,'#ffdf80')
    }
@@ -822,6 +831,17 @@ function play(){
  fx=fx.filter(f=>clock-f.t<.5);Relay.hud(a);
 }
 function render(){
+ if(mode==='lantern'||mode.startsWith('lt')){
+   const k=Math.min(4,Math.floor((save.lantern?.summits||0)/3));
+   if(k)[null,drawSeorak,drawHalla,drawJiri,drawWolchul][k](c,W,H,16,now);
+   else scene(9);
+   box(0,0,W,H,'#08193157');
+   for(let n=0;n<24;n++){
+     const x=(n*139)%W+13*Math.sin(n+now*.75),y=H-(n*91+now*(10+n%6))%H;
+     box(x-5,y-2,11,16,ink);box(x-4,y,9,10,'#ff8051');box(x-3,y+2,7,6,'#ffec8c')
+   }
+   return
+ }
  const inGame=['play','camp','path','power','pause','lost'].includes(mode);
  if(mode==='town')return;
  if(mode==='boss'){if(run.wol)drawWolchul(c,W,H,39,now);else if(run.jiri)drawJiri(c,W,H,48,now);else if(run.halla)drawHalla(c,W,H,45,now);else if(run.seorak)drawSeorak(c,W,H,42,now);else scene(36);return}
