@@ -24,7 +24,7 @@ const RangeEngine=(()=>{
      const friend=i%24===11||(r===2&&i%12===5);
      const span=(.94+rand()*.65-.16*hard+(rest?.15:0))*(r===7&&i%2?.84:1);
      return {i,x,width,span,dir:x>0?1:-1,gust,danger,rest,bonus,friend,phase,
-       spring:!rest&&i%12===8,shard:rand()>.5?1:-1}
+       spring:!rest&&(i%12===8||r===6&&i%12===4),shard:rand()>.5?1:-1}
    })
  }
  function fresh(k,r){
@@ -32,7 +32,7 @@ const RangeEngine=(()=>{
  }
  function create(a){
    const levels=course(a.k,a.r),k=a.k;
-   let time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1;
+   let caught=false,time=0,state='ready',flight=0,from=0,end=0,landing=0,held=false,reason='',speed=1;
    const next=()=>levels[a.i+1];
    function radius(){
      return next().width/2+Math.min(18,a.assist*6)+(a.perk===1?6:0)
@@ -52,9 +52,15 @@ const RangeEngine=(()=>{
      return {path,goal,ok,rock,offset,u}
    }
    function reset(){
-     time=flight=0;held=false;from=end=landing=levels[a.i].x;
+     caught=false;time=flight=0;held=false;from=end=landing=levels[a.i].x;
      state=a.i===length?'done':'ready';
      speed=(a.perk===2?.85:1)*(a.assist>=2?.85:1)
+   }
+   function catchRing(){
+     if(state!=='flight'||!next().spring||caught||reason)return false;
+     const u=flight/duration();
+     if(u<.25||u>.8)return false;
+     caught=true;return true
    }
    function down(){
      if(state==='done'||state==='flight'||state==='fall'||held)return;
@@ -87,10 +93,14 @@ const RangeEngine=(()=>{
        a.i++;a.assist=0;a.streak=precise?a.streak+1:0;a.best=Math.max(a.best,a.streak);
        if(star)a.stars++;if(pet)a.friends++;
        a.score+=100+(precise?50:0)+(star?200:0)+(pet?350:0)+(b.spring?80:0);
+       if(caught){
+         a.rings=(a.rings||0)+1;a.score+=300;
+         if(a.rings%3===0)a.ropes=Math.min(5,a.ropes+1)
+       }
        if(a.perk===3)a.score+=25;
        if(a.streak&&a.streak%6===0)a.ropes=Math.min(5,a.ropes+1);
-       reset();
-       return state==='done'?'summit':b.rest?'camp':pet?'friend':star?'star':precise?'perfect':'land'
+       const ring=caught;reset();
+       return state==='done'?'summit':b.rest?(a.i%24===0?'camp':'pass'):ring?'ring':pet?'friend':star?'star':precise?'perfect':'land'
      }
      if(state==='ready'&&k>=2)return;
      time+=dt;
@@ -106,7 +116,7 @@ const RangeEngine=(()=>{
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}
    reset();
    return {a,levels,next,reset,tick,meter,down,up,radius,duration,
-    get state(){return state},get t(){return time},get f(){return flight},
+    catchRing,get caught(){return caught},get state(){return state},get t(){return time},get f(){return flight},
     get from(){return from},get end(){return end},get landing(){return landing}}
  }
  return {course,create,fresh,length}

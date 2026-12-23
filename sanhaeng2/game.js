@@ -14,6 +14,15 @@ function readProfile(raw){
  for(const field of ['nuts','hut','wins','best']){
    if(data[field]!=null&&!Number.isFinite(data[field]))throw Error(field)
  }
+ if(data.traverse){
+   const d=data.traverse;
+   if(!Number.isInteger(d.last)||d.last<0||d.last>4||!d.trips||typeof d.trips!=='object'||!d.best||typeof d.best!=='object')throw Error('ranges');
+   for(const [id,v] of Object.entries(d.trips)){
+     if(!v||String(v.k)!==id||!Number.isInteger(v.k)||v.k<0||v.k>4||
+        !Number.isInteger(v.r)||v.r<0||v.r>9||!Number.isInteger(v.i)||v.i<0||v.i>=96||
+        !Number.isFinite(v.score)||!Number.isFinite(v.time))throw Error('range save')
+   }
+ }
  const t=data.trip,r=t?.run;
  if(t&&(!['play','path','power','camp','explore','boss'].includes(t.mode)||
     !Number.isFinite(t.clock)||!Number.isInteger(r?.i)||!Array.isArray(r.levels)||

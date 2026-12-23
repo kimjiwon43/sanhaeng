@@ -1,6 +1,12 @@
-# 산행 2 · Build 43 RC3
+# 산행 2 · Build 44 RC4
 
-Android 빌드와 검증 기록은 [출시 점검](../RELEASE-43.md)을 참고하세요.
+Android 빌드와 검증 기록은 [출시 점검](../RELEASE-44.md)을 참고하세요.
+
+**다섯 산 종주**에서 태백산·오대산·속리산·내장산·금강산을 오릅니다. 퍼즐 없이 50코스 4,800구간이 이어집니다. 화면 터치, 마우스 또는 스페이스로 조작합니다.
+
+Five Ranges adds 50 puzzle-free climbs. Tap, click or press Space. Each mountain has a different timing rule.
+
+五山穿越新增50条纯登山路线。点击屏幕或按空格，各座山的操作时机不同。
 
 **등불 대장정**에서 120개 길의 등불을 밝히고 15번의 산행에 도전하세요. 방향키·스와이프·옆 칸 탭으로 이동하며, 최단 경로를 찾으면 별을 받습니다.
 

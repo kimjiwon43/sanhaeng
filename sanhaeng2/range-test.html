@@ -9,6 +9,11 @@ async function hikeAll(){
  const fire=type=>document.body.dispatchEvent(new KeyboardEvent('key'+type,{code:'Space',bubbles:true}));
  let jumps=0,seconds=0,camps=0;
  click('rangeHub');
+ click('rangeK0');click('rangeR0');
+ fire('down');fire('up');
+ for(let j=0;j<90;j++)Traverse.tick(1/60);
+ check(Traverse.game.a.i===0&&Traverse.game.a.miss===1,'retry after miss');
+ click('rangePause');click('rangeHub');click('rangeK0');click('rangeDiscard');click('rangeErase');click('rangeHub');
  for(let k=0;k<5;k++){
    click('rangeK'+k);
    for(let r=0;r<10;r++){
@@ -16,7 +21,7 @@ async function hikeAll(){
      for(let i=0;i<96;i++){
        if(mode==='rangeCamp'){camps++;click('rangeP'+(1+(r+i/12)%3))}
        if(i===5){
-         gameBack();check(mode==='rangePause','pause');click('rangeHub');click('rangeK'+k);click('rangeResume');
+         gameBack();check(mode==='rangePause','pause');readProfile(localStorage.getItem(key));click('rangeHub');click('rangeK'+k);click('rangeResume');
          check(Traverse.game.a.i===i&&JSON.parse(localStorage.getItem(key)).traverse.trips[k].i===i,'resume')
        }
        const g=Traverse.game;
@@ -26,17 +31,22 @@ async function hikeAll(){
        if(i%8===0)render();
        if(k<2||k===4)fire('down');
        fire('up');check(g.state==='flight','input');
+       if(g.next().spring){
+         for(let n=0;n<14;n++)Traverse.tick(1/60);
+         fire('down');fire('up');check(g.caught,'ring');
+         check(!g.catchRing(),'double ring')
+       }
        for(let t=0;t<60&&g.state==='flight';t++)Traverse.tick(1/60);
        check(g.a.i===i+1,'landing');jumps++
      }
-     check(mode==='rangeWin','summit');
+     check(mode==='rangeWin'&&Traverse.game.a.rings===(r===6?16:8),'summit');
      seconds+=Traverse.game.a.time;
      click('rangeList');
      await new Promise(done=>setTimeout(done,0))
    }
    gameBack()
  }
- click('rangeEnd');check(mode==='rangeEnd','ceremony');
+ click('rangeEnd');check(mode==='rangeEnd','ceremony');render();
  const d=JSON.parse(localStorage.getItem(key)).traverse;
  check(!Object.keys(d.trips).length&&Object.keys(d.best).length===50,'records');
  return 'PASS '+jumps+' jumps '+camps+' camps '+Math.round(seconds/60)+' min 50 summits'

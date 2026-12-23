@@ -3,6 +3,7 @@ const {chromium}=require('playwright-core');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const assert=require('node:assert/strict');
 require('./passage.cjs');
+require('./range.cjs');
 const root=path.resolve(__dirname,'../sanhaeng2');
 const server=http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html';
@@ -15,7 +16,7 @@ async function main(){
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
    const base='http://127.0.0.1:'+server.address().port+'/';
-   for(const file of ['lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide']){
+   for(const file of ['range-test.html','lantern-test.html','lookouts-test.html','atlas-test.html','atlas-test.html?wide','mobile-qa.html','mobile-qa.html?en','mobile-qa.html?zh','test.html#desktop','test.html','test.html?en#qaSmall','test.html?zh#qaWide']){
      const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:!file.includes('desktop')});
      const errors=[];
      page.on('pageerror',e=>errors.push(e.message));
@@ -23,7 +24,8 @@ async function main(){
      await page.waitForFunction(()=>document.body.dataset.error||document.body.dataset.result||document.body.innerText.includes('932x430')||document.body.innerText.includes('Error'),null,{timeout:90000});
      const [result,error]=await page.evaluate(()=>[document.body.dataset.result||document.body.innerText,document.body.dataset.error]);
      assert(!error,file+' '+error);assert.deepEqual(errors,[],file+' '+errors);
-     if(file.includes('mobile-qa')){
+     if(file==='range-test.html')assert.match(result,/PASS 4800 jumps 150 camps .*50 summits/);
+     else if(file.includes('mobile-qa')){
        assert.match(result,/Input\/save errors \[\]/);
        assert.equal(result.match(/PASS/g)?.length,8,result)
      }else if(file.includes('lantern')){

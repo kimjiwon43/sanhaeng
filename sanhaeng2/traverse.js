@@ -28,9 +28,9 @@ const Traverse=(()=>{
  const profile=()=>save.traverse??={trips:{},best:{},last:0};
  const count=k=>Array.from({length:10},(_,j)=>!!profile().best[k*10+j]).filter(Boolean).length;
  const total=()=>names.reduce((n,_,i)=>n+count(i),0);
- const link=()=>btn('▲ '+title(),'rangeHub');
- const format=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
- let k=0,g=null,input=null,banner='',until=0,stamp=false;
+ const link=()=>btn(title(),'rangeHub');
+ const format=s=>(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+ let k=0,g=null,input=null,banner='',until=0,stamp=false,award=false;
  const busy=()=>mode==='rangePlay';
  const active=()=>mode.startsWith('range');
  const card=(s,id,flag=false)=>btn(s,id,flag);
@@ -41,11 +41,11 @@ const Traverse=(()=>{
    if(name==='rangeHub'){
      k=d.last;
      ui.innerHTML=panel(title()+'　'+total()+'/50',T('퍼즐 없는 산행 · 산마다 10개 코스','No puzzles · 10 trails per range','纯登山 · 每座山10条路线'),
-       ...names.map((n,i)=>card(local(n)+'　'+count(i)+'/10<small>'+local(zones[i][0])+'　'+(d.trips[i]?T('이어서','Resume','继续')+' '+d.trips[i].i+'/96':local(zones[i][3]))+'</small>','rangeK'+i,i===k)),
+       ...names.map((n,i)=>card((count(i)===10?'★ ':'')+local(n)+'　'+count(i)+'/10<small>'+local(zones[i][0])+'　'+(d.trips[i]?T('이어서','Resume','继续')+' '+d.trips[i].i+'/96':local(zones[i][3]))+'</small>','rangeK'+i,i===k)),
        total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):'',card(T('홈','Home','首页'),'home'));
    }else if(name==='rangeList'){
      const trip=d.trips[k],done=count(k);
-     ui.innerHTML=panel(local(names[k]),local(guide[k])+'<small>'+T('화면 또는 스페이스 · 12칸마다 쉼터','Tap or Space · Camp every 12','点击或空格 · 每12步休息')+'</small>',
+     ui.innerHTML=panel(local(names[k]),local(guide[k])+'<small>'+T('화면 또는 스페이스 · 24칸마다 쉼터','Tap or Space · Camp every 24','点击或空格 · 每24步休息')+'</small>',
        trip?card(T('이어 오르기','Resume','继续')+' '+(trip.r+1)+' · '+trip.i+'/96','rangeResume',true):'',
        '<section class="rgTrails">'+paths.map((n,i)=>{
          const best=d.best[k*10+i];
@@ -57,18 +57,18 @@ const Traverse=(()=>{
      const a=g.a;
      ui.innerHTML='<div id="bar"><div class="tag">'+local(names[k])+' · '+(a.r+1)+'</div><div class="hud">'+local(zones[k][Math.floor(a.i/24)])+' '+a.i+'/96<progress value="'+a.i+'" max="96"></progress></div><button data-id="rangePause" aria-label="'+T('일시정지','Pause','暂停')+'">Ⅱ</button></div><div id="foot"><span class="tag">'+local(guide[k])+'</span></div>';
    }else if(name==='rangePause'){
-     ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(guide[k])+'<small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
+     ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(guide[k])+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
    }else if(name==='rangeCamp'){
      ui.innerHTML=panel(T('능선 쉼터','Trail camp','山脊营地')+' · '+g.a.i+'/96',local(zones[k][Math.floor(g.a.i/24)])+'<br>'+(medal(g.a)?'★ ':'☆ ')+local(tasks[g.a.r])+'<small>'+T('다음 쉼터까지 한 가지 효과를 골라요.','Pick a perk until the next camp.','选择到下个营地前的增益。')+'</small>',
        card(T('등산화 · 착지 범위 +6','Boots · Landing +6','登山鞋 · 着陆 +6'),'rangeP1',true),
        card(T('솔잎차 · 움직임 15% 느리게','Tea · Motion −15%','松针茶 · 减速15%'),'rangeP2'),
-       card(T('가벼운 짐 · 점수 +25%','Light pack · Score +25%','轻装 · 得分 +25%'),'rangeP3'),card(title(),'rangeHub'))
+       card(T('가벼운 짐 · 착지마다 +25점','Light pack · +25 per jump','轻装 · 每步 +25分'),'rangeP3'),card(title(),'rangeHub'))
    }else if(name==='rangeWin'){
      const a=g.a;
-     ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+'<br>'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'<br>★ '+a.stars+'　♥ '+a.friends+'　'+a.score+' pt<small>'+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp?' · '+T('도토리 +20','Acorns +20','橡果 +20'):'')+'</small>',
+     ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+'<br>'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'<br>★ '+a.stars+'　♥ '+a.friends+'　◎ '+(a.rings||0)+'　'+a.score+' pt<small>'+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp||award?' · '+T('도토리','Acorns','橡果')+' +'+((stamp?20:0)+(award?10:0)):'')+'</small>',
        total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home'))
    }else if(name==='rangeEnd'){
-     ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'</small>',card(title(),'rangeHub',true),card('홈','home'))
+     ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'<br>★ '+Object.values(d.best).filter(v=>v.medal).length+'/50　'+T('최고 기록 합계','Best times','最佳总时间')+' '+format(Object.values(d.best).reduce((n,v)=>n+v.time,0))+'</small>',card(title(),'rangeHub',true),card('홈','home'))
    }
  }
  function start(r){
@@ -101,7 +101,9 @@ const Traverse=(()=>{
  }
  function down(id){
    if(!busy()||input!==null)return;
-   unlock();input=id;g.down()
+   unlock();input=id;
+   if(g.catchRing()){ping(94,.2);ping(101,.24,.04,.08);return}
+   g.down()
  }
  function up(id,cancel=false){
    if(!busy()||id!==input)return;
@@ -116,12 +118,14 @@ const Traverse=(()=>{
   
    ping(68+Math.min(a.streak,10));
    if(event==='friend'||event==='star'){ping(93,.3,.05,.09);message(event==='star'?'★ +200':'♥ +350')}
+   if(event==='pass')message(T('고개 통과','Pass crossed','越过山口')+' · '+a.i+'/96');
+   if(event==='ring')message('◎ +300 · '+a.rings);
    if(event==='camp'){a.camp=true;screen('rangeCamp')}
    else if(event==='summit'){
      const d=profile(),id=k*10+a.r,old=d.best[id];
      stamp=!old;
      if(stamp)save.nuts+=20;
-     if(medal(a)&&!old?.medal)save.nuts+=10;
+     award=medal(a)&&!old?.medal;if(award)save.nuts+=10;
      d.best[id]={medal:!!old?.medal||medal(a),score:Math.max(old?.score||0,a.score),time:Math.min(old?.time??Infinity,a.time)};
      delete d.trips[k];screen('rangeWin');ping(94,.5,.05,.2)
    }else screen('rangePlay');
@@ -133,6 +137,11 @@ const Traverse=(()=>{
    RangeArt.scene(k,a?.r||0,a?.i||0,now,k===0&&busy()&&g.next().danger);
    if(!busy()){
      if(mode==='rangeWin'||mode==='rangeEnd'){
+       c.save();c.translate(W/2,H*.8);
+       RangeArt.platform(k,0,0,230,{rest:true,i:96},false,now);
+       face=1;squirrel(22,-6,77,'cheer',0,now%1);
+       drawFriend(c,['hare','tit','bear','fox','owl'][k],-25,-26,48,now,1);
+       c.restore();
        for(let j=0;j<66;j++)box(j*73%W,(now*83+j*101)%H,4,8,['#ffcc56','#75fadc','#ff8880'][j%3])
      }
      box(0,0,W,H,'#07193143');return
@@ -197,6 +206,17 @@ const Traverse=(()=>{
      }else text(k===4?'↑ ↑':'↕',target,base-step-54,21,'#ffdf8d');
      if(m.rock&&!ready){box(target-15,base-step-127+95*(m.u%2),30,26,ink);text('!',target,base-step-107+95*(m.u%2),20,'#ff724b')}
    }
+   if(b.spring&&!fall){
+     const radius=flight?34-14*Math.sin(u*Math.PI):23+Math.sin(now*5)*2;
+     const midX=k>=2?point:(g.from+point)*.5;
+     const midY=base-step*.5-67-liftHeight*.5-24;
+     for(let i=0;i<24;i++){
+       const r=g.caught?radius*(1+u):radius;
+       const angle=i*Math.PI/12+now;
+       box(midX+Math.cos(angle)*r-2,midY+Math.sin(angle)*r-2,5,5,g.caught?'#91ffba':'#ffdf55')
+     }
+     if(!flight)text(T('점프 중 한 번 더 탭','Tap again in flight','空中再点一次'),0,H*.245,16,'#ffec98')
+   }
    if(flight){
      const sx=k>=2?moveX:g.from+crouch;
      x=sx+(g.end-sx)*u;
@@ -204,7 +224,14 @@ const Traverse=(()=>{
    }
    if(fall){v+=g.f*g.f*455;x+=dir*g.f*31}
    face=dir;squirrel(x,v-4,55,flight?'jump':fall?'hurt':g.state==='hold'?'glide':'idle',fall?g.f*2:0,u);
-   if(now<until)text(banner,0,base-207,17,'#fff899');
+   if(now<until&&!b.spring)text(banner,0,H*.25,17,'#fff899');
+   if(k===0&&b.danger&&!flight&&!fall&&a.assist<2){
+     text(T('눈사태','Avalanche','雪崩'),0,base+45,14,'#ffba91');
+     for(let j=0;j<24;j++){
+       const w=j*19%W-W/2,h=H-110*clamp(m.u/2.65,0,1)+Math.sin(j+now*3)*15;
+       box(w,h,21,H-h,'#b1daeb');box(w,h,20,8,'#fff');
+     }
+   }
    const width=Math.min(318,W-20);
    box(-width/2,H*.142,width,29,'#10273ee0');
    text('★ '+a.stars+'   ♥ '+a.friends+'   ×'+a.streak+'   ◈ '+a.ropes+'   '+a.score+' pt',0,H*.142+20,15,'#ffe89d');
