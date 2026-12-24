@@ -29,15 +29,19 @@ const Settings=(()=>{
  const slider=(k,name)=>'<label><span>'+name+'</span><input type="range" min="0" max="10" step="1" data-mix="'+k+'" value="'+Math.round(level(k)*10)+'" aria-label="'+name+'"><b>'+Math.round(level(k)*10)+'</b></label>';
  const line=(name,...b)=>'<div class="setRow"><span>'+name+'</span>'+b.join('')+'</div>';
  const pick=(id,name,on)=>'<button data-set="'+id+'" aria-pressed="'+!!on+'">'+name+'</button>';
+ // The Windows app has its own window; a page in a browser does not.
+ let full=false;
+ globalThis.desktop?.onFull(on=>{full=on;if(root&&!moving)draw()});
  function draw(){
    root.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="'+T('설정','Settings','设置')+'"><h2>'+T('설정','Settings','设置')+'</h2>'+
      line(T('소리','Sound','声音'),pick('sound',save.sound?T('켬','On','开'):T('끔','Off','关'),save.sound))+
      slider('music',T('음악','Music','音乐'))+slider('sfx',T('효과음','Effects','音效'))+
-     (navigator.vibrate?line(T('진동','Vibration','振动'),pick('buzz',save.buzz!==false?T('켬','On','开'):T('끔','Off','关'),save.buzz!==false)):'')+
+     (navigator.vibrate&&!globalThis.desktop?line(T('진동','Vibration','振动'),pick('buzz',save.buzz!==false?T('켬','On','开'):T('끔','Off','关'),save.buzz!==false)):'')+
      (mode==='home'?line(T('언어','Language','语言'),...['ko','en','zh'].map((k,i)=>pick('lang-'+k,['한국어','English','中文'][i],save.lang===k)))+
        line(T('인트로','Intro','片头'),pick('intro','▶ '+T('다시 보기','Watch','观看'),false))+
        line(T('기록','Progress','进度'),pick('move',T('다른 기기로 옮기기','Move devices','转移到其他设备'),false))+
        (Pass.shop?line(T('전체 이용권','Full pass','完整通行证'),pick('pass',Pass.open()?T('구매함','Owned','已购买'):T('보기','View','查看'),Pass.open())):'')+(globalThis.AdMob?.privacy?line(T('광고 개인정보','Ad privacy','广告隐私'),pick('adPrivacy',T('선택 바꾸기','Change','更改'),false)):''):'')+
+     (globalThis.desktop?line(T('화면','Screen','屏幕'),pick('full',T('전체 화면','Full screen','全屏')+' · F11',full))+line(T('게임','Game','游戏'),pick('quit',T('게임 종료','Quit game','退出游戏'),false)):'')+
      '<small>'+T('기록은 이 기기에 저장돼요.','Progress is saved on this device.','进度保存在本设备。')+'<br>Font: Galmuri © Minseo Lee, SIL OFL 1.1</small><button class="gold" data-set="close">'+T('닫기','Close','关闭')+'</button></section>'
  }
  function close(){if(!root)return false;if(moving){moving=false;draw();return true}const old=root;root=null;old.remove();store();return true}
@@ -55,6 +59,8 @@ const Settings=(()=>{
      if(id==='intro'){close();Intro.open();return}
      if(id==='adPrivacy'){AdMob.openPrivacy();return}
      if(id==='pass'){if(!Pass.open()){close();Traverse.act('rangePass')}return}
+     if(id==='full'){desktop.toggleFull();return}
+     if(id==='quit'){store();desktop.quit();return}
      if(id==='sound')save.sound=!save.sound;
      if(id==='buzz'){save.buzz=save.buzz===false;buzz(25)}
      if(id.startsWith('lang-')){save.lang=id.slice(5);document.documentElement.lang=save.lang;document.title=Locale.tr('산행 2');screens('home')}
