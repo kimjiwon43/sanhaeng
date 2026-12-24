@@ -33,7 +33,9 @@ function openSettings(help) {
     row(_t('set.music'), music);
     if (metrics.ready) {
       const stats = button(metrics.on ? 'mint' : 'paper', _t(metrics.on ? 'set.on' : 'set.off'), () => { metrics.choose(!metrics.on); openSettings(); });
-      stats.id = 'setStats'; row(_t('set.stats'), stats);
+      stats.id = 'setStats';
+      const info = button('paper', _t('set.privacy'), () => window.open('privacy.html', '_blank', 'noopener'));
+      row(_t('set.stats'), stats, info);
     }
     row(_t('set.lang'), lang('ko', '한국어'), lang('en', 'English'));
     const foot = el('footer'); foot.append(button('sky', _t('set.help'), () => openSettings(true)), button('sun', _t('set.close'), closeSettings)); card.appendChild(foot);
