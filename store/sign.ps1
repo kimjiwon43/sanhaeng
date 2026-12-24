@@ -11,6 +11,15 @@ if ($new) {
 }
 $env:SANHAENG_PASS = $pass
 try {
+  if (-not $new) {
+    for ($i = 1; $true; $i++) {
+      & "$jdk\bin\keytool.exe" -list -keystore $key '-storepass:env' SANHAENG_PASS | Out-Null
+      if (-not $LASTEXITCODE) { Write-Host 'Password OK. Building, about 1 to 3 minutes...' -ForegroundColor Green; break }
+      if ($i -ge 10) { throw 'Wrong password 10 times.' }
+      Write-Host 'WRONG PASSWORD. Try again.' -ForegroundColor Red
+      $env:SANHAENG_PASS = & $plain (Read-Host 'Key password' -AsSecureString)
+    }
+  }
   if ($new) {
     New-Item -ItemType Directory -Force (Split-Path $key) | Out-Null
     & "$jdk\bin\keytool.exe" -genkeypair -keystore $key -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10950 -dname 'CN=Sanhaeng2' '-storepass:env' SANHAENG_PASS
