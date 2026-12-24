@@ -22,7 +22,7 @@ const Metrics=(()=>{
    if(!on()||Pass.reviewing)return;
    try{
      const now=Date.now();data.id??=uuid();data.first??=now;
-     data.queue.push({event,uuid:uuid(),timestamp:new Date(now).toISOString(),properties:{distinct_id:data.id,$process_person_profile:false,$geoip_disable:true,session,edition,version,lang:save.lang,day:Math.floor((now-data.first)/864e5),...props}});
+     data.queue.push({event,uuid:uuid(),timestamp:new Date(now).toISOString(),properties:{distinct_id:data.id,$process_person_profile:false,$geoip_disable:true,game:'sanhaeng2',session,edition,version,lang:save.lang,day:Math.floor((now-data.first)/864e5),...props}});
      if(data.queue.length>MOST)data.queue.splice(0,data.queue.length-MOST);
      keep();if(data.queue.length>=20)flush()
    }catch{} // statistics never get in the way of the game

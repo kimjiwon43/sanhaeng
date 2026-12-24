@@ -25,7 +25,7 @@ await p.evaluate(()=>{for(let r=0;r<3;r++)save.traverse.best[r]={score:9000,meda
 await p.click('[data-id=rangeBuy]');await p.evaluate(()=>Pass.update({owned:false,note:''}));await p.click('[data-id=rangeBuy]');await p.evaluate(()=>Pass.update({owned:true,note:''}));await p.evaluate(()=>Pass.update({owned:true,note:''}));await flush(p);
 assert(last('range_quit'));assert.equal(names().filter(n=>n==='pass_view').length,1);assert.equal(names().filter(n=>n==='pass_tap').length,2);assert.deepEqual(got.filter(e=>e.event==='pass_buy').map(e=>e.properties.result),['cancel','owned']);
 // Privacy: one random number, no profile, no place, nothing else about the person.
-const allowed=/^(distinct_id|\$process_person_profile|\$geoip_disable|session|edition|version|lang|day|mountain|kind|rough|ledge|top|secs|misses|score|why|trail|rope|ad|from|what|result|price|fresh|wins|paid|falls|rank|again|place|board|steps|best)$/;
+const allowed=/^(distinct_id|\$process_person_profile|\$geoip_disable|game|session|edition|version|lang|day|mountain|kind|rough|ledge|top|secs|misses|score|why|trail|rope|ad|from|what|result|price|fresh|wins|paid|falls|rank|again|place|board|steps|best)$/;
 for(const e of got){assert.equal(e.properties.$process_person_profile,false);assert.equal(e.properties.$geoip_disable,true);assert.match(e.properties.distinct_id,/^[0-9a-f-]{36}$/);for(const k in e.properties)assert.match(k,allowed)}
 assert.equal(new Set(got.map(e=>e.properties.distinct_id)).size,1);assert(!await p.evaluate(()=>JSON.stringify(save).includes(JSON.parse(localStorage.getItem('sanhaeng2.metrics')).id)),'not in the save');
 // Offline and busy servers keep the queue, a refusal drops it, and it never grows without end.
