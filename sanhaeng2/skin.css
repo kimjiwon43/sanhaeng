@@ -69,3 +69,14 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
 @media(prefers-reduced-motion:reduce){.rankSeal{animation:none}}
 @media(max-height:600px){.rankSeal{width:42px;height:42px;font-size:28px;line-height:36px}.sealRow{margin:2px 0}}
 .passNote{color:#ffd98a!important}
+/* Climb so far on the defeat screen: bar, rest stops, best earlier try. */
+.climbed{position:relative;height:12px;margin:12px 6px 8px;background:#0a1a2a;box-shadow:0 0 0 2px #0a1a2a}
+.climbed i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#fff1a0 0 30%,#ffc845 30% 75%,#d98230 75%)}
+.climbed s{position:absolute;top:0;bottom:0;width:2px;background:#7fe3b0}
+.climbed u{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#ff7a5c;box-shadow:0 0 0 2px #0a1a2a}
+/* Tablets and tall windows: the same interface, larger. */
+@media(min-width:700px) and (min-height:900px){#ui .panel,#ui #bar,#ui #foot,#pads,#settings .panel,#hamlet header,#hamlet footer,#hamlet .recreation{zoom:1.4}#hamlet .door,#intro button,#intro p{font-size:19px}#tip{font-size:22px}#heroBubble span{font-size:18px;white-space:nowrap}}
+@media(max-width:359px){#hamlet footer button{flex:1 1 auto;font-size:11px;letter-spacing:-.6px;padding-left:0;padding-right:0}}
+/* A mountain's name stays on one line in every language. */
+#ui .ltHub .ltCard{padding-left:2px;padding-right:2px}#ui .ltHub .ltCard b{white-space:nowrap;font-size:clamp(9px,2.6vw,13px);letter-spacing:-.3px}
+@media(min-width:700px) and (min-height:900px){#ui .ltHub .ltCard b{font-size:12px}}
