@@ -1,3 +1,29 @@
+===== Reddit =====
+[Reddit - Title]
+Only two buttons. How hard can it be? I made a free browser game: Sanhaeng
+
+[Reddit - Body]
+It's a two-button runner (jump and slide) up twenty Korean mountains, through all four seasons. You also pick up litter along the trail and sort it for acorns.
+
+Free in the browser, phone or desktop, nothing to install:
+https://kimjiwon43.itch.io/sanhaeng
+
+Which mountain tripped you up the most?
+
+AI tools helped with the code and some of the art.
+
+[X, Shorts - English]
+Only two buttons. How hard can it be?
+https://kimjiwon43.itch.io/sanhaeng
+#indiegame #endlessrunner #hiking #squirrel
+
+[Files]
+video.mp4, thumbnail.png, 1.jpg, 2.jpg, 3.jpg
+
+[Before posting]
+Subreddits have their own self-promotion rules. Read them first.
+
+===== itch.io =====
 [상태]
 공개 중: https://kimjiwon43.itch.io/sanhaeng
 
