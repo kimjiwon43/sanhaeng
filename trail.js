@@ -8,12 +8,12 @@
   #resBtns .btn{font-size:22px;min-width:0}
   #trailBtn{position:absolute;bottom:calc(15px + var(--sab));right:calc(18px + var(--sar));font-size:21px;min-height:54px;background:linear-gradient(#297d65,#125443);color:white;border:3px solid #fff5ce;box-shadow:0 5px #123e39;text-shadow:none;-webkit-text-stroke:0}
   #journal::before{content:"";position:absolute;inset:-500px;z-index:-1}
-  #journal{margin:auto;position:absolute;inset:0;width:660px;height:400px;background:#fff8e5;color:#213e38;border:5px solid #25493e;border-radius:32px;box-shadow:0 10px 0 #132e29,0 0 0 1400px #132a32a8;z-index:80;text-align:center;padding:24px 36px;pointer-events:auto}
+  #journal{margin:auto;position:absolute;inset:0;width:660px;height:max-content;background:#fff8e5;color:#213e38;border:5px solid #25493e;border-radius:32px;box-shadow:0 10px 0 #132e29,0 0 0 1400px #132a32a8;z-index:80;text-align:center;padding:20px 36px 22px;pointer-events:auto}
   #journal h2{margin:0 0 8px;font-size:34px}
   #journal p{margin:8px 0 14px;font-size:20px}
   #journal section{display:flex;align-items:center;justify-content:space-between;font-size:23px;background:#f1e7cc;border-radius:14px;padding:12px 18px;margin:7px 0}
   #journal section.done{background:#cfead6}
-  #journal footer{position:absolute;bottom:24px;left:0;right:0;display:flex;justify-content:center;gap:22px}
+  #journal footer{margin-top:14px;display:flex;justify-content:center;gap:22px}
   #journal button{font-size:22px;min-height:54px}
   #ttlStart:enabled{background:linear-gradient(#ffe99a,#ffb639);border-color:#502f20;box-shadow:0 6px #502f20,0 12px 24px #40281655}
   #ttlBarWrap{transition:opacity .3s}
@@ -41,10 +41,10 @@
     document.getElementById('journal')?.remove();
     const panel=el('div');panel.id='journal';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     const done=daily(state.save).done;
-    panel.innerHTML=help?`<h2>산길에서 이렇게 움직여요</h2><p>가로로 들고 두 손으로 달려 보세요</p>
-      <section>왼쪽 탭 <b>점프 · 두 번 누르면 2단 점프</b></section>
-      <section>오른쪽 길게 누르기 <b>슬라이드</b></section>
-      <section>갈림길에서 위아래로 쓸기 <b>경로 선택</b></section>`:
+    panel.innerHTML=help?`<h2>산길에서 이렇게 움직여요</h2><p>${KEYS?'키보드 두 개면 충분해요':'가로로 들고 두 손으로 달려 보세요'}</p>
+      <section>${KEYS?'Space 또는 ↑':'왼쪽 탭'} <b>점프 · 두 번 누르면 2단 점프</b></section>
+      <section>${KEYS?'↓ 누르고 있기':'오른쪽 길게 누르기'} <b>슬라이드</b></section>
+      <section>${KEYS?'갈림길에서 ↑ 또는 ↓':'갈림길에서 위아래로 쓸기'} <b>경로 선택</b></section>`:
       `<h2>오늘의 산행</h2><p>정복한 산 ${count()} / ${MOUNTAINS.length}　·　매일 자정에 도전 갱신</p>`+
       goals.map((g,i)=>`<section class="${done.includes(i)?'done':''}">${g}<b>${done.includes(i)?'✓ 지급 완료':'+'+rewards[i]+' 도토리'}</b></section>`).join('')+
       '<p>한 판 안에 달성하면 결과 화면에서 자동 지급돼요.</p>';

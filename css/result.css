@@ -11,3 +11,6 @@
 #resBtns .btn{flex:1;font-size:28px;padding:0 6px}
 
 #resInfo .adx{min-height:30px;padding:0 12px;font-size:16px;margin-left:8px;vertical-align:middle;box-shadow:0 3px 0 var(--ink)}
+#resStars small{font-size:20px}
+/* 하산 결과처럼 버튼이 네 개면 글자가 넘치지 않게 줄인다 */
+#resBtns:has(.btn:nth-child(4)) .btn{flex:1 1 auto;font-size:19px!important;padding:0 8px;white-space:nowrap}

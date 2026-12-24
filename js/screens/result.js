@@ -14,7 +14,7 @@ function renderResult(life) {
   const R = RESULT; /* 별 연출 타이머는 life 로 걸어 화면을 떠날 때 해제(G-03) */
   const title = R.kind === 'clear' ? '정상 인증!' : R.kind === 'rescue' ? '구조대 호출!' : '하산했어요'; $('#resTitle').textContent = title;
   const sBox = $('#resStars'); sBox.innerHTML = ''; if (R.kind === 'clear') for (let i = 0; i < 3; i++) { const s = el('span', '', i < R.stars ? '⭐' : '☆'); s.style.filter = i < R.stars ? '' : 'grayscale(1) opacity(.5)'; sBox.appendChild(s); life.timeout(() => { s.classList.add('in'); if (i < R.stars) sfx('coin'); }, 500 + i * 380); }
-  else sBox.innerHTML = `<span class="in" style="font-size:30px;opacity:1;transform:none;color:#fff;text-shadow:0 2px 0 var(--ink)">${R.kind === 'rescue' ? '체력이 바닥났어요 (수입 절반 유지)' : '준비가 부족했어요 (수입 전부 유지, 별 0)'}</span>`;
+  else sBox.innerHTML = `<span class="in" style="font-size:28px;line-height:1.2;letter-spacing:0;font-weight:800;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink)">${R.kind === 'rescue' ? '체력이 바닥났어요<br><small>모은 도토리의 절반은 가져가요</small>' : '준비가 부족했어요<br><small>모은 도토리는 모두 가져가요</small>'}</span>`;
   const stk = Object.keys(R.stickers).map(k => `<span class="tag">📷 ${ANIMAL_NAME[k]} ×${R.stickers[k]}</span>`).join('') || '<span style="opacity:.6">없음</span>';
   const evs = R.evLog.map(e => `<span class="tag">${e}</span>`).join('') || '<span style="opacity:.6">없음</span>';
   const cond = R.kind === 'clear' ? `<div class="row"><span>체력 50%↑ ${R.hpPct >= BAL.starHp ? '✔' : '✖'} (${Math.round(R.hpPct * 100)}%)</span><span>분리수거 80%↑ ${R.acPct >= BAL.starAcorn ? '✔' : '✖'} (${Math.round(R.acPct * 100)}%)</span></div>` : '';

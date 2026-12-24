@@ -2,6 +2,8 @@
 /* 공통: 유틸, 저장, 오디오, 캔버스, 화면 레지스트리·라우터, fit, 게임 시계, 입력 */
 /* ===== 유틸 ===== */
 const $ = s => document.querySelector(s);
+/* 키보드로 하는 기기인지: 안내 문구를 키 이름으로 바꾼다 */
+const KEYS = !matchMedia('(pointer:coarse)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 function hex(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }

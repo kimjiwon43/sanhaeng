@@ -9,13 +9,13 @@ Screens.register('play', {
  <div id="prog"><div id="progLine"><div id="progFill"></div></div><span class="mk" style="left:14px">${glyphSvg('🚩', 26)}</span><span class="mk" id="mkRest">${glyphSvg('🍜', 26)}</span><span class="mk" style="right:-12px;left:auto;transform:none">${glyphSvg('⛰️', 28)}</span><svg id="progMe" viewBox="0 0 34 34"><circle cx="17" cy="19" r="12.5" fill="#ffe3cc" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.6 17c0-7 5-11 12.4-11s12.4 4 12.4 11z" fill="#5fbf6a" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="5.4" r="3.2" fill="#ffb347" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12.4" cy="20" r="1.8" fill="#3b2a38"/><circle cx="21.6" cy="20" r="1.8" fill="#3b2a38"/><circle cx="9.6" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><circle cx="24.4" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><path d="M15 23.4q2 2 4 0" stroke="#3b2a38" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
  <div id="alt"></div>
  <div id="banner"></div>
- <div id="forkUi"><div class="forkB l">↑ 위로 쓸기<small>계단 지름길 · 빠르지만 체력이 많이 들어요</small></div><div class="forkB r">↓ 아래로 쓸기<small>둘레길(기본) · 느리지만 도토리가 많아요</small></div></div>
+ <div id="forkUi"><div class="forkB l">${KEYS ? '↑ 키' : '↑ 위로 쓸기'}<small>계단 지름길 · 빠르지만 체력이 많이 들어요</small></div><div class="forkB r">${KEYS ? '↓ 키' : '↓ 아래로 쓸기'}<small>둘레길(기본) · 느리지만 도토리가 많아요</small></div></div>
  <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div>왼쪽 화면 탭 : 점프 (두 번 = 2단) &nbsp;·&nbsp; 오른쪽 화면 꾹 : 슬라이드</div></div>
  <div id="tut"><div class="tutHalf"></div><div class="tutCard"><div class="tutHand">👆</div><div class="tutTitle"></div><div class="tutSub"></div></div></div>
  <div id="gateMsg"><div style="font-size:90px" id="gateIcon">${glyphSvg('⛓️', 90)}</div><p id="gateTxt"></p></div>
  <div id="restUi"></div>
  <div id="sortUi"></div>
- <div id="zoneL" class="zoneTip">👆 탭 : 점프<br><small>두 번 탭 = 2단 점프</small></div><div id="zoneR" class="zoneTip">👇 꾹 누르기 : 슬라이드</div>
+ ${KEYS ? '<div id="zoneL" class="zoneTip">Space · ↑ : 점프<br><small>두 번 누르면 2단 점프</small></div><div id="zoneR" class="zoneTip">↓ 누르고 있기 : 슬라이드</div>' : '<div id="zoneL" class="zoneTip">👆 탭 : 점프<br><small>두 번 탭 = 2단 점프</small></div><div id="zoneR" class="zoneTip">👇 꾹 누르기 : 슬라이드</div>'}
  <div id="pauseOv"><div class="title" style="font-size:60px">잠깐 쉬는 중</div><button id="pResume" class="btn mint">계속하기</button><button id="pQuit" class="btn paper">포기하고 지도로</button></div>
 `,
   update(dt) { if (!G) return false; if (DBG.auto) autopilot(); updatePlay(dt); if (G) { updateWeather(dt, G.wind > 0 ? 260 : 0, (G.shower > 0 || G.blizz > 0) ? 2 : 1); if (!G.paused) updateFx(dt * G.ts); updateHud(); } return true; },
@@ -584,7 +584,7 @@ function updateEvents(dt, rdt) {
   const st = G.st, ST = G.ST;
   for (const ev of st.events) {
     if (ev.done) continue;
-    if (ev.id === 'fork') { if (G.px >= ev.x && G.phase === 'run') { G.ev = ev; G.phase = 'fork'; G.forkT = BAL.forkWindow; G.ts = 0.25; $('#forkUi').style.display = 'block'; banner('갈림길! 위로 쓸기 = 지름길 / 아래로 쓸기 = 둘레길', 1.8, '#fff'); sfx('warn'); } }
+    if (ev.id === 'fork') { if (G.px >= ev.x && G.phase === 'run') { G.ev = ev; G.phase = 'fork'; G.forkT = BAL.forkWindow; G.ts = 0.25; $('#forkUi').style.display = 'block'; banner(KEYS ? '갈림길! ↑ 키 = 지름길 / ↓ 키 = 둘레길' : '갈림길! 위로 쓸기 = 지름길 / 아래로 쓸기 = 둘레길', 1.8, '#fff'); sfx('warn'); } }
     else if (ev.id === 'shower') { if (G.px >= ev.x) { ev.done = true; G.shower = BAL.showerT; initWeather('rain'); G.evLog.push('갑작스런 소나기'); banner('소나기! 바닥이 미끄러워요', 2.2, '#bfe0ff'); sfx('warn'); } }
     else if (ev.id === 'spring') { if (G.px >= ev.x - 20) { ev.done = true; G.slow = 0.5; const v = BAL.spring * (ST.g.has('snack') ? BAL.snackMul : 1) * (ST.abt === 'water' ? ST.abv : 1) * (1 + (ST.fx.springHeal || 0)); heal(v); G.evLog.push('약수터에서 물 한 모금'); banner('약수터! 시원해요', 1.6, '#c9f0ff'); burst(ev.x, gY(ev.x) - 40, 10, '#9fe0ff', 140, 'puff'); } }
     else if (ev.id === 'helper') {

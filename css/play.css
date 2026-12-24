@@ -45,7 +45,7 @@
 #restUi .si[disabled]{opacity:.4;cursor:default}
 
 #restUi,#restUi *{pointer-events:auto}
-.zoneTip{position:absolute;bottom:calc(14px + var(--sab,0px));font-size:17px;color:#fff;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 2px 0 var(--ink);opacity:.7;text-align:center;line-height:1.15;pointer-events:none}
+.zoneTip{position:absolute;bottom:calc(14px + var(--sab,0px));font-size:17px;color:#fff;text-shadow:0 0 3px var(--ink),0 0 3px var(--ink),0 2px 0 var(--ink);opacity:.95;text-align:center;line-height:1.2;pointer-events:none}
 .zoneTip small{font-size:13px}
 #zoneL{left:calc(14px + var(--sal,0px))}#zoneR{right:calc(14px + var(--sar,0px))}
 #sortUi,#sortUi *{pointer-events:auto}
@@ -82,3 +82,4 @@
 #tut .tutTitle{font-size:34px;font-weight:900;color:#e8613a;-webkit-text-stroke:0}
 #tut .tutSub{font-size:20px;color:#6a5a66;margin-top:4px}
 @keyframes tutPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.pauseBars{width:16px;height:20px;box-sizing:border-box;border:solid var(--ink);border-width:0 6px;border-radius:2px;position:relative;z-index:1}
