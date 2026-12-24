@@ -17,7 +17,7 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 61
+        versionCode = 62
         versionName '1.0.0'
     }
     // Debug builds use Google's sample ads: tapping real ones while testing can get the account closed.

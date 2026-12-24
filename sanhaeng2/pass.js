@@ -3,13 +3,15 @@
 // The web demo (<html data-demo>, see store/web.cjs) has no shop: it locks the same trails for new players and points to the full game.
 // Any other page, such as the ONE store and PC editions, locks nothing.
 // The store decides who owns the pass, so it is never written into the save or a transfer code.
+// Google's reviewers cannot buy, so a review code typed into 기록 옮기기 opens the trails on that device. Only its hash is here.
 const Pass=(()=>{
  const FREE=3,T=(...s)=>Relay.say(...s),shop=()=>globalThis.SanhaengShop;
  let state={owned:false,price:''},note='',waiting=false;
+ const REVIEW='8b136c7959111a89231658a132444fb93c5bd08ab1e4acdd79e081ef3d1a3ff8',mark='sanhaeng2.review';let review=false;try{review=localStorage.getItem(mark)===REVIEW}catch{}
  const read=()=>{try{state={...state,...JSON.parse(shop().state())}}catch{}};
  if(shop())read();
  const demo=()=>document.documentElement?.dataset?.demo!==undefined&&save.from==='demo';
- const open=()=>shop()?state.owned===true:!demo();
+ const open=()=>shop()?state.owned===true||review:!demo();
  const locked=r=>r>=FREE&&!open();
  const notes={
    pending:()=>T('결제 승인을 기다리고 있어요. 승인되면 바로 열려요.','Waiting for the payment to clear. Trails open as soon as it does.','正在等待付款确认，确认后立即开放。'),
@@ -35,5 +37,11 @@ const Pass=(()=>{
  }
  const text=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  function ask(what){if(!shop()||waiting)return;note='';waiting=true;Traverse.act('rangePass');try{shop()[what]()}catch{update({owned:state.owned,note:'failed'})}}
- return {FREE,open,locked,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get shop(){return !!shop()},get owned(){return !!shop()&&state.owned===true}};
+ async function reviewer(code){
+   if(!shop())return false;
+   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(code).trim())))].map(b=>b.toString(16).padStart(2,'0')).join('');
+   if(h!==REVIEW)return false;
+   review=true;try{localStorage.setItem(mark,h)}catch{}return true
+ }
+ return {FREE,open,locked,reviewer,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get shop(){return !!shop()},get owned(){return !!shop()&&state.owned===true}};
 })();
