@@ -31,6 +31,10 @@ function openSettings(help) {
     const lang = (id, name) => { const b = button(LANG === id ? 'sun' : 'paper', name, () => { setLang(id); openSettings(); }); b.id = 'setLang-' + id; b.lang = id; return b; };
     row(_t('set.sound'), sound);
     row(_t('set.music'), music);
+    if (metrics.ready) {
+      const stats = button(metrics.on ? 'mint' : 'paper', _t(metrics.on ? 'set.on' : 'set.off'), () => { metrics.choose(!metrics.on); openSettings(); });
+      stats.id = 'setStats'; row(_t('set.stats'), stats);
+    }
     row(_t('set.lang'), lang('ko', '한국어'), lang('en', 'English'));
     const foot = el('footer'); foot.append(button('sky', _t('set.help'), () => openSettings(true)), button('sun', _t('set.close'), closeSettings)); card.appendChild(foot);
   }

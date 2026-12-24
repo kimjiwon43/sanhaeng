@@ -146,7 +146,7 @@ function gearPop(id) {
   } else {
     const cur = it.price.acorn ? 'acorn' : 'shard', b = el('button', 'btn sun sm', _t('gear.buy', { c: cur === 'acorn' ? '🌰' : '⭐', n: it.price[cur] }));
     b.onclick = () => {
-      const r = Gear.buyItem(sv, id, cur); if (!r.ok) { sfx('nope'); toast(_t('cur.' + cur, { n: r.lack })); return; }
+      const r = Gear.buyItem(sv, id, cur); metrics.log('shop_buy', { what: id, result: r.ok ? 'bought' : 'short', pay: cur }); if (!r.ok) { sfx('nope'); toast(_t('cur.' + cur, { n: r.lack })); return; }
       sfx('coin'); Gear.equipItem(sv, id); GR.flash = 0.8; toast(_t('gear.bought', { name: it.name })); GR.tab = 'own'; persist(); gearRender(); gearPop(id);
     };
     bt.appendChild(b);

@@ -216,6 +216,7 @@ function startPlay(mid, dk) {
     camX: -CAMLEAD, camY: gY(0) - BAL.camBaseY, restTaken: false, swipeT: 0, gatePassed: false, banner: '', bannerT: 0, rng, pitStop: 0, ice: false, alarm: null, helpT: 0, trash: null, animalFail: false, msg: '', hasJumped: false, noHit: true, lastTerr: '', combo: 0, comboT: 0 };
   // 이른 일몰(가을)·폭염 등 시작 안내
   if (m.season === 'summer') { G.heatNext = st.sunny ? 4 : 8; banner(_t(st.sunny ? 'banner.sunny' : 'banner.rainy'), 2.4, st.sunny ? '#ffe27a' : '#bfe0ff'); }
+  metrics.start(mid, { mode: dk });
   state.screen = 'play'; go('play');
   banner(`${m.name} · ${DIFF[dk].name}`, 2); if (dk === 'night') setTimeout(() => G && G.dk === 'night' && banner(_t('banner.night'), 2.2, '#c8d0ff'), 2100); else if (dk === 'dawn') setTimeout(() => G && G.dk === 'dawn' && banner(_t('banner.dawn'), 2.2, '#ffd0a8'), 2100);
   $('#restUi').style.display = 'none'; $('#sortUi').style.display = 'none'; $('#forkUi').style.display = 'none'; $('#gateMsg').style.display = 'none'; $('#pauseOv').style.display = 'none';
@@ -344,11 +345,12 @@ function hitP(dmg, kind, o) {
   const d = dmg * mul; G.hp -= d; G.invuln = BAL.invuln; G.stumble = BAL.stumbleT; G.shake = BAL.shakeT; G.hits++; G.noHit = false; if (G.alarm) G.alarm.hit = true;
   if (kind === 'frost') G.flash = 0.5;
   sfx('hit'); const sy = gY(G.px) - G.z; burst(G.px, sy - 40, 8, '#ffd23f', 180, 'spark'); popText(G.px, sy - 110, '-' + Math.round(d), '#ff6b7a');
-  if (G.hp <= 0) onHpZero();
+  if (G.hp <= 0) onHpZero(kind);
 }
-function onHpZero() {
+/* why: 마지막에 체력을 0으로 만든 것(플레이 지표) */
+function onHpZero(why) {
   if (G.ST.abt === 'revive' && !G.revived) { G.revived = true; G.hp = G.ST.abv; G.invuln = 2; popText(G.px, gY(G.px) - 120, _t('pop.revive'), '#ffb7c5', false, 30); sfx('summit'); return; }
-  G.hp = 0; G.phase = 'down'; G.phaseT = 0; sfx('nope');
+  G.why = why; G.hp = 0; G.phase = 'down'; G.phaseT = 0; sfx('nope');
 }
 function heal(v) {
   v = Math.round(v); G.hp = Math.min(G.hpMax, G.hp + v); sfx('heal'); const sy = gY(G.px) - G.z - 100;
@@ -450,7 +452,7 @@ function updatePlay(rdt) {
   if (G.wind > 0) { let w = BAL.windDrain; if (F.windDrain) w = Math.min(w, F.windDrain); if (F.coldCut) w = cutF(w, 1 - F.coldCut); else if (ST.g.has('hotpack')) w = cutF(w, 1 - BAL.hotpackCut); dps *= w; }
   if (G.blizz > 0) { let b = ST.abt === 'blizzard' ? ST.abv : BAL.blizDrain; if (F.blizDrain) b = Math.min(b, F.blizDrain); if (F.coldCut) b = cutF(b, 1 - F.coldCut); else if (ST.g.has('hotpack')) b = cutF(b, 1 - BAL.hotpackCut); dps *= b; }
   const inTunnel = st.tunnels.some(t => G.px > t[0] && G.px < t[1]); G.tunnelOn = inTunnel; if (inTunnel) dps = 0;
-  G.hp -= dps * dt; if (G.hp <= 0 && G.phase === 'run') onHpZero();
+  G.hp -= dps * dt; if (G.hp <= 0 && G.phase === 'run') onHpZero('tired');
   // 충돌
   const h = G.sliding ? BAL.slideH : BAL.standH, pz0 = G.z, pz1 = G.z + h;
   for (const o of st.obs) {
@@ -460,7 +462,7 @@ function updatePlay(rdt) {
       if (o.state === 2) { o.rz -= BAL.fallSpeed * dt; if (o.rz <= 0) { o.rz = 0; o.state = 3; sfx('fall'); G.shake = Math.max(G.shake, 0.25); burst(o.x, gY(o.x), 10, '#cfc8dc', 180, 'puff'); } }
       if (o.state === 2) { if (Math.abs(o.x - G.px) < o.w / 2 + BAL.halfW && o.rz < pz1 && o.rz + 90 > pz0) hitP(BAL.rockfallHit, 'fall', o); continue; }
       if (o.state < 3) continue; }
-    if (o.k === 'pit') { if (G.z <= 0 && Math.abs(o.x - G.px) < o.w / 2 - 10 && G.invuln <= 0 && !o.hit) { o.hit = true; G.hp -= BAL.pitHit; G.pitStop = BAL.pitStop; G.invuln = BAL.invuln; G.shake = 0.2; G.hits++; G.noHit = false; sfx('hit'); popText(G.px, gY(G.px) - 100, '-' + BAL.pitHit, '#ff6b7a'); burst(o.x, gY(o.x), 10, '#e8863a', 140, 'puff'); if (G.hp <= 0) onHpZero(); } continue; }
+    if (o.k === 'pit') { if (G.z <= 0 && Math.abs(o.x - G.px) < o.w / 2 - 10 && G.invuln <= 0 && !o.hit) { o.hit = true; G.hp -= BAL.pitHit; G.pitStop = BAL.pitStop; G.invuln = BAL.invuln; G.shake = 0.2; G.hits++; G.noHit = false; sfx('hit'); popText(G.px, gY(G.px) - 100, '-' + BAL.pitHit, '#ff6b7a'); burst(o.x, gY(o.x), 10, '#e8863a', 140, 'puff'); if (G.hp <= 0) onHpZero('pit'); } continue; }
     if (Math.abs(o.x - G.px) > 160) continue; if (G.invuln > 0) continue;
     const hw = o.w / 2 + BAL.halfW; if (Math.abs(o.x - G.px) < hw && pz1 > o.z0 && pz0 < (o.k === 'roll' ? o.z1 : o.z1)) {
       const kind = o.k === 'big' || o.k === 'fall' ? 'rock' : o.k; hitP(o.k === 'roll' ? BAL.rollHit : o.k === 'frost' ? BAL.frostHit : o.k === 'fall' ? BAL.rockfallHit : BAL.hit, o.k === 'roll' ? 'roll' : kind, o);
@@ -470,7 +472,7 @@ function updatePlay(rdt) {
   // 징검다리
   if (zone && zone.t === 'stones' && G.z <= 0 && G.vz <= 0) { const lx = G.px - zone.x; if (lx > 0 && lx < zone.w) { const m = (lx - BAL.stoneLen) % (BAL.stoneGap + BAL.stoneLen); if (lx > BAL.stoneLen && m >= 0 && m < BAL.stoneGap && !G.invuln) {
     if (ST.abt === 'splash' && !G.splashUsed) { G.splashUsed = true; G.vz = 760; G.z = 1; G.jumps = 1; popText(G.px, gY(G.px) - 120, _t('pop.splash'), '#4fc3f7', false, 30); burst(G.px, gY(G.px), 12, '#e8f7ff', 200, 'puff'); sfx('splash'); }
-    else { G.hp -= BAL.stoneFall; G.invuln = BAL.invuln; G.shake = 0.25; G.hits++; G.noHit = false; sfx('splash'); popText(G.px, gY(G.px) - 100, _t('pop.plunge', { n: BAL.stoneFall }), '#7fd0ff'); burst(G.px, gY(G.px), 14, '#e8f7ff', 220, 'puff'); G.px = (G.restTaken ? st.restX : zone.x) - 40; G.vx = 0; if (G.hp <= 0) onHpZero(); } } } }
+    else { G.hp -= BAL.stoneFall; G.invuln = BAL.invuln; G.shake = 0.25; G.hits++; G.noHit = false; sfx('splash'); popText(G.px, gY(G.px) - 100, _t('pop.plunge', { n: BAL.stoneFall }), '#7fd0ff'); burst(G.px, gY(G.px), 14, '#e8f7ff', 220, 'puff'); G.px = (G.restTaken ? st.restX : zone.x) - 40; G.vx = 0; if (G.hp <= 0) onHpZero('stones'); } } } }
   // 발판 사이 틈에 빠지면: 바로 앞 발판 위로 돌아간다
   if (st.courses.length && G.phase === 'run') for (const cr of st.courses) if (!cr.warned && G.px > cr.x0 - 470) { cr.warned = true; banner(_t('banner.ledge', { n: BAL.airFee }), 2.6, '#ffe08a'); sfx('warn'); }
   if (st.courses.length && G.phase === 'run' && G.z <= 0.5 && G.vz <= 0 && fl === 0) { const cr = st.courses.find(q => G.px > q.x0 && G.px < q.x1); if (cr && st.ledges.some(l => l.x < G.px && l.x >= cr.x0 - 1)) startFallRescue(cr); }
@@ -917,6 +919,8 @@ function autopilot() {
 }
 /* ===== 결과 처리 ===== */
 let RESULT = null;
+/* 코스를 얼마나 왔는지(%) */
+const runPct = () => Math.round(100 * G.px / G.st.len);
 function finishPlay(kind) {
   const st = G.st, m = G.m, dk = G.dk, D = G.D, sv = state.save; let gain, starsN = 0, shards = 0;
   const hpPct = clamp(G.hp / G.hpMax, 0, 1), acPct = st.trashTotal ? G.sorted / st.trashTotal : 1;
@@ -928,6 +932,7 @@ function finishPlay(kind) {
   if (kind === 'clear') { const prev = stars(m.id, dk); if (starsN > prev) { shards += (starsN - prev) * BAL.shardPerStar; sv.shards += (starsN - prev) * BAL.shardPerStar; sv.cleared[m.id] = sv.cleared[m.id] || {}; sv.cleared[m.id][dk] = starsN; } }
   for (const k of Object.keys(G.stickers)) if (!sv.stickers.includes(k)) { sv.stickers.push(k); sv.shards += 1; shards += 1; }
   sv.badges += G.badges; persist();
+  metrics.end(kind === 'clear' ? 'win' : 'lose', kind === 'clear' ? { stars: starsN, falls: G.falls || 0 } : { why: kind === 'retreat' ? 'gear' : G.why, at: runPct() });
   RESULT = { kind, m, dk, stars: starsN, hpPct, acPct, gain, shards, sorted: G.sorted, trashTotal: st.trashTotal, delivered: G.delivered, lostTotal: st.lostTotal, money: G.money, stickers: Object.assign({}, G.stickers), badges: G.badges, evLog: G.evLog.slice(), sec: Math.round(G.t), date: new Date(), firstClear: false, gate: st.gate };
   G = null; go('result');
 }
@@ -978,4 +983,4 @@ function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && fo
 $('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false); $('#pSet').onclick = () => { sfx('click'); openSettings(); };
 /* 일시정지 중 언어를 바꾸면 떠 있던 배너(이전 언어)는 지운다 */
 langHooks.push(() => { if (G) { G.bannerT = 0; $('#banner').style.display = 'none'; } });
-$('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };
+$('#pQuit').onclick = () => { const m = G.m; metrics.end('quit', { at: runPct() }); G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };

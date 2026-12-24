@@ -11,7 +11,7 @@ const STR = {
   'title.loading': ['불러오는 중…', 'Loading…'], 'title.start': ['시작하기', 'Start'], 'title.sub': ['산행 · 사계절 등산 여행', 'Sanhaeng · A Four-Season Hike'],
 
   'set.open': ['⚙ 설정', '⚙ Settings'], 'set.title': ['설정', 'Settings'], 'set.sound': ['소리 (효과음·음악)', 'Sound (all)'], 'set.music': ['배경음악', 'Music'],
-  'set.on': ['켬', 'On'], 'set.off': ['끔', 'Off'], 'set.lang': ['언어', 'Language'], 'set.help': ['조작법 다시 보기', 'How to play'], 'set.close': ['닫기', 'Close'],
+  'set.on': ['켬', 'On'], 'set.off': ['끔', 'Off'], 'set.lang': ['언어', 'Language'], 'set.stats': ['익명 플레이 통계', 'Anonymous play stats'], 'set.help': ['조작법 다시 보기', 'How to play'], 'set.close': ['닫기', 'Close'],
   'help.title': ['산길에서 이렇게 움직여요', 'How to move on the trail'], 'help.sub.keys': ['키보드 두 개면 충분해요', 'Two keys are all you need'], 'help.sub.touch': ['가로로 들고 두 손으로 달려 보세요', 'Hold your phone sideways and use both thumbs'],
   'help.jumpKey.keys': ['Space 또는 ↑', 'Space or ↑'], 'help.jumpKey.touch': ['왼쪽 탭', 'Tap left'], 'help.jump': ['점프 · 두 번 누르면 2단 점프', 'Jump · press twice to double jump'],
   'help.slideKey.keys': ['↓ 누르고 있기', 'Hold ↓'], 'help.slideKey.touch': ['오른쪽 길게 누르기', 'Hold right'], 'help.slide': ['슬라이드', 'Slide'],

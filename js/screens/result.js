@@ -8,7 +8,7 @@ Screens.register('result', {
  <div id="resInfo" class="panel"></div>
  <div id="resBtns"></div>
 `,
-  enter(life) { resShownAt = performance.now(); renderResult(life); if (!RESULT.adChecked) { RESULT.adChecked = true; Ads.maybeShowInterstitial('result'); } /* 판이 끝나 결과로 가는 이 순간만 전면 광고 후보(광고 모듈이 빈도 정책으로 거른다) */ },
+  enter(life) { resShownAt = performance.now(); renderResult(life); if (!RESULT.adChecked) { RESULT.adChecked = true; Ads.maybeShowInterstitial('result').then(ok => { if (ok) metrics.log('ad', { kind: 'interstitial', result: 'shown', place: 'result' }); }); } /* 판이 끝나 결과로 가는 이 순간만 전면 광고 후보(광고 모듈이 빈도 정책으로 거른다) */ },
   /* 결과가 뜨자마자 누른 점프 키로 다시 시작되지 않게 잠깐 기다린다 */
   primary() { if (performance.now() - resShownAt > 900) { const b = $('#resAgain'); if (b) b.click(); } },
   back() { const b = $('#resMap'); if (b) b.click(); },
@@ -55,7 +55,7 @@ function renderAdDouble(R) {
   const b = el('button', 'btn sm sky adx', _t('res.adBtn')); b.id = 'resAdBtn';
   b.onclick = async () => {
     if (R.adBusy || R.adDone) return; R.adBusy = true; b.disabled = true; sfx('click');
-    const ok = await Ads.showRewarded(); R.adBusy = false;
+    const ok = await Ads.showRewarded(); R.adBusy = false; metrics.log('ad', { kind: 'rewarded', result: ok ? 'paid' : 'none', place: 'result' });
     if (!ok) { b.disabled = false; toast(_t('res.adFail')); return; }
     R.adDone = true; state.save.acorns += R.gain; persist(); sfx('coin'); if (state.screen === 'result' && RESULT === R) renderAdDouble(R);
   };

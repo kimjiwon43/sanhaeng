@@ -40,7 +40,7 @@
   map.enter=function(life){enter.call(this,life);refresh();life.on(window,'focus',refresh)};
   let guideSeen=false;
   try{guideSeen=!!(localStorage.getItem('sanhaeng_tut')||localStorage.getItem('sanhaeng_app_hint')||localStorage.getItem('trailGuide1'))}catch{}
-  function book(help){
+  function book(help,first){
     document.getElementById('journal')?.remove();
     const panel=el('div');panel.id='journal';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     const done=daily(state.save).done;
@@ -49,14 +49,15 @@
       goals.map((g,i)=>`<section class="${done.includes(i)?'done':''}">${_t(g)}<b>${done.includes(i)?_t('trail.paid'):_t('trail.reward',{n:rewards[i]})}</b></section>`).join('')+
       `<p>${_t('trail.auto')}</p>`;
     const foot=el('footer'), flip=el('button','btn mint',_t(help?'trail.today':'trail.controls')),close=el('button','btn sun',_t('trail.toMap'));
-    flip.onclick=()=>book(!help);close.onclick=()=>{panel.remove();btn.focus()};
+    const read=()=>{if(first)metrics.log('tutorial',{step:'controls',result:'done'})};
+    flip.onclick=()=>{read();book(!help)};close.onclick=()=>{read();panel.remove();btn.focus()};
     foot.append(flip,close);panel.append(foot);map.root.append(panel);close.focus();
     panel.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close.click()}};
   }
   cv.addEventListener('pointerdown',e=>{if($('#journal'))e.stopImmediatePropagation()},true);
   btn.onclick=()=>book(false);
   const originalEnter=map.enter;
-  map.enter=function(life){originalEnter.call(this,life);if(!guideSeen&&!NOSAVE){guideSeen=true;book(true);try{localStorage.setItem('trailGuide1','1')}catch{}}};
+  map.enter=function(life){originalEnter.call(this,life);if(!guideSeen&&!NOSAVE){guideSeen=true;book(true,true);try{localStorage.setItem('trailGuide1','1')}catch{}}};
   const leave=map.exit;
   map.exit=function(){document.getElementById('journal')?.remove();leave?.call(this)};
   const counter=el('div');
