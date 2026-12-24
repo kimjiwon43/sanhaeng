@@ -2,7 +2,10 @@
 
 - 상품: https://studio.onstove.com 산행 스튜디오 > 산행 2 (상품 번호 108824)
 - 실행 파일: `desktop/pack.cjs`로 만든 `Sanhaeng2-win32-x64` 폴더, 실행 파일 `Sanhaeng2.exe`
-- 이미지: `../ko-KR/web-screen-1~4-1920x1080.jpg`, 1:1 `../icon-512.png`, 16:9 `../ko-KR/web-thumb-1280x720.png`
+- 이미지: 스크린샷 `../ko-KR/web-screen-1~4-1920x1080.jpg`, 1:1 `square-1000.png`, 16:9 `wide-1514x852.png` (만들기: `node store/icon/panels.cjs store/stove stove`)
+- 문의 주소: https://github.com/kimjiwon43/sanhaeng2-play/issues
+- 최소 사양(추정, 실제 저사양 PC에서는 확인하지 않음): Windows 10 64-bit, Core i3 2.0GHz, 4 GB, HD Graphics 4000, DirectX 11, 500 MB
+- 빌드 올리기: 스토브 빌드 관리 > 업로드에서 `STOVEUploader`로 위 폴더를 올린다. 가이드 https://developers.onstove.com/docs/stove-studio/release/build/upload
 
 **상품명** 산행 2: 다람쥐의 작은 모험
 

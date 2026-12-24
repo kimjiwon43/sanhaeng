@@ -1,5 +1,5 @@
 // Store pictures from one mascot, the game's own paintings and real screenshots, in three languages.
-// node store/icon/panels.cjs <output folder> [screens|wide|all]
+// node store/icon/panels.cjs <output folder> [screens|wide|stove|all]
 const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path');const D=__dirname,main=require.main===module,out=path.resolve(process.argv[2]||'.'),what=process.argv[3]||'all';
 const uri=(f,t='image/png')=>`data:${t};base64,`+fs.readFileSync(f,'base64'),play=f=>uri(path.join(D,'play',f+'.png')),sharp=require('sharp');let ridge={};
 const svg=fs.readFileSync(D+'/climber.svg','utf8'),head=svg.slice(0,svg.indexOf('<rect width="512"')),body=svg.slice(svg.indexOf('<!-- hero -->'));
@@ -31,5 +31,9 @@ const put=async(html,w,h,l,file)=>{await p.setViewportSize({width:w,height:h+240
  const ok=await p.evaluate(async([f,t])=>{await document.fonts.load('90px "'+f+'"',t);await Promise.all([...document.images].map(i=>i.decode()));return [...document.fonts].some(x=>x.status==='loaded')},[l.font,JSON.stringify(l)]);if(!ok)throw Error('font '+l.font);
  const wide=await p.evaluate(w=>[...document.querySelectorAll('.t i,.t b,.logo,.pill')].filter(e=>{const r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return q.left<8||q.right>w-8}).map(e=>e.textContent),w);if(wide.length)console.log('TOO WIDE',file,wide);
  fs.mkdirSync(path.dirname(file),{recursive:true});await p.screenshot({path:file,clip:{x:0,y:0,width:w,height:h}})};
+if(what==='stove'){const l=L.ko,h=1000,bg=back(1,'60%','#1b7ff080,#7fdcff20 50%,#0b2f86b0');
+ // STOVE crops these: the title has to stay inside the middle 300 of 757 px and low in the square
+ await put(bg+mascot(760,'left:120px;top:-24px',false)+title(l,190,28,48,'bottom:118px;left:0;width:100%'),h,h,l,`${out}/square-1000.png`);
+ await put(bg+mascot(690,'left:412px;top:-20px',false)+title(l,190,27,48,'bottom:44px;left:0;width:100%'),1514,852,l,`${out}/wide-1514x852.png`);return b.close()}
 for(const k in L){const l=L[k];if(what!=='wide')for(const [i,h] of screens(l,k).entries())await put(h,1080,1920,l,`${out}/${k}/${i+1}.png`);if(what!=='screens')for(const [w,h] of [[1024,500],[1024,578],[630,500],[1280,720]])await put(wide(l,w,h),w,h,l,`${out}/${k}/wide-${w}x${h}.png`)}
 await b.close()})().catch(e=>{console.error(e);process.exit(1)});
