@@ -1,0 +1,34 @@
+[Reddit - Title]
+I made a one-button climbing game set on five real Korean mountains
+
+[Reddit - Body]
+Hold to swing, release to jump. That's the whole control scheme.
+
+You climb Bukhansan, Seoraksan, Hallasan, Jirisan and Wolchulsan with a squirrel. Every summit is over 100 ledges away, and wind, mist, rain and frost get in the way differently on each one. Rest stops let you pick one thing: a snack, a rope or acorns.
+
+Early players told me it was too easy and too repetitive, so I made the climbs longer, narrowed the ledges near the top, and added a run through all five mountains on the same hearts.
+
+Free demo in the browser, phone or desktop, nothing to install:
+https://kimjiwon43.github.io/sanhaeng2-play/
+
+The demo has all five mountains and 15 of the 50 range trails. A full PC version is on its way.
+
+Where did you fall? I'd love to know which ledge got you.
+
+AI tools helped with the code and some of the art.
+
+[itch.io devlog - Title]
+Longer climbs, rest stops and the Grand Traverse
+
+[itch.io devlog - Body]
+Sanhaeng 2 now has over 100 ledges on every mountain. There are rest stops where you pick a snack, a rope or acorns, and a new mode that takes you up all five mountains in a row on the same hearts and ropes.
+
+This page is now the free demo: five mountains, trails 1–3 of every range, and the village. If you played here before, every trail stays open for you. The full PC version, with all 50 range trails, is on its way.
+
+Tell me which ledge got you in the comments.
+
+[Before posting]
+Subreddits have their own self-promotion rules. Read them first.
+
+[Files]
+video.mp4, 1.jpg, 2.jpg, 3.jpg

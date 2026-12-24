@@ -5,10 +5,10 @@
 | Google Play | 앱 | `google-play/sanhaeng2-1.0.0.aab` |
 | 원스토어 | 웹 + 광고 | `onestore/listing.md`, 실행 URL https://kimjiwon43.github.io/sanhaeng2-play/onestore/ . "AI를 활용한 게임: 예"는 웹만 등록된다 |
 | 갤럭시 스토어 | 앱 | `galaxy/sanhaeng2-1.0.0.apk` |
-| itch.io (공개 중: https://kimjiwon43.itch.io/sanhaeng2), Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-1.0.0.zip` |
+| itch.io (공개 중: https://kimjiwon43.itch.io/sanhaeng2), Newgrounds, Game Jolt 등 | 웹 | `web/sanhaeng2-web-demo.zip` (무료 체험판) |
 | GitHub Pages | 웹 | 공개 중: https://kimjiwon43.github.io/sanhaeng2-play/ |
 
-앱은 무료이고, 종주 4~10번 코스를 인앱 상품 `full_pass` 한 번 결제로 연다. 웹 버전은 잠그지 않는다.
+앱은 무료이고, 종주 4~10번 코스를 인앱 상품 `full_pass` 한 번 결제로 연다. GitHub Pages와 itch.io는 같은 코스를 잠근 무료 체험판이고, 전에 하던 기록이 있는 사람은 모두 열린다. 원스토어와 PC 정식판(스토브 1,100원)은 잠그지 않는다.
 **APK의 결제는 Google Play에서만 동작한다.** 원스토어나 갤럭시 스토어에 APK를 내려면 그 스토어의 결제로 바꿔야 한다.
 
 AAB와 APK는 `sign.ps1`(Windows)이나 `sign.sh`(Mac)를 실행해야 생긴다. 비밀번호는 실행할 때 직접 입력하고 어디에도 저장되지 않는다.
@@ -26,5 +26,6 @@ Kind of project: HTML / 파일에서 "This file will be played in the browser" �
 ## 원스토어 광고
 
 - 광고 지면 ID가 발급되면 `sanhaeng2/onestore.js` 맨 위 `PLACE`에 넣는다. 비어 있으면 그 종류의 광고는 나오지 않는다.
-- 배포: `sanhaeng2` 파일을 웹 저장소에 복사하고 `node store/onestore.cjs <웹 저장소 폴더>`로 `onestore/index.html`을 만든다.
+- 배포: `node store/web.cjs <웹 저장소 폴더>`가 게임 파일을 복사하고, 체험판 표시를 하고, `onestore/index.html`과 itch.io용 zip을 만든다. 검사는 `node qa/demo.cjs`.
+- 채널별 홍보 묶음: 글은 `promo/posts/`, 영상과 사진을 붙인 폴더는 `python store/promo/packs.py <소개 페이지 폴더>`로 `promo/packs/`에 만든다.
 - 검사: `node qa/ads.cjs`

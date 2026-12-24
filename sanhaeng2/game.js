@@ -48,6 +48,8 @@ try{
  try{readProfile(localStorage.getItem(key+'.backup'));recovered=true}
  catch{volatile=true}
 }
+// The web demo locks the harder range trails only for players who start in it. Anyone who already had a save keeps everything.
+if(document.documentElement?.dataset?.demo!==undefined&&!save.from)save.from=lastGood===null&&!volatile?'demo':'full';
 Village.init();
 if(save.seorakWins>0||save.trip?.run?.seorak&&save.trip.run.i>3)save.liftLearned=true;
 if(typeof Skin!=="undefined")Skin.init();

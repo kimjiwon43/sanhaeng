@@ -1,12 +1,15 @@
 'use strict';
-// One purchase opens every trail. Only the store app brings a shop (SanhaengShop); without one, as on the web, nothing is locked.
+// One purchase opens every trail in the store app, which brings a shop (SanhaengShop).
+// The web demo (<html data-demo>, see store/web.cjs) has no shop: it locks the same trails for new players and points to the full game.
+// Any other page, such as the ONE store and PC editions, locks nothing.
 // The store decides who owns the pass, so it is never written into the save or a transfer code.
 const Pass=(()=>{
  const FREE=3,T=(...s)=>Relay.say(...s),shop=()=>globalThis.SanhaengShop;
  let state={owned:false,price:''},note='',waiting=false;
  const read=()=>{try{state={...state,...JSON.parse(shop().state())}}catch{}};
  if(shop())read();
- const open=()=>!shop()||state.owned===true;
+ const demo=()=>document.documentElement?.dataset?.demo!==undefined&&save.from==='demo';
+ const open=()=>shop()?state.owned===true:!demo();
  const locked=r=>r>=FREE&&!open();
  const notes={
    pending:()=>T('결제 승인을 기다리고 있어요. 승인되면 바로 열려요.','Waiting for the payment to clear. Trails open as soon as it does.','正在等待付款确认，确认后立即开放。'),
@@ -22,6 +25,9 @@ const Pass=(()=>{
  }
  function view(){
    const b=(s,id,gold)=>btn(s,id,gold);
+   if(!shop())return panel(T('체험판은 여기까지예요','That’s the end of the demo','试玩版到此为止'),
+     T('산마다 1~3번 코스는 계속 즐길 수 있어요.','Trails 1–3 of every range stay open.','每座山前3条路线可继续畅玩。')+'<small>'+T('정식판에서는 산마다 4~10번, 어려운 35개 코스가 이어져요','The full game goes on with trails 4–10 of every range: 35 harder trails','正式版还有每座山第4–10条，共35条高难路线')+'<br>'+T('PC 정식판을 준비하고 있어요','The full PC version is on its way','PC正式版正在准备中')+'</small>',
+     b(T('코스 목록','Trail list','路线列表'),'rangeList',true),b(T('다른 산 오르기','Climb another range','攀登其他山'),'rangeHub'));
    return panel(T('다섯 산 전체 열기','Open all five ranges','开放五山全部路线'),
      T('산마다 3번 코스까지 무료예요.','Trails 1–3 of every range are free.','每座山前3条路线免费。')+'<small>'+T('산마다 4~10번, 어려운 35개 코스가 열려요','Opens trails 4–10 of every range: 35 harder trails','开放每座山第4–10条，共35条高难路线')+'<br>'+T('한 번만 결제 · 코스 사이 광고 없음 · 오프라인 플레이','Pay once · No ads between trails · Plays offline','一次付费 · 路线间无广告 · 可离线')+'</small>'+(note?'<small class="passNote" role="status">'+notes[note]()+'</small>':''),
      b(waiting?T('스토어 확인 중…','Checking the store…','正在连接商店…'):T('전체 열기','Open everything','开放全部')+(state.price?' · '+text(state.price):''),'rangeBuy',true),
