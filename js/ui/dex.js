@@ -15,13 +15,13 @@ function openDex() {
     return `<div class="dexCell" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;border-radius:16px;border:3px solid ${hit ? '#79c75a' : '#d4d0c8'};background:${hit ? '#eaf7dd' : '#f3f1ec'}">
       <canvas data-k="${k}" data-hit="${hit ? 1 : 0}" width="200" height="190" style="width:100px;height:95px;${hit ? '' : 'filter:grayscale(1) contrast(.8);opacity:.5'}"></canvas>
       <b style="font-size:20px;color:#4a2c1a">${hit ? ANIMAL_NAME[k] : ANIMAL_NAME[k]}</b>
-      <span style="font-size:13px;color:#6b6055;text-align:center;line-height:1.25;min-height:32px">${hit ? ANIMAL_NOTE[k] : ic + ' ' + sn + '에 만나요 · 아직 못 봤어요'}</span></div>`;
+      <span style="font-size:13px;color:#6b6055;text-align:center;line-height:1.25;min-height:32px">${hit ? ANIMAL_NOTE[k] : _t('dex.unseen', { ic, s: sn })}</span></div>`;
   }).join('')).join('');
   ov.innerHTML = `<div style="background:#fffdf7;border-radius:22px;padding:16px 20px 14px;max-width:880px;width:100%;box-shadow:0 18px 40px rgba(0,0,0,.35)">
-    <div style="font:900 30px ${FONT};color:#4a2c1a">야생동물 도감 <span style="font-size:20px;opacity:.6">${got}/${ANIMAL_LIST.length}</span></div>
-    <div style="font-size:15px;color:#6b6055;margin:4px 0 10px">점프하면 도망가요 · 조용히(점프하지 않고) 지나가면 사진이 남습니다</div>
+    <div style="font:900 30px ${FONT};color:#4a2c1a">${_t('dex.title')} <span style="font-size:20px;opacity:.6">${got}/${ANIMAL_LIST.length}</span></div>
+    <div style="font-size:15px;color:#6b6055;margin:4px 0 10px">${_t('dex.tip')}</div>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">${cells}</div>
-    <button id="dexClose" class="btn sun" style="margin-top:12px;width:100%">닫기</button></div>`;
+    <button id="dexClose" class="btn sun" style="margin-top:12px;width:100%">${_t('dex.close')}</button></div>`;
   document.getElementById('stage').appendChild(ov);
   ov.querySelectorAll('canvas[data-k]').forEach(cv => {
     const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);

@@ -9,9 +9,10 @@
 const DEFAULT_EQUIP = Object.assign({}, BASE_ITEMS, { tool: null });
 const GRADE_IDS = ['normal', 'good', 'rare', 'epic', 'legend'];
 const GRADES = {};
-for (const g of GRADE_IDS) { const name = GRADE_ALIAS[g], ui = GRADE_UI[name]; GRADES[g] = { id: g, name, rank: GRADE_IDS.indexOf(g), color: ui.band, inner: ui.inner, maxLv: BAL.gear.maxLv[g], upCostBase: BAL.gear.upCostBase[g], price: BAL.gear.price[g] }; }
+for (const g of GRADE_IDS) { const name = GRADE_ALIAS[g], ui = GRADE_UI[name]; GRADES[g] = { id: g, rank: GRADE_IDS.indexOf(g), color: ui.band, inner: ui.inner, maxLv: BAL.gear.maxLv[g], upCostBase: BAL.gear.upCostBase[g], price: BAL.gear.price[g] }; tr(GRADES[g], 'name', 'grade.' + g); }
 const GATE_TAG = { spring: 'gloves', summer: 'boots', fall: 'lamp', winter: 'spikes' };   // 어려움 필수 구간 → 필요 태그 (PITCH 4-4)
-const TAG_NAME = { gloves: '장갑', boots: '등산화', lamp: '헤드랜턴', spikes: '아이젠', rain: '우비' };
+const TAG_NAME = {};
+for (const k of ['gloves', 'boots', 'lamp', 'spikes', 'rain']) tr(TAG_NAME, k, 'tag.' + k);
 
 /* ===== 효과 종류 =====
    kind: mul = 지형·날씨 배율(같은 효과 중 가장 좋은 값 하나만, better 방향) / cut = 퍼센트 감소(1−Π(1−r), 상한) / add = 더하기(합).
@@ -19,100 +20,102 @@ const TAG_NAME = { gloves: '장갑', boots: '등산화', lamp: '헤드랜턴', s
 const fxPct = v => Math.round(v * 100);
 const fxX = v => '×' + (Math.round(v * 1000) / 1000).toFixed(2).replace(/0$/, '');
 const EFFECTS = {
-  hpMax:       { kind: 'add', label: '최대 체력', fmt: v => '+' + Math.round(v) },
-  drainCut:    { kind: 'cut', label: '기본 체력 소모', fmt: v => '−' + fxPct(v) + '%' },
-  stairMul:    { kind: 'mul', better: 'low', label: '계단 체력 감소', fmt: fxX },
-  windSpeed:   { kind: 'mul', better: 'high', label: '꽃샘바람 속도', fmt: fxX },
-  windDrain:   { kind: 'mul', better: 'low', label: '꽃샘바람 체력 감소', fmt: fxX },
-  showerDrain: { kind: 'mul', better: 'low', label: '소나기 체력 감소', fmt: fxX },
-  rainCut:     { kind: 'cut', label: '소나기 추가 체력 감소', fmt: v => '−' + fxPct(v) + '%' },
-  pitClue:     { kind: 'add', label: '구덩이 단서', fmt: v => (Math.round(v * 100) / 100) + '초 전' },
-  leafJump:    { kind: 'mul', better: 'high', label: '낙엽 미끄럼 점프 힘', fmt: fxX },
-  snowSpeed:   { kind: 'mul', better: 'high', label: '깊은 눈 속도', fmt: fxX },
-  snowJump:    { kind: 'mul', better: 'high', label: '깊은 눈 점프 힘', fmt: fxX },
-  blizDrain:   { kind: 'mul', better: 'low', label: '눈보라 체력 감소', fmt: fxX },
-  heatDrain:   { kind: 'mul', better: 'low', label: '폭염 체력 감소', fmt: fxX },
-  thawJump:    { kind: 'mul', better: 'high', label: '해빙기 진흙 점프 힘', fmt: fxX },
-  wetJump:     { kind: 'mul', better: 'high', label: '젖은 바위 점프 힘', fmt: fxX },
-  iceJump:     { kind: 'mul', better: 'high', label: '빙판 점프 힘', fmt: fxX },
-  mudSpeed:    { kind: 'mul', better: 'high', label: '질척 진흙 속도', fmt: fxX },
-  slipCut:     { kind: 'cut', label: '미끄러운 바닥 점프 감소분', fmt: v => '−' + fxPct(v) + '%' },
-  rollCut:     { kind: 'cut', label: '굴러오는 돌·밤송이 피해', fmt: v => '−' + fxPct(v) + '%' },
-  hazardCut:   { kind: 'cut', label: '바위·낙석·굴러오는 돌 피해', fmt: v => '−' + fxPct(v) + '%' },
-  coldCut:     { kind: 'cut', label: '꽃샘바람·눈보라 추가 체력 감소', fmt: v => '−' + fxPct(v) + '%' },
-  shelterHeal: { kind: 'add', label: '쉼터 회복', fmt: v => '+' + fxPct(v) + '%' },
-  pickupHeal:  { kind: 'add', label: '물·간식 회복', fmt: v => '+' + fxPct(v) + '%' },
-  springHeal:  { kind: 'add', label: '물·약수터 회복', fmt: v => '+' + fxPct(v) + '%' },
-  acornBonus:  { kind: 'add', label: '봄 산 도토리', fmt: v => '+' + fxPct(v) + '%' },
-  viewBonus:   { kind: 'add', label: '일몰·눈보라 시야', fmt: v => '+' + fxPct(v) + '%p' },
-  reach:       { kind: 'add', label: '줍는 범위', fmt: v => '+' + Math.round(v) + 'px' },
-  glide:       { kind: 'add', label: '공중 활공(숙이기 유지)', fmt: v => '최대 ' + (Math.round(v * 100) / 100) + '초' },
-  reviveHp:    { kind: 'add', label: '판당 1회 부활 체력', fmt: v => Math.round(v) },
-  frostGuard:  { kind: 'add', label: '숙이기 중 부딪힘 무효', fmt: v => '판당 ' + Math.round(v) + '회' },
-  splashGuard: { kind: 'add', label: '징검다리 낙하 방지', fmt: v => '판당 ' + Math.round(v) + '회' }
+  hpMax:       { kind: 'add', fmt: v => '+' + Math.round(v) },
+  drainCut:    { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  stairMul:    { kind: 'mul', better: 'low', fmt: fxX },
+  windSpeed:   { kind: 'mul', better: 'high', fmt: fxX },
+  windDrain:   { kind: 'mul', better: 'low', fmt: fxX },
+  showerDrain: { kind: 'mul', better: 'low', fmt: fxX },
+  rainCut:     { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  pitClue:     { kind: 'add', fmt: v => _t('fxv.before', { n: Math.round(v * 100) / 100 }) },
+  leafJump:    { kind: 'mul', better: 'high', fmt: fxX },
+  snowSpeed:   { kind: 'mul', better: 'high', fmt: fxX },
+  snowJump:    { kind: 'mul', better: 'high', fmt: fxX },
+  blizDrain:   { kind: 'mul', better: 'low', fmt: fxX },
+  heatDrain:   { kind: 'mul', better: 'low', fmt: fxX },
+  thawJump:    { kind: 'mul', better: 'high', fmt: fxX },
+  wetJump:     { kind: 'mul', better: 'high', fmt: fxX },
+  iceJump:     { kind: 'mul', better: 'high', fmt: fxX },
+  mudSpeed:    { kind: 'mul', better: 'high', fmt: fxX },
+  slipCut:     { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  rollCut:     { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  hazardCut:   { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  coldCut:     { kind: 'cut', fmt: v => '−' + fxPct(v) + '%' },
+  shelterHeal: { kind: 'add', fmt: v => '+' + fxPct(v) + '%' },
+  pickupHeal:  { kind: 'add', fmt: v => '+' + fxPct(v) + '%' },
+  springHeal:  { kind: 'add', fmt: v => '+' + fxPct(v) + '%' },
+  acornBonus:  { kind: 'add', fmt: v => '+' + fxPct(v) + '%' },
+  viewBonus:   { kind: 'add', fmt: v => '+' + fxPct(v) + '%p' },
+  reach:       { kind: 'add', fmt: v => '+' + Math.round(v) + 'px' },
+  glide:       { kind: 'add', fmt: v => _t('fxv.upto', { n: Math.round(v * 100) / 100 }) },
+  reviveHp:    { kind: 'add', fmt: v => Math.round(v) },
+  frostGuard:  { kind: 'add', fmt: v => _t('fxv.perRun', { n: Math.round(v) }) },
+  splashGuard: { kind: 'add', fmt: v => _t('fxv.perRun', { n: Math.round(v) }) }
 };
 const effValue = (e, lv) => { const raw = e.steps ? e.base + e.steps.filter(s => lv >= s).length : e.base + (e.perLv || 0) * (lv - 1); return Math.round(raw * 1000) / 1000; };
 
+for (const k in EFFECTS) tr(EFFECTS[k], 'label', 'fx.' + k);
 /* ===== 아이템 39종 ===== */
 /* look = 그리기 정보(hero.js·ItemIcon 이 읽는다): { color: 주색(null=주인공 성별 기본색), color2: 보조색, style: 모양, deco?: 장식, iconColor?: color 가 null 일 때 아이콘 색 }.
    style — hat: cap|flower|straw|bucket|beanie|hood · top: tee|vest|jacket|raincoat|knit|padded|lifevest · bottom: overalls|pants|shorts|fleece
            shoes: sneaker|boot|tall|spikeboot|skate|sprout · pack: pack|flask|lunch|picnic|lantern|wing · tool: gloves|lamp|spikes|pole|hotpack|tongs */
 const fxE = (key, base, perLv, steps) => ({ key, base, perLv: perLv || 0, steps });
 const ITEM_LIST = [];
-function defItem(id, name, slot, grade, season, tags, effs, look, o) {
-  const it = Object.assign({ id, name, slot, grade, season, tags: tags || [], effs: effs || [], look, base: false, price: null }, o || {});
+function defItem(id, slot, grade, season, tags, effs, look, o) {
+  const it = Object.assign({ id, slot, grade, season, tags: tags || [], effs: effs || [], look, base: false, price: null }, o || {});
   it.maxLv = it.base ? 1 : GRADES[grade].maxLv;
   if (!it.base && !it.price) it.price = Object.assign({}, GRADES[grade].price);
   if (it.base) it.price = {};
+  tr(it, 'name', 'item.' + id);
   ITEM_LIST.push(it); return it;
 }
 const lk = (style, color, color2, extra) => Object.assign({ style, color, color2 }, extra || {});
 const BASEFLAG = { base: true };
 /* 모자 7 */
-defItem('hat_base', '첫 산행 모자', 'hat', 'normal', null, [], [], lk('cap', null, null, { iconColor: '#E5483F', iconColor2: '#FFFFFF' }), BASEFLAG);
-defItem('hat_breeze', '산들 꽃모자', 'hat', 'good', 'spring', [], [fxE('windSpeed', 0.91, 0.01)], lk('flower', '#FFD1DC', '#FF6F9C'));
-defItem('hat_splash', '밀짚 물놀이 모자', 'hat', 'good', 'summer', [], [fxE('showerDrain', 1.35, -0.03)], lk('straw', '#F2D27A', '#4FD1B0'));
-defItem('hat_reed', '억새 밀짚모자', 'hat', 'good', 'fall', [], [fxE('pitClue', 0.85, 0.05)], lk('bucket', '#E0B060', '#FFE8B0', { deco: 'reed' }));
-defItem('hat_pompom', '털방울 비니', 'hat', 'good', 'winter', [], [fxE('snowSpeed', 0.88, 0.01)], lk('beanie', '#FF6A90', '#FFFFFF'));
-defItem('hat_cherry', '벚꽃 구름 후드', 'hat', 'legend', 'spring', [], [fxE('reviveHp', 30, 5)], lk('hood', '#FFB7C5', '#FFFFFF', { deco: 'blossom' }));
-defItem('hat_bear', '흰곰 귀 후드', 'hat', 'legend', 'winter', [], [fxE('frostGuard', 2, 0, [4, 7])], lk('hood', '#F4F9FF', '#A3C4EC', { deco: 'ears' }));
+defItem('hat_base', 'hat', 'normal', null, [], [], lk('cap', null, null, { iconColor: '#E5483F', iconColor2: '#FFFFFF' }), BASEFLAG);
+defItem('hat_breeze', 'hat', 'good', 'spring', [], [fxE('windSpeed', 0.91, 0.01)], lk('flower', '#FFD1DC', '#FF6F9C'));
+defItem('hat_splash', 'hat', 'good', 'summer', [], [fxE('showerDrain', 1.35, -0.03)], lk('straw', '#F2D27A', '#4FD1B0'));
+defItem('hat_reed', 'hat', 'good', 'fall', [], [fxE('pitClue', 0.85, 0.05)], lk('bucket', '#E0B060', '#FFE8B0', { deco: 'reed' }));
+defItem('hat_pompom', 'hat', 'good', 'winter', [], [fxE('snowSpeed', 0.88, 0.01)], lk('beanie', '#FF6A90', '#FFFFFF'));
+defItem('hat_cherry', 'hat', 'legend', 'spring', [], [fxE('reviveHp', 30, 5)], lk('hood', '#FFB7C5', '#FFFFFF', { deco: 'blossom' }));
+defItem('hat_bear', 'hat', 'legend', 'winter', [], [fxE('frostGuard', 2, 0, [4, 7])], lk('hood', '#F4F9FF', '#A3C4EC', { deco: 'ears' }));
 /* 상의 7 */
-defItem('top_base', '첫 산행 티셔츠', 'top', 'normal', null, [], [], lk('tee', null, null, { iconColor: '#4A8FE0', iconColor2: '#FFFFFF' }), BASEFLAG);
-defItem('top_vest', '튼튼 등산 조끼', 'top', 'normal', null, [], [fxE('hpMax', 5, 2)], lk('vest', '#E8A420', '#FFF3D6'));
-defItem('top_wind', '바람막이 재킷', 'top', 'good', null, [], [fxE('drainCut', 0.04, 0.01)], lk('jacket', '#6AA8FF', '#FFFFFF'));
-defItem('top_rain', '우비', 'top', 'good', null, ['rain'], [fxE('rainCut', 0.5, 0.05)], lk('raincoat', '#FFD23F', '#E0A800'));
-defItem('top_maple', '단풍 니트', 'top', 'rare', 'fall', [], [fxE('leafJump', 0.9, 0.01)], lk('knit', '#E8505B', '#FF9F43'));
-defItem('top_snowman', '눈사람 패딩', 'top', 'rare', 'winter', [], [fxE('blizDrain', 1.32, -0.03)], lk('padded', '#F4F9FF', '#FF6A90'));
-defItem('top_spray', '물보라 수호대 조끼', 'top', 'legend', 'summer', [], [fxE('splashGuard', 1, 0, [4, 7])], lk('lifevest', '#5BB8F0', '#FFC94D'));
+defItem('top_base', 'top', 'normal', null, [], [], lk('tee', null, null, { iconColor: '#4A8FE0', iconColor2: '#FFFFFF' }), BASEFLAG);
+defItem('top_vest', 'top', 'normal', null, [], [fxE('hpMax', 5, 2)], lk('vest', '#E8A420', '#FFF3D6'));
+defItem('top_wind', 'top', 'good', null, [], [fxE('drainCut', 0.04, 0.01)], lk('jacket', '#6AA8FF', '#FFFFFF'));
+defItem('top_rain', 'top', 'good', null, ['rain'], [fxE('rainCut', 0.5, 0.05)], lk('raincoat', '#FFD23F', '#E0A800'));
+defItem('top_maple', 'top', 'rare', 'fall', [], [fxE('leafJump', 0.9, 0.01)], lk('knit', '#E8505B', '#FF9F43'));
+defItem('top_snowman', 'top', 'rare', 'winter', [], [fxE('blizDrain', 1.32, -0.03)], lk('padded', '#F4F9FF', '#FF6A90'));
+defItem('top_spray', 'top', 'legend', 'summer', [], [fxE('splashGuard', 1, 0, [4, 7])], lk('lifevest', '#5BB8F0', '#FFC94D'));
 /* 하의 7 */
-defItem('bot_base', '첫 산행 멜빵바지', 'bottom', 'normal', null, [], [], lk('overalls', null, null, { iconColor: '#6B8FD6', iconColor2: '#FFB347' }), BASEFLAG);
-defItem('bot_knee', '무릎 보호 등산바지', 'bottom', 'good', null, [], [fxE('stairMul', 1.4, -0.02)], lk('pants', '#7A8FB8', '#C4C0D0', { deco: 'knee' }));
-defItem('bot_creek', '계곡 반바지', 'bottom', 'good', 'summer', [], [fxE('heatDrain', 1.3, -0.02)], lk('shorts', '#4FD1B0', '#FFFFFF'));
-defItem('bot_fleece', '기모 털바지', 'bottom', 'good', 'winter', [], [fxE('snowJump', 0.9, 0.01)], lk('fleece', '#A3C4EC', '#FFFFFF'));
-defItem('bot_blossom', '벚꽃 나들이 바지', 'bottom', 'rare', 'spring', [], [fxE('windDrain', 1.12, -0.01)], lk('pants', '#FFB7C5', '#FF6F9C', { deco: 'blossom' }));
-defItem('bot_trek', '튼튼 트레킹 바지', 'bottom', 'rare', null, [], [fxE('hpMax', 8, 2)], lk('pants', '#58A5C8', '#FFC94D'));
-defItem('bot_pine', '솔방울 탐정 멜빵바지', 'bottom', 'epic', 'fall', [], [fxE('rollCut', 0.35, 0.03)], lk('overalls', '#B98A5E', '#8F6A46'));
+defItem('bot_base', 'bottom', 'normal', null, [], [], lk('overalls', null, null, { iconColor: '#6B8FD6', iconColor2: '#FFB347' }), BASEFLAG);
+defItem('bot_knee', 'bottom', 'good', null, [], [fxE('stairMul', 1.4, -0.02)], lk('pants', '#7A8FB8', '#C4C0D0', { deco: 'knee' }));
+defItem('bot_creek', 'bottom', 'good', 'summer', [], [fxE('heatDrain', 1.3, -0.02)], lk('shorts', '#4FD1B0', '#FFFFFF'));
+defItem('bot_fleece', 'bottom', 'good', 'winter', [], [fxE('snowJump', 0.9, 0.01)], lk('fleece', '#A3C4EC', '#FFFFFF'));
+defItem('bot_blossom', 'bottom', 'rare', 'spring', [], [fxE('windDrain', 1.12, -0.01)], lk('pants', '#FFB7C5', '#FF6F9C', { deco: 'blossom' }));
+defItem('bot_trek', 'bottom', 'rare', null, [], [fxE('hpMax', 8, 2)], lk('pants', '#58A5C8', '#FFC94D'));
+defItem('bot_pine', 'bottom', 'epic', 'fall', [], [fxE('rollCut', 0.35, 0.03)], lk('overalls', '#B98A5E', '#8F6A46'));
 /* 신발 6 */
-defItem('sho_base', '첫 산행 운동화', 'shoes', 'normal', null, [], [], lk('sneaker', null, null, { iconColor: '#8A5230', iconColor2: '#FFFFFF' }), BASEFLAG);
-defItem('sho_boots', '등산화', 'shoes', 'good', null, ['boots'], [fxE('slipCut', 0.5, 0.03), fxE('mudSpeed', 0.85, 0)], lk('boot', '#B98A5E', '#E8505B'));
-defItem('sho_yellow', '노랑 장화', 'shoes', 'rare', 'summer', [], [fxE('wetJump', 0.9, 0.01)], lk('tall', '#FFD23F', '#E0A800'));
-defItem('sho_spikeboots', '아이젠 등산화', 'shoes', 'rare', null, ['boots', 'spikes'], [fxE('slipCut', 0.5, 0), fxE('mudSpeed', 0.85, 0), fxE('iceJump', 0.85, 0.02)], lk('spikeboot', '#7A8FB8', '#C4C0D0'));
-defItem('sho_sprout', '새싹 레인저 장화', 'shoes', 'epic', 'spring', [], [fxE('thawJump', 0.9, 0.01)], lk('sprout', '#78C97A', '#FFD1DC'));
-defItem('sho_skate', '얼음꽃 스케이트 부츠', 'shoes', 'epic', 'winter', [], [fxE('iceJump', 0.8, 0.02)], lk('skate', '#CDEAFF', '#A9D6F5'));
+defItem('sho_base', 'shoes', 'normal', null, [], [], lk('sneaker', null, null, { iconColor: '#8A5230', iconColor2: '#FFFFFF' }), BASEFLAG);
+defItem('sho_boots', 'shoes', 'good', null, ['boots'], [fxE('slipCut', 0.5, 0.03), fxE('mudSpeed', 0.85, 0)], lk('boot', '#B98A5E', '#E8505B'));
+defItem('sho_yellow', 'shoes', 'rare', 'summer', [], [fxE('wetJump', 0.9, 0.01)], lk('tall', '#FFD23F', '#E0A800'));
+defItem('sho_spikeboots', 'shoes', 'rare', null, ['boots', 'spikes'], [fxE('slipCut', 0.5, 0), fxE('mudSpeed', 0.85, 0), fxE('iceJump', 0.85, 0.02)], lk('spikeboot', '#7A8FB8', '#C4C0D0'));
+defItem('sho_sprout', 'shoes', 'epic', 'spring', [], [fxE('thawJump', 0.9, 0.01)], lk('sprout', '#78C97A', '#FFD1DC'));
+defItem('sho_skate', 'shoes', 'epic', 'winter', [], [fxE('iceJump', 0.8, 0.02)], lk('skate', '#CDEAFF', '#A9D6F5'));
 /* 배낭 6 */
-defItem('pak_base', '첫 산행 배낭', 'pack', 'normal', null, [], [], lk('pack', null, null, { iconColor: '#F0A830', iconColor2: '#D28A1C' }), BASEFLAG);
-defItem('pak_flask', '보온병 배낭', 'pack', 'good', null, [], [fxE('shelterHeal', 0.30, 0.05)], lk('flask', '#4A8FE0', '#C4C0D0'));
-defItem('pak_lunch', '도시락 배낭', 'pack', 'good', null, [], [fxE('pickupHeal', 0.25, 0.03)], lk('lunch', '#FF9F43', '#FFF3D6'));
-defItem('pak_azalea', '진달래 소풍 가방', 'pack', 'rare', 'spring', [], [fxE('acornBonus', 0.11, 0.01)], lk('picnic', '#FF6F9C', '#FFD1DC'));
-defItem('pak_firefly', '반딧불 탐험 가방', 'pack', 'epic', 'summer', [], [fxE('springHeal', 0.25, 0.03)], lk('lantern', '#3FB68B', '#FFE27A'));
-defItem('pak_sunset', '붉은 노을 날개 가방', 'pack', 'legend', 'fall', [], [fxE('glide', 0.4, 0.05)], lk('wing', '#E8505B', '#FF9F43'));
+defItem('pak_base', 'pack', 'normal', null, [], [], lk('pack', null, null, { iconColor: '#F0A830', iconColor2: '#D28A1C' }), BASEFLAG);
+defItem('pak_flask', 'pack', 'good', null, [], [fxE('shelterHeal', 0.30, 0.05)], lk('flask', '#4A8FE0', '#C4C0D0'));
+defItem('pak_lunch', 'pack', 'good', null, [], [fxE('pickupHeal', 0.25, 0.03)], lk('lunch', '#FF9F43', '#FFF3D6'));
+defItem('pak_azalea', 'pack', 'rare', 'spring', [], [fxE('acornBonus', 0.11, 0.01)], lk('picnic', '#FF6F9C', '#FFD1DC'));
+defItem('pak_firefly', 'pack', 'epic', 'summer', [], [fxE('springHeal', 0.25, 0.03)], lk('lantern', '#3FB68B', '#FFE27A'));
+defItem('pak_sunset', 'pack', 'legend', 'fall', [], [fxE('glide', 0.4, 0.05)], lk('wing', '#E8505B', '#FF9F43'));
 /* 도구 6 */
-defItem('tol_gloves', '등산 장갑', 'tool', 'good', null, ['gloves'], [fxE('hazardCut', 0.20, 0.03)], lk('gloves', '#FF7A6B', '#FFF3D6'));
-defItem('tol_lamp', '헤드랜턴', 'tool', 'good', null, ['lamp'], [fxE('viewBonus', 0.40, 0.05)], lk('lamp', '#FFD23F', '#FFF6C8'));
-defItem('tol_spikes', '휴대용 아이젠', 'tool', 'good', null, ['spikes'], [fxE('iceJump', 0.85, 0.03)], lk('spikes', '#C4C0D0', '#7C7690'));
-defItem('tol_poles', '등산 스틱', 'tool', 'rare', null, [], [fxE('stairMul', 1.2, 0), fxE('drainCut', 0.08, 0.01)], lk('pole', '#B98A5E', '#E8505B'));
-defItem('tol_hotpack', '핫팩', 'tool', 'normal', null, [], [fxE('coldCut', 0.40, 0.05)], lk('hotpack', '#FF7A6B', '#FFD23F'));
-defItem('tol_tongs', '쓰레기 집게', 'tool', 'normal', null, [], [fxE('reach', 40, 10)], lk('tongs', '#6AA8FF', '#FFFFFF'));
+defItem('tol_gloves', 'tool', 'good', null, ['gloves'], [fxE('hazardCut', 0.20, 0.03)], lk('gloves', '#FF7A6B', '#FFF3D6'));
+defItem('tol_lamp', 'tool', 'good', null, ['lamp'], [fxE('viewBonus', 0.40, 0.05)], lk('lamp', '#FFD23F', '#FFF6C8'));
+defItem('tol_spikes', 'tool', 'good', null, ['spikes'], [fxE('iceJump', 0.85, 0.03)], lk('spikes', '#C4C0D0', '#7C7690'));
+defItem('tol_poles', 'tool', 'rare', null, [], [fxE('stairMul', 1.2, 0), fxE('drainCut', 0.08, 0.01)], lk('pole', '#B98A5E', '#E8505B'));
+defItem('tol_hotpack', 'tool', 'normal', null, [], [fxE('coldCut', 0.40, 0.05)], lk('hotpack', '#FF7A6B', '#FFD23F'));
+defItem('tol_tongs', 'tool', 'normal', null, [], [fxE('reach', 40, 10)], lk('tongs', '#6AA8FF', '#FFFFFF'));
 
 const ITEMS = Object.fromEntries(ITEM_LIST.map(it => [it.id, it]));
 /* hero.js 가 지금 읽는 평면 필드(style/color/accent/kind) 임시 별칭. hero.js 가 look 을 읽게 되면 이 반복문은 지운다. */
@@ -173,7 +176,6 @@ function bestTagItem(items, tag) {
 
 /* ===== 저장을 바꾸는 규칙 (결과 {ok, reason?, lack?, cur?}) ===== */
 const CUR_KEY = { acorn: 'acorns', shard: 'shards' };
-const CUR_NAME = { acorn: '도토리', shard: '별조각' };
 function buyItem(save, id, cur) {
   const it = ITEMS[id]; if (!it || it.base) return { ok: false, reason: 'unknown' };
   if (save.items[id]) return { ok: false, reason: 'owned' };

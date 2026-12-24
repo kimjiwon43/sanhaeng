@@ -10,7 +10,7 @@ const WM_PIN = {
 };
 WM_PIN.fall = WM_PIN.summer; WM_PIN.winter = WM_PIN.spring;
 const WM_COL = { spring: '#ff6fa6', summer: '#2fae6c', fall: '#e8742c', winter: '#4f9be0' };
-const WM_NAME = { spring: '봄', summer: '여름', fall: '가을', winter: '겨울' };
+
 
 function wmLayout() {
   WM.pins = []; const sid = WM.season;
@@ -25,14 +25,28 @@ function wmPinAt(x, y) {
   return null;
 }
 function wmTabAt(x, y) { return WM.tabs.find(t => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) || null; }
+/* 말풍선 자리: 긴 이름(영어)끼리 겹치면 좌우로 조금씩 밀어낸다 */
+function wmPlacePins(c) {
+  c.font = `900 17px ${FONT}`;
+  for (const p of WM.pins) { const [x, y] = ArtImg.map(p.u, p.v); p.x = x; p.y = y; p.bw = Math.max(100, c.measureText((p.open ? '' : '🔒 ') + p.m.name).width + 18); }
+  for (let i = 0; i < WM.pins.length; i++) for (let j = 0; j < i; j++) {
+    const a = WM.pins[i], b = WM.pins[j], over = (a.bw + b.bw) / 2 + 4 - Math.abs(a.x - b.x);
+    if (over > 0 && Math.abs(a.y - b.y) < 48) { const dir = a.x >= b.x ? 1 : -1; a.x += dir * over / 2; b.x -= dir * over / 2; }
+  }
+}
+function wmPick(m) {
+  if (!mountainOpen(m)) { sfx('nope'); toast(_t(m.diff === 'normal' ? 'map.lockNormal' : 'map.lockHard')); return; }
+  WM.press = m.id; WM.pressT = 0.25; sfx('click'); go('camp', { mid: m.id });
+}
 function wmSetSeason(s) { WM.season = s; state.season = s; initWeather(SEASONS[s].particle); wmLayout(); }
 
 Screens.register('worldmap', {
-  html: '<button class="btn sun sm" id="wmGear" style="position:absolute;left:14px;bottom:14px;font-size:22px;min-height:50px">🎒 장비·상점</button>',
+  html: '<div id="wmBar"><button class="btn sun sm" id="wmGear" data-i18n="map.gear"></button><button class="btn paper sm" id="wmSet" data-i18n="set.open"></button></div>',
   enter(life) {
     Screens.get('worldmap').root.querySelector('#wmGear').onclick = () => { sfx('click'); go('gear', { from: 'worldmap' }); };
+    Screens.get('worldmap').root.querySelector('#wmSet').onclick = () => { sfx('click'); openSettings(); };
     const last = state.sel && MTN[state.sel.m];
-    WM.season = (last && last.season) || state.season || 'spring'; WM.hover = null;
+    WM.season = (last && last.season) || state.season || 'spring'; WM.hover = null; WM.key = false;
     wmLayout(); fitHooks.push(wmLayout); WM._fit = wmLayout;
     const toWorld = e => { const r = STAGE.getBoundingClientRect(), k = r.width / W; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; };
     life.on(cv, 'pointermove', e => {
@@ -42,15 +56,24 @@ Screens.register('worldmap', {
     life.on(cv, 'pointerdown', e => {
       const p = toWorld(e), tb = wmTabAt(p.x, p.y);
       if (tb) { sfx('click'); wmSetSeason(tb.s); return; }
-      const hit = wmPinAt(p.x, p.y); if (!hit) return;
-      if (!hit.open) { sfx('nope'); toast(hit.m.diff === 'normal' ? '이 계절 쉬운 산을 하나 깨면 열려요' : '이 계절 쉬운 산을 모두 깨면 열려요'); return; }
-      WM.press = hit.m.id; WM.pressT = 0.25; sfx('click'); go('camp', { mid: hit.m.id });
+      const hit = wmPinAt(p.x, p.y); if (hit) wmPick(hit.m);
     });
     if (state.sel == null) state.sel = { m: MOUNTAINS[0].id, d: MOUNTAINS[0].diff };
   },
   exit() { cv.style.cursor = 'default'; const i = fitHooks.indexOf(WM._fit); if (i >= 0) fitHooks.splice(i, 1); },
   update(dt) { WM.t += dt; if (WM.pressT > 0) WM.pressT -= dt; },
-  primary() { },
+  primary() { if (!$('#journal') && state.sel) wmPick(MTN[state.sel.m]); },
+  /* 키보드: 좌우 = 산(계절을 넘어 이어진다), 위아래 = 계절 */
+  key(e) {
+    const dx = { ArrowLeft: -1, ArrowRight: 1 }[e.code] || 0, dy = { ArrowUp: -1, ArrowDown: 1 }[e.code] || 0;
+    if ((!dx && !dy) || $('#journal')) return false;
+    if (document.activeElement) document.activeElement.blur();
+    const cur = MTN[state.sel.m], n = MOUNTAINS.length;
+    let i = MOUNTAINS.findIndex(m => m.id === cur.id && m.season === WM.season);
+    if (i < 0) i = MOUNTAINS.findIndex(m => m.season === WM.season && m.idx === cur.idx);
+    if (dx) i = (i + dx + n) % n; else i = (i + dy * 5 + n) % n;
+    const m = MOUNTAINS[i]; WM.key = true; state.sel = { m: m.id, d: m.diff }; if (m.season !== WM.season) wmSetSeason(m.season); sfx('click'); return true;
+  },
   draw(c) {
     const t = WM.t, sid = WM.season;
     if (!ArtImg.fit(c, WM_ART[sid], W, H)) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); return; }
@@ -61,15 +84,17 @@ Screens.register('worldmap', {
       c.fillStyle = on ? WM_COL[tb.s] : 'rgba(255,253,247,.9)'; c.fill();
       c.strokeStyle = '#4a2c1a'; c.lineWidth = 3.2; c.stroke();
       c.font = `900 20px ${FONT}`; c.textAlign = 'center'; c.fillStyle = on ? '#fff' : (tb.open ? '#4a2c1a' : '#9b95a8');
-      c.fillText((tb.open ? '' : '🔒') + WM_NAME[tb.s], tb.x + tb.w / 2, tb.y + (on ? 0 : 3) + 27);
+      c.fillText((tb.open ? '' : '🔒') + SEASONS[tb.s].name, tb.x + tb.w / 2, tb.y + (on ? 0 : 3) + 27);
     });
+    if (KEYS) { c.font = `800 14px ${FONT}`; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#4a2c1a'; c.strokeText(_t('map.keys'), W / 2 + 56, H - 10); c.fillStyle = '#fffdf7'; c.fillText(_t('map.keys'), W / 2 + 56, H - 10); }
     /* 산 말풍선 */
+    wmPlacePins(c);
     WM.pins.forEach(p => {
-      const [x, y0] = ArtImg.map(p.u, p.v); p.x = x; p.y = y0;
+      const x = p.x, y0 = p.y;
       const m = p.m, hov = WM.hover && WM.hover.id === m.id, sel = state.sel && state.sel.m === m.id;
-      const k = WM.press === m.id && WM.pressT > 0 ? 0.92 : hov ? 1.12 : 1;
+      const k = WM.press === m.id && WM.pressT > 0 ? 0.92 : hov || (sel && WM.key) ? 1.14 : 1;
       const y = y0 + Math.sin(t * 2.2 + p.u * 9) * 2.5;
-      const bw = 100, bh = 46;
+      const bw = p.bw, bh = 46;
       c.save(); c.translate(x, y); c.scale(k, k);
       c.globalAlpha = p.open ? 1 : 0.82;
       c.beginPath(); c.moveTo(-8, -2); c.lineTo(0, 12); c.lineTo(8, -2); c.closePath(); c.fillStyle = '#fffdf7'; c.fill();

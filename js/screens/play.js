@@ -9,14 +9,13 @@ Screens.register('play', {
  <div id="prog"><div id="progLine"><div id="progFill"></div></div><span class="mk" style="left:14px">${glyphSvg('🚩', 26)}</span><span class="mk" id="mkRest">${glyphSvg('🍜', 26)}</span><span class="mk" style="right:-12px;left:auto;transform:none">${glyphSvg('⛰️', 28)}</span><svg id="progMe" viewBox="0 0 34 34"><circle cx="17" cy="19" r="12.5" fill="#ffe3cc" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.6 17c0-7 5-11 12.4-11s12.4 4 12.4 11z" fill="#5fbf6a" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="5.4" r="3.2" fill="#ffb347" stroke="#4a3b47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12.4" cy="20" r="1.8" fill="#3b2a38"/><circle cx="21.6" cy="20" r="1.8" fill="#3b2a38"/><circle cx="9.6" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><circle cx="24.4" cy="23.2" r="2.2" fill="#ff8a9a" opacity=".8"/><path d="M15 23.4q2 2 4 0" stroke="#3b2a38" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
  <div id="alt"></div>
  <div id="banner"></div>
- <div id="forkUi"><div class="forkB l">${KEYS ? '↑ 키' : '↑ 위로 쓸기'}<small>계단 지름길 · 빠르지만 체력이 많이 들어요</small></div><div class="forkB r">${KEYS ? '↓ 키' : '↓ 아래로 쓸기'}<small>둘레길(기본) · 느리지만 도토리가 많아요</small></div></div>
- <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div>왼쪽 화면 탭 : 점프 (두 번 = 2단) &nbsp;·&nbsp; 오른쪽 화면 꾹 : 슬라이드</div></div>
- <div id="tut"><div class="tutHalf"></div><div class="tutCard"><div class="tutHand">👆</div><div class="tutTitle"></div><div class="tutSub"></div></div></div>
+ <div id="forkUi"><div class="forkB l"><span data-i18n="fork.key.up.${KEYS ? 'keys' : 'touch'}"></span><small data-i18n="fork.short"></small></div><div class="forkB r"><span data-i18n="fork.key.down.${KEYS ? 'keys' : 'touch'}"></span><small data-i18n="fork.loop"></small></div></div>
+ <div id="hint"><div style="animation:bob 1s infinite">${glyphSvg('👆', 70)}</div><div data-i18n="hint.touch"></div></div>
  <div id="gateMsg"><div style="font-size:90px" id="gateIcon">${glyphSvg('⛓️', 90)}</div><p id="gateTxt"></p></div>
  <div id="restUi"></div>
  <div id="sortUi"></div>
- ${KEYS ? '<div id="zoneL" class="zoneTip">Space · ↑ : 점프<br><small>두 번 누르면 2단 점프</small></div><div id="zoneR" class="zoneTip">↓ 누르고 있기 : 슬라이드</div>' : '<div id="zoneL" class="zoneTip">👆 탭 : 점프<br><small>두 번 탭 = 2단 점프</small></div><div id="zoneR" class="zoneTip">👇 꾹 누르기 : 슬라이드</div>'}
- <div id="pauseOv"><div class="title" style="font-size:60px">잠깐 쉬는 중</div><button id="pResume" class="btn mint">계속하기</button><button id="pQuit" class="btn paper">포기하고 지도로</button></div>
+ <div id="zoneL" class="zoneTip" data-i18n="zone.jump.${KEYS ? 'keys' : 'touch'}"></div><div id="zoneR" class="zoneTip" data-i18n="zone.slide.${KEYS ? 'keys' : 'touch'}"></div>
+ <div id="pauseOv"><div class="title" style="font-size:52px" data-i18n="pause.title"></div><button id="pResume" class="btn mint" data-i18n="pause.resume"></button><button id="pSet" class="btn sun" data-i18n="set.open"></button><button id="pQuit" class="btn paper" data-i18n="pause.quit"></button></div>
 `,
   update(dt) { if (!G) return false; if (DBG.auto) autopilot(); updatePlay(dt); if (G) { updateWeather(dt, G.wind > 0 ? 260 : 0, (G.shower > 0 || G.blizz > 0) ? 2 : 1); if (!G.paused) updateFx(dt * G.ts); updateHud(); } return true; },
   draw(c) { if (!G) return false; drawPlay(c); return true; }
@@ -24,7 +23,8 @@ Screens.register('play', {
 /* ===== 스테이지 생성 ===== */
 const ST_STEP_W = BAL.stairStepW, ST_STEP_H = BAL.stairStepH;
 /* 수입 활동 이름표 */
-const LITTER_NAME = { can: '캔', bottle: '병', bag: '비닐봉지' }, LITTER_PAY = { can: 'payCan', bottle: 'payBottle', bag: 'payBag' };
+const LITTER_NAME = {}, LITTER_PAY = { can: 'payCan', bottle: 'payBottle', bag: 'payBag' };
+['can', 'bottle', 'bag'].forEach(k => tr(LITTER_NAME, k, 'litter.' + k));
 let CUR = null; // 현재 스테이지(지형 함수가 참조)
 function stairRise(x) {
   if (!CUR) return 0; let r = 0;
@@ -33,15 +33,18 @@ function stairRise(x) {
 }
 const gYbase = x => -x * BAL.slope + 16 * Math.sin(x * 0.0105) + 7 * Math.sin(x * 0.027 + 1.3);
 const gY = x => gYbase(x) - stairRise(x);
-const SUNNY_SUMMER = Object.assign({}, SEASONS.summer, { particle: 'none', terr: ['stones'], gimmick: '쨍쨍한 한여름! 폭염이 잦아요. 물병을 챙기세요', pal: Object.assign({}, SEASONS.summer.pal, { skyTop: '#1a8cff', skyBot: '#bdeeff' }) });
+const SUNNY_SUMMER = Object.assign(Object.defineProperties({}, Object.getOwnPropertyDescriptors(SEASONS.summer)), { particle: 'none', terr: ['stones'], pal: Object.assign({}, SEASONS.summer.pal, { skyTop: '#1a8cff', skyBot: '#bdeeff' }) });
+tr(SUNNY_SUMMER, 'gimmick', 'gimmick.sunny');
 const zoneAt = (x) => { if (!CUR) return null; for (const z of CUR.zones) if (x >= z.x && x <= z.x + z.w) return z; return null; };
 function genStage(m, dk) {
   const sunny = m.season === 'summer' && m.idx % 2 === 1, S = sunny ? SUNNY_SUMMER : SEASONS[m.season], D = DIFF[dk], rng = makeRng(hashStr(m.id + dk)), len = stageLen(m, dk), speed = stageSpeed(m, dk);
   const st = { m, dk, S, D, sunny, len, speed, restX: len * BAL.restPos, gate: null, obs: [], picks: [], zones: [], decor: [], events: [], animals: [], acornTotal: 0 };
   CUR = st; const R = (a, b) => a + rng() * (b - a), pickOf = a => a[Math.floor(rng() * a.length)];
   const blocked = [[0, BAL.startFree], [st.restX - BAL.restClear, st.restX + BAL.restClear], [len - BAL.endFree, len + 500]];
-  [BAL.stationPos, 0.86].forEach(f => blocked.push([Math.round(len * f) - 560, Math.round(len * f) + 420])); /* 분리수거장 자리는 비워 둔다 */
-  if (D.gate) { const g = GATES[m.season]; st.gate = Object.assign({ x: len * BAL.gatePos, w: BAL.gateLen }, g); st.zones.push({ t: 'gate', x: st.gate.x, w: st.gate.w }); blocked.push([st.gate.x - 700, st.gate.x + st.gate.w + 300]); }
+  /* 첫 산을 처음 오를 때는 분리수거장과 동물 만남을 1분 안에 만나게 앞당긴다 */
+  const debut = m.id === ui.firstMountain && dk === ui.firstDiff && !stars(m.id, dk), stationAt = [debut ? BAL.debutStationPos : BAL.stationPos, 0.86];
+  stationAt.forEach(f => blocked.push([Math.round(len * f) - 560, Math.round(len * f) + 420])); /* 분리수거장 자리는 비워 둔다 */
+  if (D.gate) { const g = GATES[m.season]; st.gate = Object.assign(Object.create(g), { x: len * BAL.gatePos, w: BAL.gateLen }); st.zones.push({ t: 'gate', x: st.gate.x, w: st.gate.w }); blocked.push([st.gate.x - 700, st.gate.x + st.gate.w + 300]); }
   const overl = (a, b, c, d) => a < d && c < b;
   const slot = (w, pad) => { for (let i = 0; i < 40; i++) { const x = R(BAL.startFree + 200, len - BAL.endFree - w - 200); if (blocked.some(b => overl(x - pad, x + w + pad, b[0], b[1])) || st.zones.some(z => overl(x - 300, x + w + 300, z.x, z.x + z.w))) continue; return x; } return null; };
   // 발판 코스: 바위 계단·단차 넘기·틈 건너뛰기 (틈에 빠지면 앞 발판으로 돌아가 체력이 깎인다)
@@ -68,7 +71,8 @@ function genStage(m, dk) {
   st.zones.sort((a, b) => a.x - b.x);
   // 이벤트
   const pool = Object.keys(EVENTS).filter(k => EVENTS[k].when(m.season, dk) && !(k === 'shower' && sunny)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  const slots = [0.13, 0.22, 0.33, 0.42, 0.6, 0.66, 0.9];
+  if (debut) { pool.splice(pool.indexOf('animal'), 1); pool.unshift('animal'); }
+  const slots = debut ? [BAL.debutAnimalPos, 0.22, 0.42, 0.6, 0.66, 0.9] : [0.13, 0.22, 0.33, 0.42, 0.6, 0.66, 0.9];
   const used = []; let tunnelDone = false;
   for (const id of pool) {
     if (st.events.length >= D.events) break;
@@ -132,6 +136,7 @@ function genStage(m, dk) {
     if (ev.id === 'spring') { st.obs = st.obs.filter(o => Math.abs(o.x - ev.x) > 250); }
   });
   st.obs = st.obs.filter(o => !(Math.abs(o.x - st.restX) < BAL.restClear)); st.picks = st.picks.filter(p => Math.abs(p.x - st.restX) > BAL.restClear * 0.8 || p.bonus);
+  clearOverlaps(st);
   // 도토리 수 정리: 길이 250px당 1개 기준으로 상한
   const accs = st.picks.filter(p => p.k === 'acorn' && !p.bonus); const target = Math.round(len / BAL.acornPer);
   if (accs.length > target) { const rm = new Set(); while (accs.length - rm.size > target) rm.add(Math.floor(rng() * accs.length)); const kill = new Set([...rm].map(i => accs[i])); st.picks = st.picks.filter(p => !kill.has(p)); }
@@ -147,29 +152,43 @@ function genStage(m, dk) {
     st.decor.push({ k, x: dx, s: k === 'tree' ? 0.9 + rng() * 0.6 : 0.7 + rng() * 0.5, v: Math.floor(rng() * 3), ph: rng() * 6.28, col: ['#6aa8ff', '#ff9d8c', '#4fd1b0', '#c98adf', '#ffd23f'][Math.floor(rng() * 5)] });
   }
   // ===== 수입 활동: 길에 흩어진 쓰레기 · 분실물 · 분리수거장 =====
-  const LK = [['can', '캔'], ['bottle', '병'], ['bag', '비닐봉지']];
+  const LK = ['can', 'bottle', 'bag'];
   for (let tx = BAL.startFree + 500; tx < len - 900; tx += BAL.litterEvery * (0.75 + rng() * 0.55)) {
     if (Math.abs(tx - st.restX) < BAL.restClear * 0.7) continue;
     const kd = LK[Math.floor(rng() * LK.length)];
-    st.picks.push({ k: 'litter', kind: kd[0], x: Math.round(tx), z: 24, got: false });
+    st.picks.push({ k: 'litter', kind: kd, x: Math.round(tx), z: 24, got: false });
   }
-  st.stations = [BAL.stationPos, 0.86].map(f => ({ x: Math.round(len * f), done: false }));
+  st.stations = stationAt.map(f => ({ x: Math.round(len * f), done: false }));
   st.station = st.stations[0]; /* 이벤트·그리기에서 쓰는 대표값 */
   st.stations.forEach(sc => { st.obs = st.obs.filter(o => !(o.x > sc.x - 260 && o.x < sc.x + 420)); });
-  const LP = [['glove', '한 짝 장갑'], ['necklace', '목걸이'], ['wallet', '지갑'], ['hat', '꽃무늬 모자'], ['camera', '카메라'], ['key', '자동차 열쇠']];
+  const LP = ['glove', 'necklace', 'wallet', 'hat', 'camera', 'key'];
   for (let i = LP.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [LP[i], LP[j]] = [LP[j], LP[i]]; }   /* 판마다 다른 물건·다른 주인 */
   for (let i = 0; i < BAL.lostN; i++) {
     const kd = LP[i % LP.length]; let lx = Math.round(len * (i === 0 ? 0.3 : 0.8) + R(-700, 700));
     if (Math.abs(lx - st.restX) < 500) lx += lx < st.restX ? -700 : 700;
     if (st.gate && Math.abs(lx - st.gate.x) < 900) lx = st.gate.x - 1100 - i * 300;
     if (lx < 600) continue;
-    st.picks.push({ k: 'lost', kind: kd[0], name: kd[1], x: lx, z: 30, got: false });
+    st.picks.push({ k: 'lost', kind: kd, x: lx, z: 30, got: false });
   }
   st.trashTotal = st.picks.filter(p => p.k === 'litter').length;
   st.lostTotal = st.picks.filter(p => p.k === 'lost').length;
   // 터널 구간(전체 구간 참조용)
   st.tunnels = evT.filter(e => e.id === 'tunnel').map(e => [e.x, e.x + e.ext]);
   return st;
+}
+/* 피할 수 없는 겹침 정리: 징검다리 둘레의 장애물을 치우고, 장애물 사이에 착지·반응할 거리를 남긴다.
+   굴러오는 돌은 놓인 자리가 아니라 플레이어와 만나는 자리로 계산한다. */
+function clearOverlaps(st) {
+  const water = st.zones.filter(z => z.t === 'stones');
+  const meet = o => o.k === 'roll' ? o.trig + (o.x - o.trig) * st.speed / (st.speed + BAL.rollSpeed) : o.x;
+  const kept = []; let edge = -1e9;
+  st.obs.slice().sort((a, b) => meet(a) - meet(b)).forEach(o => {
+    const x = meet(o);
+    if (water.some(z => x > z.x - BAL.waterClear && x < z.x + z.w + BAL.obsClear)) return;
+    if (x - o.w / 2 - edge < BAL.obsClear) return;
+    edge = x + o.w / 2; kept.push(o);
+  });
+  st.obs = kept;
 }
 /* ===== 능력치 ===== */
 /* 배낭 수납 칸: 배낭 종류 + 강화 레벨(1레벨당 +1). 장비 화면 없이도 저장값을 그대로 읽는다 */
@@ -196,11 +215,11 @@ function startPlay(mid, dk) {
     slipBack: 0, slipFwd: 0, wasAir: false, hits: 0, revived: false, splashUsed: false, frostLeft: ST.abt === 'frost' ? ST.abv : 0, glide: ST.abt === 'glide' ? ST.abv : 0, forkT: 0, loopDrain: 1, tunnelOn: false,
     camX: -CAMLEAD, camY: gY(0) - BAL.camBaseY, restTaken: false, swipeT: 0, gatePassed: false, banner: '', bannerT: 0, rng, pitStop: 0, ice: false, alarm: null, helpT: 0, trash: null, animalFail: false, msg: '', hasJumped: false, noHit: true, lastTerr: '', combo: 0, comboT: 0 };
   // 이른 일몰(가을)·폭염 등 시작 안내
-  if (m.season === 'summer') { G.heatNext = st.sunny ? 4 : 8; banner(st.sunny ? '☀️ 쨍쨍한 한여름! 햇볕을 조심해요' : '🌧️ 장마철 계곡! 바닥이 질척해요', 2.4, st.sunny ? '#ffe27a' : '#bfe0ff'); }
+  if (m.season === 'summer') { G.heatNext = st.sunny ? 4 : 8; banner(_t(st.sunny ? 'banner.sunny' : 'banner.rainy'), 2.4, st.sunny ? '#ffe27a' : '#bfe0ff'); }
   state.screen = 'play'; go('play');
-  banner(`${m.name} · ${DIFF[dk].name}`, 2); if (dk === 'night') setTimeout(() => G && G.dk === 'night' && banner('🔦 헤드랜턴 불빛 앞만 보여요!', 2.2, '#c8d0ff'), 2100); else if (dk === 'dawn') setTimeout(() => G && G.dk === 'dawn' && banner('🌅 해 뜨기 전에 정상까지!', 2.2, '#ffd0a8'), 2100);
+  banner(`${m.name} · ${DIFF[dk].name}`, 2); if (dk === 'night') setTimeout(() => G && G.dk === 'night' && banner(_t('banner.night'), 2.2, '#c8d0ff'), 2100); else if (dk === 'dawn') setTimeout(() => G && G.dk === 'dawn' && banner(_t('banner.dawn'), 2.2, '#ffd0a8'), 2100);
   $('#restUi').style.display = 'none'; $('#sortUi').style.display = 'none'; $('#forkUi').style.display = 'none'; $('#gateMsg').style.display = 'none'; $('#pauseOv').style.display = 'none';
-  tutHide(); { let seen = tutDone('jump'); try { seen = seen || localStorage.getItem('sanhaeng_app_hint') === '1'; } catch (e) { } if (!seen && !NOSAVE) { const h = $('#hint'); h.style.display = 'flex'; setTimeout(() => h.style.display = 'none', 2800); try { localStorage.setItem('sanhaeng_app_hint', '1'); } catch (e) { } } }
+  { let seen = tutDone('jump'); try { seen = seen || localStorage.getItem('sanhaeng_app_hint') === '1'; } catch (e) { } if (!seen && !NOSAVE) { const h = $('#hint'); h.style.display = 'flex'; setTimeout(() => h.style.display = 'none', 2800); try { localStorage.setItem('sanhaeng_app_hint', '1'); } catch (e) { } } }
   const mk = $('#mkRest'); mk.style.left = `calc(14px + (100% - 28px) * ${BAL.restPos})`;
   /* HUD: 도토리 → 수입(원) + 들고 있는 분리수거/분실물 */
   const p0 = document.querySelector('#hudRow .pill');
@@ -211,18 +230,19 @@ function startPlay(mid, dk) {
 }
 /* ===== 쉼터: 쉬기 / 간식 사기 / 그냥 가기 ===== */
 const REST_SHOP = [
-  { id: 'gimbap', ico: '🍙', name: '김밥', price: 30, desc: '체력 +30', ok: () => G.hp < G.hpMax, buy() { heal(30, '김밥'); } },
-  { id: 'water', ico: '💧', name: '시원한 물', price: 15, desc: '체력 +12', ok: () => G.hp < G.hpMax, buy() { heal(12, '물'); } },
-  { id: 'cocoa', ico: '☕', name: '따뜻한 코코아', price: 40, desc: '25초간 체력 덜 닳음', ok: () => true, buy() { G.coolT = 25; } }
+  { id: 'gimbap', ico: '🍙', price: 30, ok: () => G.hp < G.hpMax, buy() { heal(30); } },
+  { id: 'water', ico: '💧', price: 15, ok: () => G.hp < G.hpMax, buy() { heal(12); } },
+  { id: 'cocoa', ico: '☕', price: 40, ok: () => true, buy() { G.coolT = 25; } }
 ];
+REST_SHOP.forEach(it => { tr(it, 'name', 'rest.' + it.id); tr(it, 'desc', 'rest.' + it.id + 'Desc'); });
 function showRestUi(shop) {
   const u = $('#restUi'); if (!G) return; u.style.display = 'flex';
   const pct = Math.round(G.hp / G.hpMax * 100);
-  u.innerHTML = '<div class="rbox"><div class="rtitle">🍜 쉼터</div><div class="rinfo">체력 ' + Math.round(G.hp) + ' / ' + Math.round(G.hpMax) + ' (' + pct + '%) &nbsp;·&nbsp; 수입 <b>' + G.money + '원</b></div>' +
-    '<div class="rbtns"><button data-a="rest" class="rb a">🍜 푹 쉬기<small>체력 +' + BAL.restHeal + ' · 잠깐 멈춰요</small></button>' +
-    '<button data-a="shop" class="rb b">🛒 간식 사기<small>수입으로 사 먹어요</small></button>' +
-    '<button data-a="go" class="rb c">🏃 그냥 간다!<small>쉬지 않고 바로 출발해요</small></button></div>' +
-    (shop ? '<div class="rshop">' + REST_SHOP.map(it => { const can = G.money >= it.price && it.ok(); return '<button data-b="' + it.id + '" class="si"' + (can ? '' : ' disabled') + '><span class="sico">' + it.ico + '</span><b>' + it.name + '</b><small>' + it.desc + '</small><em>' + it.price + '원</em></button>'; }).join('') + '</div>' : '') + '</div>';
+  u.innerHTML = '<div class="rbox"><div class="rtitle">' + _t('rest.title') + '</div><div class="rinfo">' + _t('rest.info', { hp: Math.round(G.hp), max: Math.round(G.hpMax), pct, money: G.money }) + '</div>' +
+    '<div class="rbtns"><button data-a="rest" class="rb a">' + _t('rest.rest', { n: BAL.restHeal }) + '</button>' +
+    '<button data-a="shop" class="rb b">' + _t('rest.shop') + '</button>' +
+    '<button data-a="go" class="rb c">' + _t('rest.go') + '</button></div>' +
+    (shop ? '<div class="rshop">' + REST_SHOP.map(it => { const can = G.money >= it.price && it.ok(); return '<button data-b="' + it.id + '" class="si"' + (can ? '' : ' disabled') + '><span class="sico">' + it.ico + '</span><b>' + it.name + '</b><small>' + it.desc + '</small><em>' + _t('money', { n: it.price }) + '</em></button>'; }).join('') + '</div>' : '') + '</div>';
   u.dataset.shop = shop ? '1' : '';
 }
 $('#restUi').addEventListener('click', e => {
@@ -230,32 +250,32 @@ $('#restUi').addEventListener('click', e => {
   if (t.dataset.b) { const it = REST_SHOP.find(i => i.id === t.dataset.b); if (it && G.money >= it.price && it.ok()) { G.money -= it.price; it.buy(); sfx('coin'); } showRestUi(true); return; }
   const a = t.dataset.a;
   if (a === 'shop') { showRestUi(!$('#restUi').dataset.shop); sfx('click'); return; }
-  if (a === 'rest') { G.restChoice = 'rest'; G.phaseT = 0; banner('라면 한 그릇~ 후루룩!', 1.4, '#ffe08a'); }
-  else if (a === 'go') { G.restChoice = 'go'; enterRun(1); banner('쉬지 않고 출발!', 1.2, '#ffcf6a'); }
+  if (a === 'rest') { G.restChoice = 'rest'; G.phaseT = 0; banner(_t('rest.ramen'), 1.4, '#ffe08a'); }
+  else if (a === 'go') { G.restChoice = 'go'; enterRun(1); banner(_t('rest.skip'), 1.2, '#ffcf6a'); }
   $('#restUi').style.display = 'none'; sfx('click');
 });
 /* ===== 분리수거장: 들고 온 쓰레기를 내가 직접 맞는 통에 넣어야 돈이 된다 ===== */
-const BIN_INFO = { can: { na: '캔', ico: '🥫' }, bottle: { na: '병', ico: '🍾' }, bag: { na: '비닐', ico: '🛍️' } }, BIN_ORDER = ['can', 'bottle', 'bag'], _sprUrl = {};
+const BIN_INFO = { can: { ico: '🥫' }, bottle: { ico: '🍾' }, bag: { ico: '🛍️' } }, BIN_ORDER = ['can', 'bottle', 'bag'], _sprUrl = {};
 function spriteUrl(name, idx) { const k = name + idx; if (_sprUrl[k]) return _sprUrl[k]; const l = Sprites.get(name), im = l && l[idx]; if (!im) return ''; return (_sprUrl[k] = im.toDataURL()); }
 const sortItemHtml = k => { const u = k === 'can' ? spriteUrl('props-items', 4) : k === 'bottle' ? spriteUrl('props-items', 3) : ''; return u ? '<img src="' + u + '" alt="">' : '<span>' + BIN_INFO[k].ico + '</span>'; };
 function startSort(sc) {
   sc.done = true;
-  if (!G.bag.trash.length) { popText(sc.x, gY(sc.x) - 150, '분리수거장 · 들고 온 게 없어요', '#cfe8ff', false, 22); return; }
+  if (!G.bag.trash.length) { popText(sc.x, gY(sc.x) - 150, _t('sort.empty'), '#cfe8ff', false, 22); return; }
   G.phase = 'sort'; haltPlayer(); G.sortSt = { ok: 0, bad: 0, sum: 0, streak: 0, msg: '' };
-  sfx('click'); banner('분리수거장 발견! 맞는 통에 넣어요', 1.6, '#dff3e4'); showSortUi();
+  sfx('click'); banner(_t('sort.found'), 1.6, '#dff3e4'); showSortUi();
 }
 function showSortUi() {
   const u = $('#sortUi'), s = G.sortSt, cur = G.bag.trash[0]; if (!s || !cur) return; u.style.display = 'flex';
-  u.innerHTML = '<div class="sbox"><div class="stitle">♻ 분리수거장</div><div class="sinfo' + (s.bad && s.msg.charAt(0) === '앗' ? ' bad' : '') + '">' + (s.msg || '이 쓰레기는 어느 통에 넣을까요?') + '</div>' +
-    '<div class="sitem">' + sortItemHtml(cur) + '<small>' + LITTER_NAME[cur] + ' · 남은 쓰레기 ' + G.bag.trash.length + '개</small></div>' +
-    '<div class="sbins">' + BIN_ORDER.map((k, i) => '<button class="sbin" data-bin="' + k + '"><img src="' + spriteUrl('bins', i) + '" alt=""><b>' + BIN_INFO[k].na + '통</b><em>+' + BAL[LITTER_PAY[k]] + '원</em></button>').join('') + '</div>' +
-    '<button class="sskip" data-skip="1">그냥 지나가기 · 쓰레기는 계속 들고 가요</button></div>';
+  u.innerHTML = '<div class="sbox"><div class="stitle">' + _t('sort.title') + '</div><div class="sinfo' + (s.wrong ? ' bad' : '') + '">' + (s.msg || _t('sort.ask')) + '</div>' +
+    '<div class="sitem">' + sortItemHtml(cur) + '<small>' + _t('sort.left', { name: LITTER_NAME[cur], n: G.bag.trash.length }) + '</small></div>' +
+    '<div class="sbins">' + BIN_ORDER.map((k, i) => '<button class="sbin" data-bin="' + k + '"><img src="' + spriteUrl('bins', i) + '" alt=""><b>' + _t('bin.' + k) + '</b><em>+' + _t('money', { n: BAL[LITTER_PAY[k]] }) + '</em></button>').join('') + '</div>' +
+    '<button class="sskip" data-skip="1">' + _t('sort.skip') + '</button></div>';
 }
 function endSort() {
   const s = G.sortSt; $('#sortUi').style.display = 'none'; enterRun(0.8); G.sortSt = null;
   if (s && (s.ok || s.bad)) {
-    popText(G.px, gY(G.px) - 130, s.sum ? '분리수거 +' + s.sum + '원' : '분리수거 실패…', s.sum ? '#7dffc1' : '#ffb3a7', false, 28); if (s.ok) burst(G.px, gY(G.px) - 60, 14, '#cfe8ff', 200, 'spark');
-    banner('분리수거 끝! 맞춘 ' + s.ok + '개' + (s.bad ? ' · 틀린 ' + s.bad + '개' : '') + ' · +' + s.sum + '원', 2.2, '#dff3e4'); G.evLog.push('분리수거 ' + s.ok + '개 성공' + (s.bad ? ' / ' + s.bad + '개 오분리' : '') + ' · ' + s.sum + '원');
+    popText(G.px, gY(G.px) - 130, s.sum ? _t('sort.gain', { n: s.sum }) : _t('sort.fail'), s.sum ? '#7dffc1' : '#ffb3a7', false, 28); if (s.ok) burst(G.px, gY(G.px) - 60, 14, '#cfe8ff', 200, 'spark');
+    banner(_t('sort.done', { ok: s.ok, bad: s.bad ? _t('sort.bad', { n: s.bad }) : '', sum: s.sum }), 2.2, '#dff3e4'); G.evLog.push(() => _t('sort.log', { ok: s.ok, bad: s.bad ? _t('sort.logBad', { n: s.bad }) : '', sum: s.sum }));
   }
 }
 $('#sortUi').addEventListener('click', e => {
@@ -263,8 +283,8 @@ $('#sortUi').addEventListener('click', e => {
   if (t.dataset.skip) { sfx('click'); endSort(); return; }
   const k = t.dataset.bin, cur = G.bag.trash[0]; if (!k || !cur) return;
   G.bag.trash.shift();
-  if (k === cur) { s.streak++; const pay = (BAL[LITTER_PAY[cur]] || BAL.payCan) + Math.min(3, s.streak - 1) * 3; G.money += pay; s.sum += pay; s.ok++; G.sorted++; sfx('buy'); s.msg = '딩동! ' + LITTER_NAME[cur] + ' +' + pay + '원' + (s.streak > 1 ? ' (' + s.streak + '연속!)' : ''); }
-  else { s.streak = 0; s.bad++; sfx('nope'); s.msg = '앗! ' + LITTER_NAME[cur] + '은(는) ' + BIN_INFO[cur].na + '통이에요 · 0원'; }
+  if (k === cur) { s.streak++; const pay = (BAL[LITTER_PAY[cur]] || BAL.payCan) + Math.min(3, s.streak - 1) * 3; G.money += pay; s.sum += pay; s.ok++; G.sorted++; sfx('buy'); s.wrong = false; s.msg = _t('sort.right', { name: LITTER_NAME[cur], n: pay, streak: s.streak > 1 ? _t('sort.streak', { n: s.streak }) : '' }); }
+  else { s.streak = 0; s.bad++; sfx('nope'); s.wrong = true; s.msg = _t('sort.wrong', { name: LITTER_NAME[cur], bin: _t('bin.' + cur) }); }
   if (!G.bag.trash.length) endSort(); else showSortUi();
 });
 function banner(text, t, color) { G.banner = text; G.bannerT = t || 2; const b = $('#banner'); b.textContent = text; b.style.display = 'block'; b.style.background = color || 'var(--sun)'; }
@@ -318,7 +338,7 @@ function slideDown(v) { if (!G) return; if (v && G.phase === 'fork') { chooseFor
 function hitP(dmg, kind, o) {
   if (G.invuln > 0 || G.phase !== 'run') return;
   G.combo = 0;
-  if (G.ST.abt === 'frost' && G.sliding && G.frostLeft > 0 && (kind === 'frost' || kind === 'rock' || kind === 'branch')) { G.frostLeft--; G.invuln = 0.5; popText(G.px, gY(G.px) - 100, '무효!', '#a9d6f5'); sfx('heal'); return; }
+  if (G.ST.abt === 'frost' && G.sliding && G.frostLeft > 0 && (kind === 'frost' || kind === 'rock' || kind === 'branch')) { G.frostLeft--; G.invuln = 0.5; popText(G.px, gY(G.px) - 100, _t('pop.immune'), '#a9d6f5'); sfx('heal'); return; }
   let mul = 1; { const F = G.ST.fx; if (F.hazardCut && (kind === 'rock' || kind === 'fall' || kind === 'roll')) mul -= F.hazardCut; if (F.rollCut && kind === 'roll') mul -= F.rollCut; } if (G.ST.abt === 'roll' && (kind === 'roll')) mul -= 0.5;
   mul = Math.max(1 - BAL.reductionCap, mul);
   const d = dmg * mul; G.hp -= d; G.invuln = BAL.invuln; G.stumble = BAL.stumbleT; G.shake = BAL.shakeT; G.hits++; G.noHit = false; if (G.alarm) G.alarm.hit = true;
@@ -327,57 +347,47 @@ function hitP(dmg, kind, o) {
   if (G.hp <= 0) onHpZero();
 }
 function onHpZero() {
-  if (G.ST.abt === 'revive' && !G.revived) { G.revived = true; G.hp = G.ST.abv; G.invuln = 2; popText(G.px, gY(G.px) - 120, '벚꽃 구름 부활!', '#ffb7c5', false, 30); sfx('summit'); return; }
+  if (G.ST.abt === 'revive' && !G.revived) { G.revived = true; G.hp = G.ST.abv; G.invuln = 2; popText(G.px, gY(G.px) - 120, _t('pop.revive'), '#ffb7c5', false, 30); sfx('summit'); return; }
   G.hp = 0; G.phase = 'down'; G.phaseT = 0; sfx('nope');
 }
-function heal(v, label) {
+function heal(v) {
   v = Math.round(v); G.hp = Math.min(G.hpMax, G.hp + v); sfx('heal'); const sy = gY(G.px) - G.z - 100;
   for (let i = 0; i < 3; i++) fx({ x: G.px - 20 + i * 20, y: sy + 40, vy: -70 - i * 15, kind: 'heart', size: 8, life: 0.8 }); popText(G.px, sy, '+' + v, '#7dffc1');
+}
+/* 지름길: 갈림길 뒤의 빈 구간만 줄인다. 돌담 발판·징검다리는 모양 그대로 앞으로 당겨야 건널 수 있다 */
+function shortcutMap(st, f) {
+  const rigid = st.courses.map(q => [q.x0 - 350, q.x1 + 250]).concat(st.zones.filter(z => z.t === 'stones').map(z => [z.x - 300, z.x + z.w + 100])).sort((a, b) => a[0] - b[0]);
+  return x => {
+    if (x <= f) return x;
+    let free = x - f, done = f;
+    for (const [a, b] of rigid) { const lo = Math.max(a, done), hi = Math.min(b, x); if (hi > lo) { free -= hi - lo; done = hi; } }
+    return x - free * (1 - BAL.forkShort);
+  };
 }
 function chooseFork(c) {
   const ev = G.ev; if (!ev) return; const f = ev.x, st = G.st; G.ev = null; G.ts = 1; G.phase = 'run'; $('#forkUi').style.display = 'none'; ev.done = true;
   if (c === 'S') {
-    const sc = x => x > f ? f + (x - f) * BAL.forkShort : x;
+    const sc = shortcutMap(st, f);
+    st.courses.forEach((q, ci) => { const dx = sc(q.x0) - q.x0; q.x0 += dx; q.x1 += dx; st.ledges.forEach(l => { if (l.ci === ci) l.x += dx; }); });
+    st.stations.forEach(s => { s.x = sc(s.x); });
     st.obs.forEach(o => { o.x = sc(o.x); if (o.trig) o.trig = sc(o.trig); }); st.picks.forEach(p => p.x = sc(p.x)); st.zones.forEach(z => { z.x = sc(z.x); });
     st.events.forEach(e => { if (!e.done && e !== ev) { e.x = sc(e.x); if (e.npc) e.npc = sc(e.npc); if (e.ax) e.ax = sc(e.ax); } }); st.restX = sc(st.restX); if (st.gate) st.gate.x = sc(st.gate.x); st.len = sc(st.len); st.decor.forEach(d => d.x = sc(d.x));
     const extra = []; st.picks.forEach(p => { if (p.k === 'acorn' && p.x > f && p.x < f + 3000 && Math.random() < 0.5) extra.push({ k: 'acorn', x: p.x + 20, z: p.z + 20, got: false, bonus: true }); }); st.picks.push(...extra);
-    st.zones = st.zones.filter(z => !(z.x > f + 100 && z.x < f + 1700)); st.zones.push({ t: G.S.stairT, x: f + 300, w: BAL.stairLen }); st.zones.sort((a, b) => a.x - b.x);
-    G.evLog.push('갈림길: 가파른 지름길 (-20%)'); banner('지름길! 계단이 이어져요', 2, '#ff9d8c');
+    st.zones = st.zones.filter(z => z.t === 'gate' || !(z.x > f + 100 && z.x < f + 1700)); st.zones.push({ t: G.S.stairT, x: f + 300, w: BAL.stairLen }); st.zones.sort((a, b) => a.x - b.x);
+    st.tunnels = st.events.filter(e => e.id === 'tunnel').map(e => [e.x, e.x + e.ext]);
+    clearOverlaps(st);
+    G.evLog.push(() => _t('fork.tookShort')); banner(_t('fork.short.banner'), 2, '#ff9d8c');
   } else {
     G.loopDrain = 0.9; const ax = f + 1800;
-    if (ax < st.len - 2500 && Math.abs(ax - st.restX) > 1200 && !(st.gate && ax > st.gate.x - 1200)) { st.obs = st.obs.filter(o => !(o.x > ax - 100 && o.x < ax + BAL.animalLen + 100)); st.picks = st.picks.filter(p => !(p.x > ax - 100 && p.x < ax + BAL.animalLen + 100)); st.events.push({ id: 'animal', x: ax, ext: BAL.animalLen, ax: ax + BAL.animalLen / 2, done: false, state: 0, t: 0, extra: true }); st.events.sort((a, b) => a.x - b.x); }
-    G.evLog.push('갈림길: 완만한 둘레길'); banner('둘레길! 숲이 편안해요', 2, '#8ae8cf');
+    if (ax < st.len - 2500 && !st.courses.some(q => ax - 150 < q.x1 && ax + BAL.animalLen + 150 > q.x0) && Math.abs(ax - st.restX) > 1200 && !(st.gate && ax > st.gate.x - 1200)) { st.obs = st.obs.filter(o => !(o.x > ax - 100 && o.x < ax + BAL.animalLen + 100)); st.picks = st.picks.filter(p => !(p.x > ax - 100 && p.x < ax + BAL.animalLen + 100)); st.events.push({ id: 'animal', x: ax, ext: BAL.animalLen, ax: ax + BAL.animalLen / 2, done: false, state: 0, t: 0, extra: true }); st.events.sort((a, b) => a.x - b.x); }
+    G.evLog.push(() => _t('fork.tookLoop')); banner(_t('fork.loop.banner'), 2, '#8ae8cf');
   }
   sfx('click');
 }
 /* ===== 업데이트 ===== */
-/* ===== 튜토리얼: 처음 만나는 장애물 앞에서 시간을 늦추고 "해 보세요"를 보여 준다. 한 번 해내면 다시 안 나온다. ===== */
-const TUT_STEPS = {
-  jump: { half: 'l', hand: '👆', title: '탭해서 점프!', sub: '화면 왼쪽을 톡 눌러요', done: () => G.jumps >= 1 || G.z > 4 },
-  dbl:  { half: 'l', hand: '👆👆', title: '공중에서 한 번 더!', sub: '점프 중에 왼쪽을 또 탭하면 2단 점프', done: () => G.jumps >= 2 },
-  slide:{ half: 'r', hand: '👇', title: '꾹 눌러 슬라이드!', sub: '화면 오른쪽을 누르고 있어요', done: () => G.sliding }
-};
+/* 처음 안내는 산행 수첩(trail.js)이 맡는다 */
 function tutDone(k) { try { return (localStorage.getItem('sanhaeng_tut') || '').split(',').includes(k); } catch (e) { return false; } }
-function tutMark(k) { try { const a = (localStorage.getItem('sanhaeng_tut') || '').split(',').filter(Boolean); if (!a.includes(k)) a.push(k); localStorage.setItem('sanhaeng_tut', a.join(',')); } catch (e) { } }
-function tutShow(k) { const T = TUT_STEPS[k], el = $('#tut'); if (!el) return; el.className = 'on ' + T.half; el.querySelector('.tutHand').textContent = T.hand; el.querySelector('.tutTitle').textContent = T.title; el.querySelector('.tutSub').textContent = T.sub; el.style.display = 'block'; }
-function tutHide() { const el = $('#tut'); if (el) { el.style.display = 'none'; el.className = ''; } }
-function tutorialTick(rdt) {
-  if (NOSAVE || !G || G.phase !== 'run') { if (G && G.tutK) { G.tutK = null; G.ts = 1; tutHide(); } return; }
-  if (G.tutK) {                                                       /* 진행 중: 시간은 느리게, 해내면 풀어 준다 */
-    const T = TUT_STEPS[G.tutK]; G.tutT += rdt; G.ts = 0.1;
-    if (T.done() || G.tutT > 7) { if (T.done()) { tutMark(G.tutK); popText(G.px, gY(G.px) - 150, '잘했어요!', '#ffe27a'); sfx('coin'); } G.tutK = null; G.ts = 1; tutHide(); }
-    return;
-  }
-  if (G.tutCool > 0) { G.tutCool -= rdt; return; }
-  const ob = G.st.obs.find(o => !o.hit && o.x + o.w / 2 > G.px && o.x - o.w / 2 - G.px < 330 && o.x - o.w / 2 - G.px > 60);
-  if (!ob) return;
-  const ov = ob.k === 'branch' || ob.k === 'frost', want = ov ? 'slide' : (tutDone('jump') ? (tutDone('dbl') ? null : (ob !== G.tutOb ? 'dbl' : null)) : 'jump');
-  if (!want || tutDone(want)) return;
-  if (want === 'dbl' && G.hp < 1) return;
-  G.tutK = want; G.tutT = 0; G.tutOb = ob; G.tutCool = 2; G.ts = 0.1; tutShow(want);
-}
 function updatePlay(rdt) {
-  tutorialTick(rdt);
   if (!G || G.paused) return;
   const dt = rdt * G.ts; G.t += dt; const st = G.st, ST = G.ST, S = G.S;
   if (G.bannerT > 0) { G.bannerT -= rdt; if (G.bannerT <= 0) $('#banner').style.display = 'none'; }
@@ -387,18 +397,18 @@ function updatePlay(rdt) {
   if (G.phase === 'sort') { updateCam(rdt); return; }
   if (G.phase === 'rest') { if (!G.restChoice) { updateCam(rdt); return; } G.phaseT += dt; if (G.phaseT >= BAL.restTime) { const hv = BAL.restHeal * (ST.g.has('flask') ? BAL.flaskRest : 1) * (1 + (ST.fx.shelterHeal || 0)); heal(hv); enterRun(0.8); } updateCam(rdt); return; }
   if (G.phase === 'summit') { G.phaseT += dt; if (G.phaseT < 1.6 && Math.random() < 0.7) { const cs = ['#ff7a6b', '#ffc94d', '#4fd1b0', '#6aa8ff', '#b784ff']; fx({ x: G.px + (Math.random() - 0.5) * 360, y: gY(G.px) - 360 - Math.random() * 60, vx: (Math.random() - 0.5) * 120, vy: 60, g: 140, kind: 'conf', size: 12, color: cs[Math.floor(Math.random() * 5)], vr: 6, life: 2.2 }); } if (G.phaseT >= BAL.summitT) finishPlay('clear'); updateCam(rdt); return; }
-  if (G.phase === 'down') { G.phaseT += dt * (G.fallRes ? 1.25 : 1); const rt = G.phaseT; G.rs = G.rs || {}; if (!G.rs.a) { G.rs.a = 1; G.vx = 0; sfx('siren'); banner(G.fallRes ? '앗! 실족 추락! 구조 헬기 출동!' : '체력이 바닥났어요! 구조대 출동!', 2.6, '#ffb3a7'); } if (rt > 0.9 && !G.rs.b) { G.rs.b = 1; sfx('heli'); } if (rt > 3.1 && !G.rs.b2) { G.rs.b2 = 1; sfx('heli'); } if (rt > 4.0 && !G.rs.h) { G.rs.h = 1; heal(0.001); for (let i = 0; i < 6; i++) fx({ x: G.px - 30 + i * 12, y: gY(G.px) - 80, vy: -90 - i * 12, kind: 'heart', size: 9, life: 1 }); } if (rt > 4.4 && !G.rs.c) { G.rs.c = 1; sfx('rescued'); if (G.fallRes) payAirlift(); } if (rt >= 6.2) { if (G.fallRes) endFallRescue(); else finishPlay('rescue'); } updateCam(rdt); return; }
+  if (G.phase === 'down') { G.phaseT += dt * (G.fallRes ? 1.25 : 1); const rt = G.phaseT; G.rs = G.rs || {}; if (!G.rs.a) { G.rs.a = 1; G.vx = 0; sfx('siren'); banner(_t(G.fallRes ? 'banner.downFall' : 'banner.down'), 2.6, '#ffb3a7'); } if (rt > 0.9 && !G.rs.b) { G.rs.b = 1; sfx('heli'); } if (rt > 3.1 && !G.rs.b2) { G.rs.b2 = 1; sfx('heli'); } if (rt > 4.0 && !G.rs.h) { G.rs.h = 1; heal(0.001); for (let i = 0; i < 6; i++) fx({ x: G.px - 30 + i * 12, y: gY(G.px) - 80, vy: -90 - i * 12, kind: 'heart', size: 9, life: 1 }); } if (rt > 4.4 && !G.rs.c) { G.rs.c = 1; sfx('rescued'); if (G.fallRes) payAirlift(); } if (rt >= 6.2) { if (G.fallRes) endFallRescue(); else finishPlay('rescue'); } updateCam(rdt); return; }
   if (G.phase === 'retreat') { G.phaseT += dt; G.vx = -170; G.px = Math.max(0, G.px + G.vx * dt); if (G.phaseT > BAL.gateSlideT && !G.msgShown) { G.msgShown = true; $('#gateIcon').innerHTML = glyphSvg(st.gate.icon, 90); $('#gateTxt').textContent = st.gate.msg; $('#gateMsg').style.display = 'flex'; sfx('nope'); } if (G.phaseT > BAL.gateSlideT + 2.6) finishPlay('retreat'); updateCam(rdt); return; }
   // ----- run / fork -----
   const zone = zoneAt(G.px), tid = zone ? zone.t : 'dirt', e = terrFx(tid);
   if (tid !== G.lastTerr) { G.lastTerr = tid; if (tid !== 'dirt' && tid !== 'gate') banner(TERRAIN[tid].name, 1.6, tid.includes('Stairs') ? '#ffe08a' : '#fff'); }
   // 날씨 타이머
   const D = G.D, dk = G.dk;
-  if (S.id === 'spring' && !G.wind && G.windWarn <= 0) { G.windNext -= dt; if (G.windNext <= 0) { G.windWarn = 0.7; banner('꽃샘바람!', 1.4, '#ffd1dc'); sfx('warn'); } }
+  if (S.id === 'spring' && !G.wind && G.windWarn <= 0) { G.windNext -= dt; if (G.windNext <= 0) { G.windWarn = 0.7; banner(_t('banner.wind'), 1.4, '#ffd1dc'); sfx('warn'); } }
   if (G.windWarn > 0) { G.windWarn -= dt; if (G.windWarn <= 0) { G.wind = BAL.windT * (dk === 'easy' ? 0.6 : 1); G.windNext = BAL.windEvery[0] + Math.random() * (BAL.windEvery[1] - BAL.windEvery[0]); } }
   if (G.wind > 0) G.wind -= dt;
-  if (S.id === 'summer' && D.weather) { G.heatNext -= dt; if (G.heat <= 0 && G.heatNext <= 0) { G.heat = BAL.heatT * (st.sunny ? 1.3 : 1); banner('폭염! 체력이 빨리 닳아요', 2, '#ffcf8a'); } if (G.heat > 0) { G.heat -= dt; if (G.heat <= 0) G.heatNext = (BAL.heatEvery[0] + Math.random() * (BAL.heatEvery[1] - BAL.heatEvery[0])) * (st.sunny ? 0.55 : 1); } }
-  if (S.id === 'winter' && D.weather) { G.blizzNext -= dt; if (G.blizz <= 0 && G.blizzNext <= 0) { G.blizz = BAL.blizT; banner('눈보라! 시야가 좁아져요', 2, '#dbe9fa'); sfx('warn'); } if (G.blizz > 0) { G.blizz -= dt; if (G.blizz <= 0) G.blizzNext = BAL.blizEvery[0] + Math.random() * (BAL.blizEvery[1] - BAL.blizEvery[0]); } }
+  if (S.id === 'summer' && D.weather) { G.heatNext -= dt; if (G.heat <= 0 && G.heatNext <= 0) { G.heat = BAL.heatT * (st.sunny ? 1.3 : 1); banner(_t('banner.heat'), 2, '#ffcf8a'); } if (G.heat > 0) { G.heat -= dt; if (G.heat <= 0) G.heatNext = (BAL.heatEvery[0] + Math.random() * (BAL.heatEvery[1] - BAL.heatEvery[0])) * (st.sunny ? 0.55 : 1); } }
+  if (S.id === 'winter' && D.weather) { G.blizzNext -= dt; if (G.blizz <= 0 && G.blizzNext <= 0) { G.blizz = BAL.blizT; banner(_t('banner.blizz'), 2, '#dbe9fa'); sfx('warn'); } if (G.blizz > 0) { G.blizz -= dt; if (G.blizz <= 0) G.blizzNext = BAL.blizEvery[0] + Math.random() * (BAL.blizEvery[1] - BAL.blizEvery[0]); } }
   if (G.shower > 0) { G.shower -= dt; if (G.shower <= 0) initWeather(G.S.particle); }
   // 이벤트
   updateEvents(dt, rdt);
@@ -444,7 +454,7 @@ function updatePlay(rdt) {
   // 충돌
   const h = G.sliding ? BAL.slideH : BAL.standH, pz0 = G.z, pz1 = G.z + h;
   for (const o of st.obs) {
-    if (o.k === 'roll') { if (!o.on && G.px >= o.trig) { o.on = true; o.vx = -BAL.rollSpeed; sfx('rumble'); G.shake = Math.max(G.shake, 0.35); banner('굴러오는 ' + (S.id === 'fall' ? '밤송이' : '돌') + '!', 1.4, '#ffd1a0'); } if (o.on) { o.x += o.vx * dt; o.rot -= o.vx * dt / 28; if (o.x < G.px - 700) { o.dead = true; } } if (!o.on || o.dead) continue; }
+    if (o.k === 'roll') { if (!o.on && G.px >= o.trig) { o.on = true; o.vx = -BAL.rollSpeed; sfx('rumble'); G.shake = Math.max(G.shake, 0.35); banner(_t(S.id === 'fall' ? 'pop.rolling.fall' : 'pop.rolling'), 1.4, '#ffd1a0'); } if (o.on) { o.x += o.vx * dt; o.rot -= o.vx * dt / 28; if (o.x < G.px - 700) { o.dead = true; } } if (!o.on || o.dead) continue; }
     if (o.k === 'fall') { if (o.state === 0 && G.px >= o.x - G.speed * (BAL.rockWarn + BAL.rockLead)) { o.state = 1; o.t = 0; sfx('warn'); }
       if (o.state === 1) { o.t += dt; if (Math.floor(o.t * 10) % 2 === 0 && Math.floor((o.t - dt) * 10) % 2 !== 0) sfx('warn'); if (o.t >= BAL.rockWarn) { o.state = 2; o.rz = 520; } }
       if (o.state === 2) { o.rz -= BAL.fallSpeed * dt; if (o.rz <= 0) { o.rz = 0; o.state = 3; sfx('fall'); G.shake = Math.max(G.shake, 0.25); burst(o.x, gY(o.x), 10, '#cfc8dc', 180, 'puff'); } }
@@ -459,10 +469,10 @@ function updatePlay(rdt) {
   st.obs = st.obs.filter(o => !o.dead);
   // 징검다리
   if (zone && zone.t === 'stones' && G.z <= 0 && G.vz <= 0) { const lx = G.px - zone.x; if (lx > 0 && lx < zone.w) { const m = (lx - BAL.stoneLen) % (BAL.stoneGap + BAL.stoneLen); if (lx > BAL.stoneLen && m >= 0 && m < BAL.stoneGap && !G.invuln) {
-    if (ST.abt === 'splash' && !G.splashUsed) { G.splashUsed = true; G.vz = 760; G.z = 1; G.jumps = 1; popText(G.px, gY(G.px) - 120, '물보라 점프!', '#4fc3f7', false, 30); burst(G.px, gY(G.px), 12, '#e8f7ff', 200, 'puff'); sfx('splash'); }
-    else { G.hp -= BAL.stoneFall; G.invuln = BAL.invuln; G.shake = 0.25; G.hits++; G.noHit = false; sfx('splash'); popText(G.px, gY(G.px) - 100, '풍덩! -' + BAL.stoneFall, '#7fd0ff'); burst(G.px, gY(G.px), 14, '#e8f7ff', 220, 'puff'); G.px = (G.restTaken ? st.restX : zone.x) - 40; G.vx = 0; if (G.hp <= 0) onHpZero(); } } } }
+    if (ST.abt === 'splash' && !G.splashUsed) { G.splashUsed = true; G.vz = 760; G.z = 1; G.jumps = 1; popText(G.px, gY(G.px) - 120, _t('pop.splash'), '#4fc3f7', false, 30); burst(G.px, gY(G.px), 12, '#e8f7ff', 200, 'puff'); sfx('splash'); }
+    else { G.hp -= BAL.stoneFall; G.invuln = BAL.invuln; G.shake = 0.25; G.hits++; G.noHit = false; sfx('splash'); popText(G.px, gY(G.px) - 100, _t('pop.plunge', { n: BAL.stoneFall }), '#7fd0ff'); burst(G.px, gY(G.px), 14, '#e8f7ff', 220, 'puff'); G.px = (G.restTaken ? st.restX : zone.x) - 40; G.vx = 0; if (G.hp <= 0) onHpZero(); } } } }
   // 발판 사이 틈에 빠지면: 바로 앞 발판 위로 돌아간다
-  if (st.courses.length && G.phase === 'run') for (const cr of st.courses) if (!cr.warned && G.px > cr.x0 - 470) { cr.warned = true; banner('⚠ 돌담 구간! 떨어지면 헬기 운송비 ' + BAL.airFee + '원', 2.6, '#ffe08a'); sfx('warn'); }
+  if (st.courses.length && G.phase === 'run') for (const cr of st.courses) if (!cr.warned && G.px > cr.x0 - 470) { cr.warned = true; banner(_t('banner.ledge', { n: BAL.airFee }), 2.6, '#ffe08a'); sfx('warn'); }
   if (st.courses.length && G.phase === 'run' && G.z <= 0.5 && G.vz <= 0 && fl === 0) { const cr = st.courses.find(q => G.px > q.x0 && G.px < q.x1); if (cr && st.ledges.some(l => l.x < G.px && l.x >= cr.x0 - 1)) startFallRescue(cr); }
   // 줍기
   const rad = BAL.magnetBase + (ST.g.has('tongs') ? BAL.tongsRange : 0) + (ST.fx.reach || 0);
@@ -473,10 +483,10 @@ function updatePlay(rdt) {
   // 분리수거장 통과: 모아 둔 쓰레기를 내려놓는다
   for (const sc of st.stations) if (!sc.done && G.phase === 'run' && G.px >= sc.x - 150) { startSort(sc); }
   // 쉼터·정상 (쉼터에서 분실물도 전달)
-  if (!G.restTaken && G.phase === 'run' && G.px >= st.restX) { G.restTaken = true; G.phase = 'rest'; G.phaseT = 0; G.restChoice = null; G.px = st.restX; haltPlayer(); G.invuln = BAL.restTime + 0.5; sfx('click'); banner('쉼터예요! 어떻게 할까요?', 1.6, '#ffe08a'); if (G.bag.lost.length) startLost(); else showRestUi(); }
+  if (!G.restTaken && G.phase === 'run' && G.px >= st.restX) { G.restTaken = true; G.phase = 'rest'; G.phaseT = 0; G.restChoice = null; G.px = st.restX; haltPlayer(); G.invuln = BAL.restTime + 0.5; sfx('click'); banner(_t('rest.arrive'), 1.6, '#ffe08a'); if (G.bag.lost.length) startLost(); else showRestUi(); }
   if (st.gate && !G.gatePassed && G.phase === 'run' && G.px >= st.gate.x) {
-    if (ST.g.has(st.gate.gear)) { G.gatePassed = true; banner(`${st.gate.label} 착용! 통과`, 2.2, '#c9f5e6'); burst(G.px, gY(G.px) - 90, 14, '#ffe27a', 220, 'spark'); fx({ x: G.px, y: gY(G.px) - 140, kind: 'text', text: st.gate.label, size: 54, color: '#fff', vy: -50, life: 1.2 }); sfx('summit'); G.evLog.push(`필수 구간 통과: ${st.gate.label}`); }
-    else { G.phase = 'retreat'; G.phaseT = 0; G.msgShown = false; G.invuln = 99; banner(`${st.gate.label}이(가) 없어서 미끄러져요!`, 2, '#ffd5cf'); sfx('nope'); }
+    if (ST.g.has(st.gate.gear)) { G.gatePassed = true; banner(_t('banner.pass', { label: st.gate.label }), 2.2, '#c9f5e6'); burst(G.px, gY(G.px) - 90, 14, '#ffe27a', 220, 'spark'); fx({ x: G.px, y: gY(G.px) - 140, kind: 'text', text: st.gate.label, size: 54, color: '#fff', vy: -50, life: 1.2 }); sfx('summit'); G.evLog.push(() => _t('log.pass', { label: st.gate.label })); }
+    else { G.phase = 'retreat'; G.phaseT = 0; G.msgShown = false; G.invuln = 99; banner(_t('banner.noGear', { label: st.gate.label }), 2, '#ffd5cf'); sfx('nope'); }
   }
   if (G.phase === 'run' && G.px >= st.len - 60) { G.phase = 'summit'; G.phaseT = 0; G.vx = 0; G.px = st.len - 60; G.sliding = false; G.invuln = 99; sfx('summit'); }
   updateCam(rdt);
@@ -487,38 +497,23 @@ function updateCam(rdt) {
 }
 function collect(p) {
   p.got = true; const sy = gY(p.x) - p.z, ST = G.ST;
-  if (p.k === 'acorn') { G.combo++; G.comboT = 2.2; const v = G.combo >= 10 ? 2 : 1; G.money += v; sfx('coin'); popText(p.x, sy - 22, '+' + v + (G.combo >= 10 ? ' 콤보!' : ''), G.combo >= 10 ? '#ff9a3c' : '#ffe27a', false, 20); burst(p.x, sy, 3, '#ffe27a', 90, 'spark'); return; }
+  if (p.k === 'acorn') { G.combo++; G.comboT = 2.2; const v = G.combo >= 10 ? 2 : 1; G.money += v; sfx('coin'); popText(p.x, sy - 22, '+' + v + (G.combo >= 10 ? _t('pop.combo') : ''), G.combo >= 10 ? '#ff9a3c' : '#ffe27a', false, 20); burst(p.x, sy, 3, '#ffe27a', 90, 'spark'); return; }
   if (p.k === 'litter') {
     if (G.bag.trash.length < G.bagCap) { G.bag.trash.push(p.kind); sfx('coin'); popText(p.x, sy - 20, '♻ ' + LITTER_NAME[p.kind], '#cfe8ff', false, 20); burst(p.x, sy, 4, '#cfe8ff', 80, 'spark'); }
-    else if (G.fullT <= 0) { G.fullT = 1.4; sfx('nope'); popText(p.x, sy - 26, '배낭이 가득! 분리수거장으로', '#ffb7c5', false, 24); }
+    else if (G.fullT <= 0) { G.fullT = 1.4; sfx('nope'); popText(p.x, sy - 26, _t('pop.full'), '#ffb7c5', false, 24); }
   }
-  else if (p.k === 'lost') { G.bag.lost.push({ kind: p.kind, name: p.name }); sfx('sticker'); popText(p.x, sy - 26, '분실물! ' + p.name, '#ffe27a', false, 26); burst(p.x, sy, 9, '#ffe27a', 130, 'spark'); }
+  else if (p.k === 'lost') { G.bag.lost.push({ kind: p.kind }); sfx('sticker'); popText(p.x, sy - 26, _t('pop.lost', { name: _t('lost.' + p.kind) }), '#ffe27a', false, 26); burst(p.x, sy, 9, '#ffe27a', 130, 'spark'); }
   else if (p.k === 'water') { let v = BAL.water * (ST.g.has('snack') ? BAL.snackMul : 1) * (ST.abt === 'water' ? ST.abv : 1) * (1 + (ST.fx.pickupHeal || 0)); heal(v); }
   else if (p.k === 'snack') { let v = BAL.snack * (ST.g.has('snack') ? BAL.snackMul : 1) * (ST.abt === 'water' ? ST.abv : 1) * (1 + (ST.fx.pickupHeal || 0)); heal(v); }
 }
-/* 분리수거장: 들고 온 쓰레기를 종류별로 내려놓으면 돈이 된다 */
-function sortTrash() {
-  const n = G.bag.trash.length;
-  if (!n) { popText(G.px, gY(G.px) - 120, '분리수거장 · 들고 온 게 없어요', '#cfe8ff', false, 22); return; }
-  let sum = 0; const cnt = {}; for (const k of G.bag.trash) { sum += BAL[LITTER_PAY[k]] || BAL.payCan; cnt[k] = (cnt[k] || 0) + 1; }
-  G.money += sum; G.sorted += n; G.bag.trash.length = 0;
-  const detail = Object.keys(cnt).map(k => `${LITTER_NAME[k]}×${cnt[k]}`).join(' ');
-  sfx('buy'); popText(G.px, gY(G.px) - 132, `분리수거 ${n}개  +${sum}원`, '#7dffc1', false, 28);
-  burst(G.px, gY(G.px) - 60, 16, '#cfe8ff', 210, 'spark');
-  banner(`분리수거 완료 · ${detail}`, 2, '#dff3e4'); G.evLog.push(`분리수거 ${n}개 (${detail}) · ${sum}원`);
-}
-/* 쉼터 관리인: 습득한 분실물을 건네고 사례금을 받는다 */
 /* ===== 분실물 센터: 주운 물건을 진짜 주인에게 직접 찾아 준다 ===== */
 const LOST_INFO = {
-  glove: { ico: '🧤', who: '🧓', na: '할아버지', say: '장갑 한 짝을 잃어버렸는데…' },
-  necklace: { ico: '📿', who: '👩', na: '아주머니', say: '소중한 목걸이가 없어졌어요!' },
-  wallet: { ico: '👛', who: '🧑', na: '청년', say: '지갑이 안 보여요 ㅠㅠ' },
-  hat: { ico: '👒', who: '👵', na: '할머니', say: '꽃무늬 모자가 바람에 날아갔어요' },
-  camera: { ico: '📷', who: '👧', na: '꼬마', say: '아빠 카메라를 떨어뜨렸어요!' },
-  key: { ico: '🔑', who: '🧔', na: '아저씨', say: '차 열쇠가 어디 갔지…' }
+  glove: { ico: '🧤', who: '🧓' }, necklace: { ico: '📿', who: '👩' }, wallet: { ico: '👛', who: '🧑' },
+  hat: { ico: '👒', who: '👵' }, camera: { ico: '📷', who: '👧' }, key: { ico: '🔑', who: '🧔' }
 }, LOST_ORDER = ['glove', 'necklace', 'wallet', 'hat', 'camera', 'key'];
+LOST_ORDER.forEach(k => { tr(LOST_INFO[k], 'na', 'who.' + k); tr(LOST_INFO[k], 'say', 'say.' + k); });
 function startLost() {
-  G.lostSt = { ok: 0, sum: 0, msg: '', miss: 0 }; sfx('click'); banner('분실물 주인을 찾아 주세요!', 1.6, '#ffe9a8'); showLostUi();
+  G.lostSt = { ok: 0, sum: 0, msg: '', miss: 0 }; sfx('click'); banner(_t('lost.find'), 1.6, '#ffe9a8'); showLostUi();
 }
 /* 보기는 정답 1 + 오답 2(물건마다 한 번 섞어 고정) */
 function lostOpts(cur) {
@@ -528,14 +523,14 @@ function lostOpts(cur) {
 function showLostUi() {
   const u = $('#sortUi'), s = G.lostSt, cur = G.bag.lost[0]; if (!s || !cur) return; u.style.display = 'flex';
   const info = LOST_INFO[cur.kind] || LOST_INFO.wallet;
-  u.innerHTML = '<div class="sbox"><div class="stitle">🔎 분실물 센터</div><div class="sinfo' + (s.msg.charAt(0) === '앗' ? ' bad' : '') + '">' + (s.msg || '이 물건의 주인은 누구일까요?') + '</div>' +
-    '<div class="sitem"><span>' + info.ico + '</span><small>' + cur.name + ' · 남은 분실물 ' + G.bag.lost.length + '개</small></div>' +
+  u.innerHTML = '<div class="sbox"><div class="stitle">' + _t('lost.title') + '</div><div class="sinfo' + (s.wrong ? ' bad' : '') + '">' + (s.msg || _t('lost.ask')) + '</div>' +
+    '<div class="sitem"><span>' + info.ico + '</span><small>' + _t('lost.left', { name: _t('lost.' + cur.kind), n: G.bag.lost.length }) + '</small></div>' +
     '<div class="sbins">' + lostOpts(cur).map(k => '<button class="sbin owner" data-owner="' + k + '"><span class="who">' + LOST_INFO[k].who + '</span><b>' + LOST_INFO[k].na + '</b><em>' + LOST_INFO[k].say + '</em></button>').join('') + '</div>' +
-    '<button class="sskip" data-lskip="1">다음에 돌려줄게요 · 계속 들고 가요</button></div>';
+    '<button class="sskip" data-lskip="1">' + _t('lost.later') + '</button></div>';
 }
 function endLost() {
   const s = G.lostSt; $('#sortUi').style.display = 'none'; G.lostSt = null;
-  if (s && s.ok) { popText(G.px, gY(G.px) - 140, '사례금 +' + s.sum + '원', '#ffe27a', false, 28); sfx('summit'); banner('분실물 ' + s.ok + '건 돌려줌 · 사례금 +' + s.sum + '원', 2.2, '#ffe9a8'); G.evLog.push('분실물 ' + s.ok + '건 직접 전달 · 사례금 ' + s.sum + '원'); }
+  if (s && s.ok) { popText(G.px, gY(G.px) - 140, _t('lost.pay', { n: s.sum }), '#ffe27a', false, 28); sfx('summit'); banner(_t('lost.done', { ok: s.ok, sum: s.sum }), 2.2, '#ffe9a8'); G.evLog.push(() => _t('lost.log', { ok: s.ok, sum: s.sum })); }
   showRestUi();
 }
 $('#sortUi').addEventListener('click', e => {
@@ -543,9 +538,9 @@ $('#sortUi').addEventListener('click', e => {
   if (t.dataset.lskip) { sfx('click'); endLost(); return; }
   const k = t.dataset.owner, cur = G.bag.lost[0]; if (!k || !cur) return;
   if (k === cur.kind) {
-    const pay = Math.max(20, BAL.lostPay - s.miss * 15); G.bag.lost.shift(); G.money += pay; G.delivered++; s.ok++; s.sum += pay; s.miss = 0; sfx('buy'); s.msg = '고맙습니다! ' + LOST_INFO[k].who + ' 사례금 +' + pay + '원';
+    const pay = Math.max(20, BAL.lostPay - s.miss * 15); G.bag.lost.shift(); G.money += pay; G.delivered++; s.ok++; s.sum += pay; s.miss = 0; sfx('buy'); s.wrong = false; s.msg = _t('lost.thanks', { who: LOST_INFO[k].who, n: pay });
     if (!G.bag.lost.length) { endLost(); return; }
-  } else { s.miss++; sfx('nope'); s.msg = '앗! ' + LOST_INFO[k].na + ' 물건이 아니에요'; }
+  } else { s.miss++; sfx('nope'); s.wrong = true; s.msg = _t('lost.wrong', { who: LOST_INFO[k].na }); }
   showLostUi();
 });
 function drawSummerLook(c, t) {
@@ -564,13 +559,6 @@ function drawSummerLook(c, t) {
     const f = (t * 0.11) % 1; if (f < 0.014) { c.fillStyle = 'rgba(255,255,255,' + (0.38 * (1 - f / 0.014)).toFixed(2) + ')'; c.fillRect(0, 0, W, H); }
   }
 }
-function returnLost() {
-  if (!G.bag.lost.length) return;
-  const n = G.bag.lost.length, sum = n * BAL.lostPay, names = G.bag.lost.map(l => l.name).join(', ');
-  G.money += sum; G.delivered += n; G.bag.lost.length = 0;
-  popText(G.px, gY(G.px) - 140, `사례금 +${sum}원`, '#ffe27a', false, 28);
-  sfx('summit'); banner(`관리인에게 전달 · ${names}`, 2.2, '#ffe9a8'); G.evLog.push(`분실물 ${n}건 (${names}) · 사례금 ${sum}원`);
-}
 function pickAnimal(sid, rnd) {
   const list = ANIMALS[sid] || ANIMALS.spring, seen = (state.save && state.save.stickers) || [], fresh = list.filter(k => !seen.includes(k));
   const pool = fresh.length && (rnd ? rnd() : Math.random()) < 0.75 ? fresh : list;   /* 처음 보는 동물을 우선(75%) */
@@ -578,25 +566,25 @@ function pickAnimal(sid, rnd) {
 }
 function giveSticker(kind, x, y) {
   G.stickers[kind] = (G.stickers[kind] || 0) + 1; sfx('sticker'); const sx = x - G.camX, sy = y - G.camY;
-  fx({ kind: 'sticker', animal: kind, x: sx, y: sy, x0: sx, y0: sy, tx: 118, ty: 82, life: 1.1, screen: true, rot: 0 }); popText(x, y - 60, '관찰!', '#fff');
+  fx({ kind: 'sticker', animal: kind, x: sx, y: sy, x0: sx, y0: sy, tx: 118, ty: 82, life: 1.1, screen: true, rot: 0 }); popText(x, y - 60, _t('sticker.seen'), '#fff');
 }
 function updateEvents(dt, rdt) {
   const st = G.st, ST = G.ST;
   for (const ev of st.events) {
     if (ev.done) continue;
-    if (ev.id === 'fork') { if (G.px >= ev.x && G.phase === 'run') { G.ev = ev; G.phase = 'fork'; G.forkT = BAL.forkWindow; G.ts = 0.25; $('#forkUi').style.display = 'block'; banner(KEYS ? '갈림길! ↑ 키 = 지름길 / ↓ 키 = 둘레길' : '갈림길! 위로 쓸기 = 지름길 / 아래로 쓸기 = 둘레길', 1.8, '#fff'); sfx('warn'); } }
-    else if (ev.id === 'shower') { if (G.px >= ev.x) { ev.done = true; G.shower = BAL.showerT; initWeather('rain'); G.evLog.push('갑작스런 소나기'); banner('소나기! 바닥이 미끄러워요', 2.2, '#bfe0ff'); sfx('warn'); } }
-    else if (ev.id === 'spring') { if (G.px >= ev.x - 20) { ev.done = true; G.slow = 0.5; const v = BAL.spring * (ST.g.has('snack') ? BAL.snackMul : 1) * (ST.abt === 'water' ? ST.abv : 1) * (1 + (ST.fx.springHeal || 0)); heal(v); G.evLog.push('약수터에서 물 한 모금'); banner('약수터! 시원해요', 1.6, '#c9f0ff'); burst(ev.x, gY(ev.x) - 40, 10, '#9fe0ff', 140, 'puff'); } }
+    if (ev.id === 'fork') { if (G.px >= ev.x && G.phase === 'run') { G.ev = ev; G.phase = 'fork'; G.forkT = BAL.forkWindow; G.ts = 0.25; $('#forkUi').style.display = 'block'; banner(KEYS ? _t('fork.banner.keys') : _t('fork.banner.touch'), 1.8, '#fff'); sfx('warn'); } }
+    else if (ev.id === 'shower') { if (G.px >= ev.x) { ev.done = true; G.shower = BAL.showerT; initWeather('rain'); G.evLog.push(() => _t('ev.shower')); banner(_t('banner.shower'), 2.2, '#bfe0ff'); sfx('warn'); } }
+    else if (ev.id === 'spring') { if (G.px >= ev.x - 20) { ev.done = true; G.slow = 0.5; const v = BAL.spring * (ST.g.has('snack') ? BAL.snackMul : 1) * (ST.abt === 'water' ? ST.abv : 1) * (1 + (ST.fx.springHeal || 0)); heal(v); G.evLog.push(() => _t('ev.spring')); banner(_t('banner.spring'), 1.6, '#c9f0ff'); burst(ev.x, gY(ev.x) - 40, 10, '#9fe0ff', 140, 'puff'); } }
     else if (ev.id === 'helper') {
       if (G.px >= ev.x - 600) ev.state = 1;
-      if (ev.state === 1 && !ev.shown && G.px >= ev.x) { ev.shown = true; banner('다친 등산객! 아래로 쓸어 숙인 채 곁을 지나요', 2.6, '#ffd5cf'); }
-      if (ev.shown) { if (Math.abs(G.px - ev.npc) < 90 && G.sliding) { ev.help = (ev.help || 0) + dt; G.slow = 0.1; if (ev.help >= BAL.helpTime) { ev.done = true; G.bonus += BAL.helpAcorns; G.badges++; G.evLog.push('다친 등산객을 도왔어요 (감사 배지)'); popText(G.px, gY(G.px) - 130, '고마워요! +' + BAL.helpAcorns, '#ffe27a', false, 28); burst(ev.npc, gY(ev.npc) - 60, 14, '#ff9aa2', 160, 'spark'); sfx('summit'); } } else if (G.px > ev.npc + 220) { ev.done = true; G.evLog.push('다친 등산객을 그냥 지나쳤어요'); } }
+      if (ev.state === 1 && !ev.shown && G.px >= ev.x) { ev.shown = true; banner(_t(KEYS ? 'banner.helper.keys' : 'banner.helper.touch'), 2.6, '#ffd5cf'); }
+      if (ev.shown) { if (Math.abs(G.px - ev.npc) < 90 && G.sliding) { ev.help = (ev.help || 0) + dt; G.slow = 0.1; if (ev.help >= BAL.helpTime) { ev.done = true; G.bonus += BAL.helpAcorns; G.badges++; G.evLog.push(() => _t('log.helped')); popText(G.px, gY(G.px) - 130, _t('pop.thanks', { n: BAL.helpAcorns }), '#ffe27a', false, 28); burst(ev.npc, gY(ev.npc) - 60, 14, '#ff9aa2', 160, 'spark'); sfx('summit'); } } else if (G.px > ev.npc + 220) { ev.done = true; G.evLog.push(() => _t('log.passed')); } }
     }
-    else if (ev.id === 'trash') { if (!ev.state && G.px >= ev.x) { ev.state = 1; ev.t = 0; G.trash = { n: 0 }; banner('쓰레기 줍기! 10초 안에 12개', 2, '#cfe8ff'); } if (ev.state === 1) { ev.t += dt; $('#hEv').style.display = ''; $('#hEvV').textContent = `${G.trash.n}/${BAL.trashN}`; if (ev.t >= BAL.trashTime) { ev.done = true; $('#hEv').style.display = 'none'; const ok = G.trash.n >= BAL.trashNeed; if (ok) { G.bonus += BAL.trashAcorns; popText(G.px, gY(G.px) - 130, `줍기 성공! +${BAL.trashAcorns}`, '#ffe27a', false, 28); sfx('summit'); } G.evLog.push(`쓰레기 줍기 ${G.trash.n}/${BAL.trashN}${ok ? ' 성공' : ''}`); G.trash = null; } } }
-    else if (ev.id === 'alarm') { if (!ev.state && G.px >= ev.x) { ev.state = 1; ev.t = 0; ev.n = 0; G.alarm = { hit: false }; banner('낙석 경보! 위를 조심하세요', 2.2, '#ffd23f'); sfx('warn'); }
-      if (ev.state === 1) { ev.t += dt; const tms = [2, 6, 10]; if (ev.n < BAL.alarmN && ev.t >= tms[ev.n]) { ev.n++; st.obs.push({ k: 'fall', x: G.px + G.speed * (BAL.rockWarn + BAL.rockLead), w: 58, z0: 0, z1: 82, state: 0, t: 0, rz: 520 }); } if (ev.t >= BAL.alarmT) { ev.done = true; const ok = !G.alarm.hit; if (ok) { G.bonus += BAL.alarmAcorns; popText(G.px, gY(G.px) - 130, `모두 피했어요! +${BAL.alarmAcorns}`, '#ffe27a', false, 26); sfx('summit'); } G.evLog.push('낙석 경보' + (ok ? ' 모두 피함' : ' 일부 맞음')); G.alarm = null; } } }
-    else if (ev.id === 'tunnel') { if (!ev.state && G.px >= ev.x) { ev.state = 1; banner(G.S.tunnel + '! 잠깐 숨 고르기', 2.4, '#fff3b0'); sfx('summit'); } if (ev.state === 1 && G.px >= ev.x + ev.ext) { ev.done = true; G.evLog.push(G.S.tunnel); } }
-    else if (ev.id === 'animal') { if (!ev.state && G.px >= ev.x) { ev.state = 1; G.animalFail = false; G.ev = ev; banner('동물 발견! 점프하지 말고 조용히', 2.2, '#e1f7d5'); } if (ev.state === 1) { if (G.hasJumpedInAnimal) { } if (G.animalFail && !ev.fail) { ev.fail = true; popText(ev.ax, gY(ev.ax) - 80, '앗, 숨었어요', '#fff'); } if (G.px >= ev.x + ev.ext) { ev.done = true; if (!ev.fail) { const kind = ev.kind || ANIMALS[G.S.id][0]; giveSticker(kind, ev.ax, gY(ev.ax) - 40); G.evLog.push(`동물 만남: ${ANIMAL_NAME[kind]} 관찰 스티커`); } else G.evLog.push('동물 만남: 놀라서 숨었어요'); if (G.ev === ev) G.ev = null; } } }
+    else if (ev.id === 'trash') { if (!ev.state && G.px >= ev.x) { ev.state = 1; ev.t = 0; G.trash = { n: 0 }; banner(_t('banner.trash'), 2, '#cfe8ff'); } if (ev.state === 1) { ev.t += dt; $('#hEv').style.display = ''; $('#hEvV').textContent = `${G.trash.n}/${BAL.trashN}`; if (ev.t >= BAL.trashTime) { ev.done = true; $('#hEv').style.display = 'none'; const ok = G.trash.n >= BAL.trashNeed; if (ok) { G.bonus += BAL.trashAcorns; popText(G.px, gY(G.px) - 130, _t('pop.trashOk', { n: BAL.trashAcorns }), '#ffe27a', false, 28); sfx('summit'); } const n = G.trash.n; G.evLog.push(() => _t('log.trash', { n, all: BAL.trashN, ok: ok ? _t('log.ok') : '' })); G.trash = null; } } }
+    else if (ev.id === 'alarm') { if (!ev.state && G.px >= ev.x) { ev.state = 1; ev.t = 0; ev.n = 0; G.alarm = { hit: false }; banner(_t('banner.alarm'), 2.2, '#ffd23f'); sfx('warn'); }
+      if (ev.state === 1) { ev.t += dt; const tms = [2, 6, 10]; if (ev.n < BAL.alarmN && ev.t >= tms[ev.n]) { ev.n++; st.obs.push({ k: 'fall', x: G.px + G.speed * (BAL.rockWarn + BAL.rockLead), w: 58, z0: 0, z1: 82, state: 0, t: 0, rz: 520 }); } if (ev.t >= BAL.alarmT) { ev.done = true; const ok = !G.alarm.hit; if (ok) { G.bonus += BAL.alarmAcorns; popText(G.px, gY(G.px) - 130, _t('pop.dodged', { n: BAL.alarmAcorns }), '#ffe27a', false, 26); sfx('summit'); } G.evLog.push(() => _t(ok ? 'log.dodged' : 'log.hitRock')); G.alarm = null; } } }
+    else if (ev.id === 'tunnel') { if (!ev.state && G.px >= ev.x) { ev.state = 1; banner(_t('banner.tunnel', { name: G.S.tunnel }), 2.4, '#fff3b0'); sfx('summit'); } if (ev.state === 1 && G.px >= ev.x + ev.ext) { ev.done = true; const id = G.S.id; G.evLog.push(() => _t('tunnel.' + id)); } }
+    else if (ev.id === 'animal') { if (!ev.state && G.px >= ev.x) { ev.state = 1; G.animalFail = false; G.ev = ev; banner(_t('banner.animal'), 2.2, '#e1f7d5'); } if (ev.state === 1) { if (G.hasJumpedInAnimal) { } if (G.animalFail && !ev.fail) { ev.fail = true; popText(ev.ax, gY(ev.ax) - 80, _t('pop.hid'), '#fff'); } if (G.px >= ev.x + ev.ext) { ev.done = true; if (!ev.fail) { const kind = ev.kind || ANIMALS[G.S.id][0]; giveSticker(kind, ev.ax, gY(ev.ax) - 40); G.evLog.push(() => _t('log.animal', { name: ANIMAL_NAME[kind] })); } else G.evLog.push(() => _t('log.animalFail')); if (G.ev === ev) G.ev = null; } } }
   }
 }
 
@@ -651,19 +639,19 @@ function drawPlay(c) {
   }
   for (const z of st.zones) { if (z.x + z.w < G.camX - 30 || z.x > G.camX + W + 30) continue; drawZone(c, z, t); }
   // 쉼터
-  { const rx = st.restX - G.camX, ry = gY(st.restX) - G.camY; if (rx > -150 && rx < W + 150) { c.fillStyle = PAL.woodD; c.beginPath(); c.roundRect(rx - 52, ry - 30, 104, 16, 7); outlineFill(c, PAL.wood, 3.5); c.fillRect(rx - 44, ry - 14, 9, 14); c.fillRect(rx + 35, ry - 14, 9, 14); drawSign(c, st.restX - 110, '쉼터', '🍜', '#fff3d6'); } }
+  { const rx = st.restX - G.camX, ry = gY(st.restX) - G.camY; if (rx > -150 && rx < W + 150) { c.fillStyle = PAL.woodD; c.beginPath(); c.roundRect(rx - 52, ry - 30, 104, 16, 7); outlineFill(c, PAL.wood, 3.5); c.fillRect(rx - 44, ry - 14, 9, 14); c.fillRect(rx + 35, ry - 14, 9, 14); drawSign(c, st.restX - 110, _t('sign.rest'), '🍜', '#fff3d6'); } }
   // 분리수거장: Flow 그림 통 3개 + 안내판 (가까이 가면 직접 분리수거)
   for (const sc of st.stations) {
     const bx = sc.x - G.camX, by = gY(sc.x) - G.camY;
     if (bx > -320 && bx < W + 320) {
-      drawSign(c, sc.x - 235, '분리수거', '♻️', '#dff3e4');
+      drawSign(c, sc.x - 235, _t('sign.sort'), '♻️', '#dff3e4');
       const near = !sc.done && Math.abs(G.px - sc.x) < 420;
       for (let i = 0; i < 3; i++) {
         const px = bx - 96 + i * 96, hop = near ? Math.abs(Math.sin(t * 4 + i * 0.8)) * 7 : 0;
         if (!Sprites.stand(c, 'bins', i, px + 38, by - hop, 92, 112)) { c.beginPath(); c.roundRect(px, by - 66 - hop, 70, 66, 10); outlineFill(c, ['#9fc9ff', '#a8e0b0', '#ffe08a'][i], 3.4); }
       }
       if (sc.done) { c.font = `900 26px ${FONT}`; c.textAlign = 'center'; c.fillStyle = '#4fae7a'; c.fillText('✔', bx + 38, by - 124); }
-      else if (G.bag.trash.length && near) { c.beginPath(); c.roundRect(bx - 38, by - 168 - Math.sin(t * 5) * 4, 152, 34, 14); outlineFill(c, '#fff8e6', 3.2); c.fillStyle = PAL.ui; c.font = `900 17px ${FONT}`; c.textAlign = 'center'; c.fillText('쓰레기를 분리해요!', bx + 38, by - 145 - Math.sin(t * 5) * 4); }
+      else if (G.bag.trash.length && near) { c.beginPath(); c.roundRect(bx - 38, by - 168 - Math.sin(t * 5) * 4, 152, 34, 14); outlineFill(c, '#fff8e6', 3.2); c.fillStyle = PAL.ui; c.font = `900 17px ${FONT}`; c.textAlign = 'center'; c.fillText(_t('sign.sortHint'), bx + 38, by - 145 - Math.sin(t * 5) * 4); }
     }
   }
   // 정상 표지석: 실제 정상석처럼 검은 화강암 비석에 이름·고도를 새긴다
@@ -678,13 +666,13 @@ function drawPlay(c) {
       c.restore();
     } else { c.beginPath(); c.roundRect(sx - 36, sy - 120, 72, 120, 22); outlineFill(c, '#d6d2e0'); c.font = `900 22px ${FONT}`; c.textAlign = 'center'; c.fillStyle = PAL.ui; c.fillText(G.m.peak, sx, sy - 80); c.font = `900 26px ${FONT}`; c.fillText(G.m.top + 'm', sx, sy - 50); }
     const px = sx + 96; c.strokeStyle = PAL.line; c.lineWidth = 4; c.beginPath(); c.moveTo(px, sy - 6); c.lineTo(px, sy - 290); c.stroke(); c.beginPath(); c.moveTo(px, sy - 290); c.lineTo(px + 54, sy - 268 + Math.sin(t * 6) * 4); c.lineTo(px, sy - 246); c.closePath(); outlineFill(c, '#ff7a6b', 3.5); } }
-  if (st.gate) drawSign(c, st.gate.x - 160, `${st.gate.label} 필수`, st.gate.icon, '#ffe9a8');
+  if (st.gate) drawSign(c, st.gate.x - 160, _t('sign.required', { label: st.gate.label }), st.gate.icon, '#ffe9a8');
   // 이벤트 소품
   for (const ev of st.events) {
-    if (ev.id === 'fork' && !ev.done) { drawSign(c, ev.x + 80, '갈림길', '🔀', '#fff'); }
-    if (ev.id === 'alarm' && ev.state === 0) drawSign(c, ev.x, '낙석 경보', '🚨', '#ffe27a');
-    if (ev.id === 'trash' && ev.state === 0) drawSign(c, ev.x, '줍기 챌린지', '🗑️', '#e3f1ff');
-    if (ev.id === 'spring') { const sx = ev.x - G.camX, sy = gY(ev.x) - G.camY; if (sx > -100 && sx < W + 100) { c.beginPath(); c.roundRect(sx - 30, sy - 46, 60, 46, 14); outlineFill(c, '#c9c6d6'); c.fillStyle = PAL.water; c.beginPath(); c.ellipse(sx, sy - 44, 24, 7, 0, 0, 7); c.fill(); c.strokeStyle = '#9fe0ff'; c.lineWidth = 5; c.beginPath(); c.moveTo(sx, sy - 70); c.quadraticCurveTo(sx + 8, sy - 56, sx, sy - 44); c.stroke(); c.font = `900 18px ${FONT}`; c.textAlign = 'center'; c.fillStyle = PAL.ui; c.fillText('약수터', sx, sy - 80); } }
+    if (ev.id === 'fork' && !ev.done) { drawSign(c, ev.x + 80, _t('sign.fork'), '🔀', '#fff'); }
+    if (ev.id === 'alarm' && ev.state === 0) drawSign(c, ev.x, _t('sign.alarm'), '🚨', '#ffe27a');
+    if (ev.id === 'trash' && ev.state === 0) drawSign(c, ev.x, _t('sign.trash'), '🗑️', '#e3f1ff');
+    if (ev.id === 'spring') { const sx = ev.x - G.camX, sy = gY(ev.x) - G.camY; if (sx > -100 && sx < W + 100) { c.beginPath(); c.roundRect(sx - 30, sy - 46, 60, 46, 14); outlineFill(c, '#c9c6d6'); c.fillStyle = PAL.water; c.beginPath(); c.ellipse(sx, sy - 44, 24, 7, 0, 0, 7); c.fill(); c.strokeStyle = '#9fe0ff'; c.lineWidth = 5; c.beginPath(); c.moveTo(sx, sy - 70); c.quadraticCurveTo(sx + 8, sy - 56, sx, sy - 44); c.stroke(); c.font = `900 18px ${FONT}`; c.textAlign = 'center'; c.fillStyle = PAL.ui; c.fillText(_t('sign.spring'), sx, sy - 80); } }
     if (ev.id === 'tunnel') { for (let x = ev.x; x <= ev.x + ev.ext; x += ev.ext / 4) { const sx = x - G.camX, sy = gY(x) - G.camY; if (sx < -120 || sx > W + 120) continue; const cols = G.S.id === 'fall' ? ['#e8505b', '#ff9f43', '#ffd56b'] : G.S.id === 'winter' ? ['#ffffff', '#cdeaff', '#a9d6f5'] : ['#ff7a6b', '#ffc94d', '#4fd1b0', '#6aa8ff', '#b784ff']; cols.forEach((cl, i) => { c.strokeStyle = cl; c.lineWidth = 9; c.beginPath(); c.ellipse(sx, sy, 130 - i * 9, 200 - i * 12, 0, Math.PI, 0); c.stroke(); }); } }
     if (ev.id === 'animal' && !ev.done) { const sx = ev.ax - G.camX, sy = gY(ev.ax) - G.camY; if (sx > -100 && sx < W + 100) { const k = ev.kind || ANIMALS[G.S.id][0]; c.fillStyle = 'rgba(80,160,80,.35)'; c.beginPath(); c.ellipse(sx, sy, 100, 12, 0, 0, 7); c.fill(); if (!ev.fail) drawAnimal(c, k, sx + 20, sy - (k === 'tit' ? 6 : 0) + (k === 'tit' ? -8 * Math.abs(Math.sin(t * 3)) : 0), 1.15, t, { flip: true }); else { c.font = `900 20px ${FONT}`; c.fillStyle = '#fff'; c.fillText('…', sx, sy - 30); } } }
     if (ev.id === 'helper' && !ev.done) { const sx = ev.npc - G.camX, sy = gY(ev.npc) - G.camY; if (sx > -100 && sx < W + 100) { drawHiker(c, sx, sy, 0.62, { gender: state.save.gender === 'm' ? 'f' : 'm', set: SET.fa1, pose: 'tired', face: 'tired', npc: true, t }); c.beginPath(); c.roundRect(sx + 34, sy - 28, 34, 26, 6); outlineFill(c, '#fff', 3); c.fillStyle = '#ff5a78'; c.fillRect(sx + 48, sy - 24, 6, 18); c.fillRect(sx + 42, sy - 18, 18, 6); if (ev.help > 0) { c.fillStyle = PAL.mintBar || '#4fd1b0'; c.fillRect(sx - 30, sy - 110, 60 * (ev.help / BAL.helpTime), 8); c.strokeStyle = PAL.line; c.lineWidth = 2; c.strokeRect(sx - 30, sy - 110, 60, 8); } } }
@@ -794,20 +782,20 @@ function drawRuinCourses(c, t) {
     ruinDraw(c, R.pillar, cr.x1 + 90 - G.camX, gY(cr.x1 + 90) - G.camY + 8, 100, 100 * R.pillar.height / R.pillar.width * 0.85);
   }
   c.restore();
-  for (const cr of st.courses) drawSign(c, cr.x0 - 330, '벼랑 주의', '⚠️', '#ffe08a');
+  for (const cr of st.courses) drawSign(c, cr.x0 - 330, _t('sign.cliff'), '⚠️', '#ffe08a');
   return true;
 }
 function startFallRescue(cr) {
   G.fallRes = { x0: cr.x0 }; G.rs = {}; G.phase = 'down'; G.phaseT = 0; G.vx = 0; G.vz = 0; G.z = 0; G.sliding = false; G.hits++; G.noHit = false; G.shake = 0.3; G.falls = (G.falls || 0) + 1;
-  G.hp = Math.max(1, G.hp - BAL.fallHp); sfx('hit'); popText(G.px, gY(G.px) - 100, '앗! 실족! -' + BAL.fallHp, '#ff6b7a'); burst(G.px, gY(G.px), 12, '#cfc8dc', 170, 'puff');
+  G.hp = Math.max(1, G.hp - BAL.fallHp); sfx('hit'); popText(G.px, gY(G.px) - 100, _t('pop.slip', { n: BAL.fallHp }), '#ff6b7a'); burst(G.px, gY(G.px), 12, '#cfc8dc', 170, 'puff');
 }
 function payAirlift() {
   const fee = BAL.airFee, pay = Math.min(G.money, fee); G.money -= pay; G.fees = (G.fees || 0) + fee;
-  popText(G.px, gY(G.px) - 160, '헬기 운송비 -' + fee + '원', '#ffb3a7', false, 28); sfx('buy'); G.evLog.push('실족 추락 · 헬기 운송비 ' + fee + '원');
+  popText(G.px, gY(G.px) - 160, _t('pop.airlift', { n: fee }), '#ffb3a7', false, 28); sfx('buy'); G.evLog.push(() => _t('log.airlift', { n: fee }));
 }
 function endFallRescue() {
   const fr = G.fallRes; G.fallRes = null; G.rs = null; G.phase = 'run'; G.phaseT = 0; G.px = fr.x0 - 170; G.z = 0; G.vz = 0; G.vx = 0; G.jumps = 0; G.invuln = 1.5;
-  banner('다시 도전! 이번엔 조심해서~', 1.8, '#bfe6ff');
+  banner(_t('banner.retry'), 1.8, '#bfe6ff');
 }
 function drawLedges(c, t) {
   const st = G.st; if (!st.ledges || !st.ledges.length) return; const id = G.S.id;
@@ -845,7 +833,7 @@ function drawRescue(c, sx, sy) {
     const mx = sx + 36, my = (t < 4.4 ? Math.min(hy + 60 + ease((t - 2.6) / 1.4) * (sy - hy - 60), sy) : sy - lift);
     c.strokeStyle = '#6b5544'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx - 6, hy + 70); c.lineTo(mx, my - 70); c.stroke();
     if (!Sprites.stand(c, 'rescue', 1, mx, my, 70, 96)) { c.font = '60px sans-serif'; c.textAlign = 'center'; c.fillText('🧑‍🚒', mx, my - 10); }
-    if (t > 4.0 && t < 4.5) { c.fillStyle = '#ff6b8a'; c.font = '900 30px ' + FONT; c.textAlign = 'center'; c.fillText('♥ 응급처치!', sx, sy - 150); }
+    if (t > 4.0 && t < 4.5) { c.fillStyle = '#ff6b8a'; c.font = '900 30px ' + FONT; c.textAlign = 'center'; c.fillText(_t('canvas.aid'), sx, sy - 150); }
   }
   if (blink && t < 4.4) { c.fillStyle = 'rgba(255,60,80,.9)'; c.beginPath(); c.arc(hx + 70, hy + 20, 7, 0, 7); c.fill(); }
 }
@@ -894,19 +882,25 @@ function drawWeatherAir(c) {
 }
 function updateHud() {
   const st = G.st, ratio = clamp(G.hp / G.hpMax, 0, 1);
-  { const ct = $('#comboTxt'); ct.textContent = G.combo >= 3 ? G.combo + ' 콤보' : ''; ct.style.opacity = G.combo >= 3 ? 1 : 0; }
+  { const ct = $('#comboTxt'); ct.textContent = G.combo >= 3 ? _t('hud.combo', { n: G.combo }) : ''; ct.style.opacity = G.combo >= 3 ? 1 : 0; }
   $('#hpBar').style.width = (ratio * 100) + '%'; $('#hpBar').style.background = ratio < 0.25 ? 'linear-gradient(#ff8a8a,#ff3b4e)' : 'linear-gradient(#9af0c8,#3fd19a)';
-  $('#hpTxt').textContent = `체력 ${Math.ceil(Math.max(0, G.hp))}`;
+  $('#hpTxt').textContent = _t('hud.hp', { n: Math.ceil(Math.max(0, G.hp)) });
   const mEl = $('#hAc'); if (mEl) mEl.textContent = Math.floor(G.money);
   const bEl = $('#hBag'); if (bEl) bEl.textContent = G.bag.trash.length + '/' + G.bagCap + (G.bag.lost.length ? ' 🔎' + G.bag.lost.length : '');
   $('#hSt').textContent = Object.values(G.stickers).reduce((a, b) => a + b, 0);
   const pr = clamp(G.px / st.len, 0, 1); $('#progFill').style.width = (pr * 100) + '%'; $('#progMe').style.left = `calc(14px + (100% - 28px) * ${pr})`;
-  const alt = Math.round(G.m.start + (G.m.top - G.m.start) * pr); $('#alt').textContent = `해발 ${alt}m  /  ${G.m.top}m`;
+  const alt = Math.round(G.m.start + (G.m.top - G.m.start) * pr); $('#alt').textContent = _t('hud.alt', { a: alt, top: G.m.top });
 }
 /* ===== 오토파일럿 (검증용 DBG 전용) ===== */
 function autopilot() {
   if (!G || G.phase === 'rest' || G.phase === 'sort' || G.paused) return; if (G.phase === 'fork') { jumpPress(); return; }
   if (G.phase !== 'run') return; let slide = false, jump = false, jump2 = false;
+  /* 돌담 발판: 다음 발판 앞과 발판 끝에서 뛰고, 모자라면 2단 점프 */
+  const L = G.st.ledges, on = L.find(l => G.px >= l.x - 4 && G.px <= l.x + l.w + 4 && G.z >= l.h - 14), next = L.reduce((a, l) => l.x > G.px && (!a || l.x < a.x) ? l : a, null);
+  if (next && next.x - G.px < 300) {
+    if (G.jumps === 0 && (on ? on.ci === next.ci && on.x + on.w - G.px < 22 : G.z <= 0 && next.x - G.px < 130)) jump = true;
+    if (G.jumps === 1 && G.vz < -60 && !on && G.z < next.h + 30) jump2 = true;
+  }
   const ev = G.st.events.find(e => e.id === 'helper' && e.shown && !e.done); if (ev && Math.abs(G.px - ev.npc) < 85) slide = true;
   for (const o of G.st.obs) {
     const dx = o.x - G.px; if (dx < -60 || dx > 320) continue;
@@ -917,7 +911,7 @@ function autopilot() {
     else if (o.k === 'pit') { if (dx > 0 && dx / Math.max(G.vx, 100) < 0.4 && G.jumps === 0) jump = true; }
     else if (o.k === 'rock') { if (dx > 0 && dx / Math.max(G.vx, 100) < 0.4 && G.jumps === 0) jump = true; }
   }
-  const zn = zoneAt(G.px); if (zn && zn.t === 'stones' && G.z <= 0 && G.jumps === 0) { const m = (G.px - zn.x) % (BAL.stoneGap + BAL.stoneLen); if (m >= 100 && m <= 125) jump = true; }
+  const zn = zoneAt(G.px); if (zn && zn.t === 'stones' && G.z <= 0 && G.jumps === 0) { const m = (G.px - zn.x) % (BAL.stoneGap + BAL.stoneLen); if (m >= 90 && m <= 140) jump = true; }
   if (G.z > 0 && G.jumps === 1 && !jump2 && G.vz < 0) { for (const o of G.st.obs) { if (o.k === 'big' && o.x - G.px < 120 && o.x - G.px > -60) jump2 = true; } }
   slideDown(slide); if (jump || jump2) jumpPress();
 }
@@ -979,7 +973,9 @@ addEventListener('mousemove', e => { if (e.buttons && now_() - Math.max(IN.lastP
 addEventListener('mouseup', e => inputUp('m', false), CAP);
 /* 입력 진단: 화면 아래 가운데에 "P(포인터) T(터치) M(마우스) X(취소) 점프" 누적 횟수를 작게 보여 준다. 탭할 때 이 숫자가 오르면 입력이 앱까지 도착한 것이다. */
 const inDbg = document.createElement('div'); inDbg.id = 'inDbg'; document.body.appendChild(inDbg);
-stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.8 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' 점프' + IN.jmp; });
+stepHooks.push(() => { if (!IN.dirty && inDbg.dataset.s) return; IN.dirty = false; inDbg.dataset.s = '1'; inDbg.style.display = state.screen === 'play' ? 'block' : 'none'; inDbg.textContent = 'v1.0.8 P' + IN.pd + ' T' + IN.ts + ' M' + IN.md + ' X' + IN.cn + ' J' + IN.jmp; });
 function togglePause(force) { if (!G || !['run', 'fork'].includes(G.phase) && force === undefined) { if (!G) return; } const p = force === undefined ? !G.paused : force; G.paused = p; $('#pauseOv').style.display = p ? 'flex' : 'none'; if (p) slideDown(false); sfx('click'); }
-$('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false);
+$('#btnPause').onclick = () => togglePause(); $('#pResume').onclick = () => togglePause(false); $('#pSet').onclick = () => { sfx('click'); openSettings(); };
+/* 일시정지 중 언어를 바꾸면 떠 있던 배너(이전 언어)는 지운다 */
+langHooks.push(() => { if (G) { G.bannerT = 0; $('#banner').style.display = 'none'; } });
 $('#pQuit').onclick = () => { const m = G.m; G = null; $('#pauseOv').style.display = 'none'; state.season = m.season; go('map'); };

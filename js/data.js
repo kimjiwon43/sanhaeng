@@ -1,26 +1,26 @@
 'use strict';
 /* 콘텐츠 표: 계절·산·세트 의상·장비·동물 */
 const SEASONS = {
-  spring: { id: 'spring', name: '봄', place: '벚꽃 언덕', icon: '🌸', particle: 'petal',
+  spring: { id: 'spring', icon: '🌸', particle: 'petal',
     pal: { skyTop: '#3fa9f5', skyBot: '#b5e6ff', far: '#86c9a0', near: '#5fd16a', ground: '#58d65a', groundD: '#34a34a', accent: '#ff6f9c', soft: '#ffd1dc' },
-    gimmick: '꽃샘바람이 가끔 뒤로 밀고, 해빙기 진흙이 점프를 무겁게 해요', rec: ['boots', 'poles', 'hotpack'], terr: ['thawMud'], stairT: 'woodStairs', tunnel: '무지개 터널' },
-  summer: { id: 'summer', name: '여름', place: '푸른 계곡', icon: '☀️', particle: 'rain',
+    rec: ['boots', 'poles', 'hotpack'], terr: ['thawMud'], stairT: 'woodStairs' },
+  summer: { id: 'summer', icon: '☀️', particle: 'rain',
     pal: { skyTop: '#2f9ff0', skyBot: '#b0e6ff', far: '#5aa9c8', near: '#30bf70', ground: '#45d070', groundD: '#25995a', accent: '#ffe066', soft: '#e8f7ff' },
-    gimmick: '질척 진흙·젖은 바위·징검다리, 그리고 폭염! 물병을 챙기세요', rec: ['boots', 'rain', 'snack'], terr: ['rainMud', 'wetRock', 'stones'], stairT: 'woodStairs', tunnel: '무지개 터널' },
+    rec: ['boots', 'rain', 'snack'], terr: ['rainMud', 'wetRock', 'stones'], stairT: 'woodStairs' },
   fall:   { id: 'fall', name: '가을', place: '단풍 능선', icon: '🍁', particle: 'leaf',
     pal: { skyTop: '#52b4f0', skyBot: '#ffe8b8', far: '#e0894f', near: '#f2902c', ground: '#d4d840', groundD: '#9bab2a', accent: '#e8505b', soft: '#ffd56b' },
-    gimmick: '낙엽 길은 미끄럽고, 낙엽 속 구덩이와 이른 일몰을 조심해요', rec: ['boots', 'lamp', 'snack'], terr: ['leaf'], stairT: 'stoneStairs', tunnel: '단풍 터널' },
-  winter: { id: 'winter', name: '겨울', place: '눈꽃 봉우리', icon: '❄️', particle: 'snow',
+    rec: ['boots', 'lamp', 'snack'], terr: ['leaf'], stairT: 'stoneStairs' },
+  winter: { id: 'winter', icon: '❄️', particle: 'snow',
     pal: { skyTop: '#4a8ee0', skyBot: '#d2eaff', far: '#8aaee8', near: '#c8e0fa', ground: '#f4f9ff', groundD: '#a3c4ec', accent: '#ff6a90', soft: '#ffffff' },
-    gimmick: '빙판·깊은 눈·눈보라! 상고대 가지는 숙여서 지나가요', rec: ['spikes', 'hotpack', 'lamp'], terr: ['ice', 'deepSnow'], stairT: 'stoneStairs', tunnel: '눈꽃 터널' }
+    rec: ['spikes', 'hotpack', 'lamp'], terr: ['ice', 'deepSnow'], stairT: 'stoneStairs' }
 };
 const SEASON_IDS = ['spring', 'summer', 'fall', 'winter'];
 /* 산: 이름·정상 고도·출발 고도는 기존 데이터(이름만 재사용) */
 const MTN_RAW = {
-  spring: [['bukhan', '북한산', '백운대', 836, 120], ['byeonsan', '변산반도', '관음봉', 424, 30], ['wolchul', '월출산', '천황봉', 809, 40], ['sobaek', '소백산', '비로봉', 1439, 520], ['jiri', '지리산', '천왕봉', 1915, 420]],
-  summer: [['gyeryong', '계룡산', '천황봉', 845, 100], ['juwang', '주왕산', '주봉', 720, 200], ['hallyeo', '한려해상', '금산 정상', 681, 30], ['gaya', '가야산', '상왕봉', 1430, 650], ['woraksan', '월악산', '영봉', 1097, 250]],
-  fall:   [['naejang', '내장산', '신선봉', 763, 90], ['mudeung', '무등산', '천왕봉', 1187, 330], ['songni', '속리산', '천왕봉', 1058, 300], ['chiak', '치악산', '비로봉', 1288, 350], ['seorak', '설악산', '대청봉', 1708, 800]],
-  winter: [['taebaek', '태백산', '장군봉', 1567, 900], ['gyeongju', '경주', '토함산', 745, 80], ['odae', '오대산', '비로봉', 1563, 680], ['deogyu', '덕유산', '향적봉', 1614, 700], ['halla', '한라산', '백록담', 1947, 750]]
+  spring: [['bukhan', 836, 120], ['byeonsan', 424, 30], ['wolchul', 809, 40], ['sobaek', 1439, 520], ['jiri', 1915, 420]],
+  summer: [['gyeryong', 845, 100], ['juwang', 720, 200], ['hallyeo', 681, 30], ['gaya', 1430, 650], ['woraksan', 1097, 250]],
+  fall:   [['naejang', 763, 90], ['mudeung', 1187, 330], ['songni', 1058, 300], ['chiak', 1288, 350], ['seorak', 1708, 800]],
+  winter: [['taebaek', 1567, 900], ['gyeongju', 745, 80], ['odae', 1563, 680], ['deogyu', 1614, 700], ['halla', 1947, 750]]
 };
 /* 산마다 고정 난이도 — 실제 코스 난이도(고도·등산로)를 기준으로 잡았다
    쉬움: 400~900m·완만한 둘레길 / 보통: 800~1650m·오름내내 오르고 내려가 / 어려움: 1400m 이상·장거리·필수 장비 */
@@ -31,8 +31,10 @@ const MTN_DIFF = {
   gyeongju: 'easy', odae: 'normal', taebaek: 'normal', deogyu: 'hard', halla: 'hard'
 };
 const MOUNTAINS = [];
-SEASON_IDS.forEach(s => MTN_RAW[s].forEach((r, i) => MOUNTAINS.push({ id: r[0], name: r[1], peak: r[2], top: r[3], start: r[4], season: s, lv: i + 1, idx: i, diff: MTN_DIFF[r[0]] || 'easy' })));
+SEASON_IDS.forEach(s => MTN_RAW[s].forEach((r, i) => MOUNTAINS.push({ id: r[0], top: r[1], start: r[2], season: s, lv: i + 1, idx: i, diff: MTN_DIFF[r[0]] || 'easy' })));
 const MTN = Object.fromEntries(MOUNTAINS.map(m => [m.id, m]));
+SEASON_IDS.forEach(s => { for (const k of ['name', 'place', 'gimmick', 'tunnel']) tr(SEASONS[s], k, (k === 'name' ? 'season' : k) + '.' + s); });
+MOUNTAINS.forEach(m => { tr(m, 'name', 'mtn.' + m.id); tr(m, 'peak', 'peak.' + m.id); });
 function stageLen(m, d) { return Math.round((BAL.baseLen + (m.top - m.start) * BAL.pxPerM) * DIFF[d].len); }
 function stageSpeed(m, d) { return BAL.speedByLv[m.idx] * DIFF[d].speed; }
 function stageSec(m, d) { return Math.round(stageLen(m, d) / stageSpeed(m, d)); }
@@ -73,9 +75,9 @@ const GEAR = [
 const GEARBY = Object.fromEntries(GEAR.map(g => [g.id, g]));
 /* 계절별로 만날 수 있는 동물(3종씩 12종). 처음 보는 동물을 우선해서 만난다. */
 const ANIMALS = { spring: ['hare', 'roe', 'magpie'], summer: ['tit', 'frog', 'boar'], fall: ['squirrel', 'fox', 'owl'], winter: ['goat', 'deer', 'badger'] };
-const ANIMAL_NAME = { hare: '산토끼', roe: '고라니', magpie: '까치', tit: '박새', frog: '청개구리', boar: '멧돼지', squirrel: '반달가슴곰', fox: '여우', owl: '부엉이', goat: '산양', deer: '사슴', badger: '오소리' };
-const ANIMAL_NOTE = { hare: '귀를 쫑긋! 봄 언덕을 폴짝폴짝', roe: '날카로운 송곳니 대신 순한 눈망울', magpie: '아침부터 까악까악 소식 전하는 새', tit: '작지만 노래는 크게, 숲의 가수', frog: '비 오는 날이면 더 신나요', boar: '꿀꿀! 가을 도토리를 제일 좋아해요', squirrel: '도토리 숲을 어슬렁, 가슴의 하얀 반달이 매력', fox: '꼬리 끝이 하얀 영리한 길잡이', owl: '밤의 등산로를 지키는 눈 큰 파수꾼', goat: '가파른 바위도 가볍게 오르는 산악 대장', deer: '눈 덮인 숲에서 만나는 뿔 달린 친구', badger: '줄무늬 얼굴이 매력, 겨울잠 준비 중' };
+const ANIMAL_NAME = {}, ANIMAL_NOTE = {};
 const ANIMAL_LIST = [].concat(ANIMALS.spring, ANIMALS.summer, ANIMALS.fall, ANIMALS.winter);
+ANIMAL_LIST.forEach(k => { tr(ANIMAL_NAME, k, 'animal.' + k); tr(ANIMAL_NOTE, k, 'note.' + k); });
 
 /* == map/camp (dev2) == 월드맵 좌표·구역·마을 데이터 (SCREENS 5-1, 6-1, 6-3) */
 /* 산의 실제 위치(경도, 위도). 한반도 지도에 그대로 찍는다 */

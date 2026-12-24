@@ -88,7 +88,7 @@ const Music = (() => {
   function tick() {
     if (!AC) return; if (!ensureBus()) return;
     let target = 0.6; if (typeof G !== 'undefined' && G && cur && cur.mode !== 'menu') { if (G.phase === 'rest') target = 0.2; else if (G.phase === 'summit' || G.phase === 'down' || G.phase === 'retreat') target = 0; }
-    bus.gain.setTargetAtTime(muted ? 0 : target, AC.currentTime, 0.25); schedule();
+    bus.gain.setTargetAtTime(muted || musicOff ? 0 : target, AC.currentTime, 0.25); schedule();
   }
   function forScreen(name) {
     const season = (typeof state !== 'undefined' && state.season) || 'spring';

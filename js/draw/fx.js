@@ -23,7 +23,7 @@ function drawFx(c) {
     else if (p.kind === 'conf') { c.fillStyle = p.color; c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); }
     else if (p.kind === 'text') { c.font = `900 ${p.size}px ${FONT}`; c.textAlign = 'center'; c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = PAL.line; c.strokeText(p.text, 0, 0); c.fillStyle = p.color; c.fillText(p.text, 0, 0); }
     else if (p.kind === 'ring') { c.strokeStyle = p.color; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, p.size + (1 - a) * 40, 0, 7); c.stroke(); }
-    else if (p.kind === 'sticker') { c.rotate(-p.rot + 0.1); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-52, -30, 104, 60, 16); outlineFill(c, '#fff', 4); c.font = `900 22px ${FONT}`; c.textAlign = 'center'; c.fillStyle = '#e8505b'; c.fillText('관찰!', 14, 8); drawAnimal(c, p.animal, -26, 18, 0.7, 0, {}); }
+    else if (p.kind === 'sticker') { c.rotate(-p.rot + 0.1); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-52, -30, 104, 60, 16); outlineFill(c, '#fff', 4); c.font = `900 22px ${FONT}`; c.textAlign = 'center'; c.fillStyle = '#e8505b'; fitFont(c, _t('sticker.seen'), 900, 22, 62); c.fillText(_t('sticker.seen'), 14, 8); drawAnimal(c, p.animal, -26, 18, 0.7, 0, {}); }
     c.restore();
   }
 }

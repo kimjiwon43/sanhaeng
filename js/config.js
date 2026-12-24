@@ -14,7 +14,7 @@ const BAL = {
   startFree: 1400, endFree: 900, restClear: 700, restPos: 0.5, gatePos: 0.75, gateLen: 1500,
   acornPer: 110, clearAcorns: 20, perStar: 10, shardPerStar: 2, failKeep: 0.5,
   stairMul: 1.5, stairLen: 1500, stairLenHard: 2500, stairPole: 1.2, stairStepW: 46, stairStepH: 12,
-  rollSpeed: 150, rollTrig: 900, rockWarn: 1.0, rockLead: 1.6, fallSpeed: 1500,
+  obsClear: 170, waterClear: 260, rollSpeed: 150, rollTrig: 900, rockWarn: 1.0, rockLead: 1.6, fallSpeed: 1500,
   windT: 4, windSpeed: 0.85, windJump: 0.9, windDrain: 1.2, windEvery: [9, 14], hotpackCut: 0.4,
   thawJump: 0.8, mudSpeed: 0.65, mudSpeedBoots: 0.85, wetJump: 0.8, stoneGap: 140, stoneLen: 160, stoneFall: 20, fallHp: 8, airFee: 80,
   heatT: 8, heatDrain: 1.4, heatEvery: [14, 22],
@@ -29,7 +29,7 @@ const BAL = {
   magnetBase: 34, tongsRange: 40,
   /* 수입 활동: 쓰레기 분리수거 · 분실물 사례금 */
   payCan: 15, payBottle: 25, payBag: 35, lostPay: 60,
-  litterEvery: 820, litterMax: 12, litterCapLv: 1, stationPos: 0.63, stationW: 300, lostN: 2,
+  litterEvery: 820, litterMax: 12, litterCapLv: 1, stationPos: 0.63, debutStationPos: 0.3, debutAnimalPos: 0.13, stationW: 300, lostN: 2,
   /* 배낭 종류별 쓰레기 수납 칸 (강화 1레벨당 +litterCapLv) */
   PACK_CAP: { pak_base: 16, pak_flask: 18, pak_lunch: 20, pak_azalea: 22, pak_firefly: 25, pak_sunset: 28 },
   startAcorns: 3000, startStars: 30,
@@ -48,44 +48,47 @@ const PAL = {
 /* == /art == */
 const FONT = "'Jua','BM JUA_TTF','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif";
 const DIFF = {
-  easy:   { id: 'easy',   name: '쉬움',   gap: 1.0,  speed: 1.0,  drain: 1.0,  len: 1.0,  events: 1, acorn: 1.0, stairN: 1, terrN: 1, weather: true,  roll: true,  fall: false, gate: false, star: '🌱' }, /* 쉬움: 낙석은 경보 이벤트로만, 굴러오는 돌·날씨는 상시 */
-  normal: { id: 'normal', name: '보통',   gap: 0.8,  speed: 1.08, drain: 1.15, len: 1.05, events: 2, acorn: 1.5, stairN: 2, terrN: 2, weather: true,  roll: true,  fall: true,  gate: false, star: '🌿' },
-  hard:   { id: 'hard',   name: '어려움', gap: 0.65, speed: 1.15, drain: 1.3,  len: 1.1,  events: 3, acorn: 2.0, stairN: 2, terrN: 9, weather: true,  roll: true,  fall: true,  gate: true,  star: '🌲' }
+  easy:   { id: 'easy',   gap: 1.0,  speed: 1.0,  drain: 1.0,  len: 1.0,  events: 1, acorn: 1.0, stairN: 1, terrN: 1, weather: true,  roll: true,  fall: false, gate: false, star: '🌱' }, /* 쉬움: 낙석은 경보 이벤트로만, 굴러오는 돌·날씨는 상시 */
+  normal: { id: 'normal',   gap: 0.8,  speed: 1.08, drain: 1.15, len: 1.05, events: 2, acorn: 1.5, stairN: 2, terrN: 2, weather: true,  roll: true,  fall: true,  gate: false, star: '🌿' },
+  hard:   { id: 'hard', gap: 0.65, speed: 1.15, drain: 1.3,  len: 1.1,  events: 3, acorn: 2.0, stairN: 2, terrN: 9, weather: true,  roll: true,  fall: true,  gate: true,  star: '🌲' }
 };
 /* 보너스: 모든 산을 오르면 열리는 일출·야간 산행. 단계는 최고 난이도(어려움)보다 한 칸 위 */
-DIFF.dawn  = { id: 'dawn',  name: '일출 산행', gap: 0.58, speed: 1.2,  drain: 1.35, len: 1.12, events: 3, acorn: 3.0, stairN: 2, terrN: 9, weather: true, roll: true, fall: true, gate: true, star: '🌅', bonus: true };
-DIFF.night = { id: 'night', name: '야간 산행', gap: 0.55, speed: 1.22, drain: 1.4,  len: 1.12, events: 3, acorn: 3.5, stairN: 2, terrN: 9, weather: true, roll: true, fall: true, gate: true, star: '🌙', bonus: true };
+DIFF.dawn  = { id: 'dawn',  gap: 0.58, speed: 1.2,  drain: 1.35, len: 1.12, events: 3, acorn: 3.0, stairN: 2, terrN: 9, weather: true, roll: true, fall: true, gate: true, star: '🌅', bonus: true };
+DIFF.night = { id: 'night', gap: 0.55, speed: 1.22, drain: 1.4,  len: 1.12, events: 3, acorn: 3.5, stairN: 2, terrN: 9, weather: true, roll: true, fall: true, gate: true, star: '🌙', bonus: true };
 const DIFFS = ['easy', 'normal', 'hard'];
+for (const k in DIFF) tr(DIFF[k], 'name', 'diff.' + k);
 const isHardish = d => d === 'hard' || d === 'dawn' || d === 'night';
 /* 지형 표: 속도·점프·체력·미끄럼을 데이터로 */
 const TERRAIN = {
-  dirt:       { name: '산길' },
-  woodStairs: { name: '나무 계단', drain: 1.5, stairs: 'wood' },
+  dirt:       {  },
+  woodStairs: { drain: 1.5, stairs: 'wood' },
   stoneStairs:{ name: '돌계단',   drain: 1.5, stairs: 'stone' },
-  thawMud:    { name: '해빙기 진흙', jump: 0.8, slip: true, color: '#9b7b55' },
-  rainMud:    { name: '질척 진흙',  speed: 0.65, slip: true, rain: true, color: '#8a6a4a' },
-  wetRock:    { name: '젖은 바위',  jump: 0.8, slip: true, rain: true, color: '#7f94a8' },
-  stones:     { name: '징검다리',   water: true },
-  leaf:       { name: '낙엽 미끄럼', jump: 0.8, slip: true, color: '#e8863a' },
-  ice:        { name: '빙판',     jump: 0.75, slip: true, color: '#bfe6ff' },
-  deepSnow:   { name: '깊은 눈',   speed: 0.8, jump: 0.85, color: '#ffffff' },
-  gate:       { name: '필수 구간', color: '#d9d2e6' }
+  thawMud:    { jump: 0.8, slip: true, color: '#9b7b55' },
+  rainMud:    {  speed: 0.65, slip: true, rain: true, color: '#8a6a4a' },
+  wetRock:    {  jump: 0.8, slip: true, rain: true, color: '#7f94a8' },
+  stones:     {   water: true },
+  leaf:       { jump: 0.8, slip: true, color: '#e8863a' },
+  ice:        {     jump: 0.75, slip: true, color: '#bfe6ff' },
+  deepSnow:   {   speed: 0.8, jump: 0.85, color: '#ffffff' },
+  gate:       { color: '#d9d2e6' }
 };
 const GATES = {
-  spring: { gear: 'gloves', label: '등산 장갑', icon: '🧤', where: '바위 밧줄', msg: '장갑 없이는 이 바위 밧줄을 못 잡아요… 하산합니다' },
-  summer: { gear: 'boots', label: '등산화', icon: '🥾', where: '젖은 암반', msg: '등산화가 없으면 이 젖은 암반은 못 올라가요… 하산합니다' },
-  fall:   { gear: 'lamp', label: '헤드랜턴', icon: '🔦', where: '어두운 능선', msg: '헤드랜턴이 없으면 이 어두운 능선은 못 가요… 하산합니다' },
-  winter: { gear: 'spikes', label: '아이젠', icon: '⛓️', where: '빙판 급경사', msg: '아이젠이 없으면 이 빙벽은 못 올라가요… 하산합니다' }
+  spring: { gear: 'gloves', icon: '🧤' },
+  summer: { gear: 'boots', icon: '🥾' },
+  fall:   { gear: 'lamp', icon: '🔦' },
+  winter: { gear: 'spikes', icon: '⛓️' }
 };
+for (const k in TERRAIN) tr(TERRAIN[k], 'name', 'terr.' + k);
+for (const k in GATES) for (const p of ['label', 'where', 'msg']) tr(GATES[k], p, 'gate.' + p + '.' + k);
 const EVENTS = {
-  fork:   { name: '갈림길', icon: '🔀', when: () => true },
-  shower: { name: '갑작스런 소나기', icon: '🌧️', when: (s) => s !== 'winter' },
-  helper: { name: '다친 등산객 돕기', icon: '🩹', when: () => true },
-  spring: { name: '약수터', icon: '💧', when: () => true },
-  trash:  { name: '쓰레기 줍기', icon: '🗑️', when: () => false }, /* 쓰레기는 이제 길에 흩어져 있다(상시) */
-  alarm:  { name: '낙석 경보', icon: '🚨', when: (s, d) => d === 'hard' || s === 'spring' },
-  tunnel: { name: '보너스 터널', icon: '🌈', when: () => true },
-  animal: { name: '동물 만남', icon: '🐾', when: () => true }
+  fork:   { icon: '🔀', when: () => true },
+  shower: { icon: '🌧️', when: (s) => s !== 'winter' },
+  helper: { icon: '🩹', when: () => true },
+  spring: { icon: '💧', when: () => true },
+  trash:  { icon: '🗑️', when: () => false }, /* 쓰레기는 이제 길에 흩어져 있다(상시) */
+  alarm:  { icon: '🚨', when: (s, d) => d === 'hard' || s === 'spring' },
+  tunnel: { icon: '🌈', when: () => true },
+  animal: { icon: '🐾', when: () => true }
 };
 
 /* == ui (dev1) == 공통 UI·전환·타이틀 수치와 색. CSS 쪽 짝은 css/base.css :root 변수 */
@@ -99,7 +102,8 @@ const ui = {
 };
 const BASE_ITEMS = { hat: 'hat_base', top: 'top_base', bottom: 'bot_base', shoes: 'sho_base', pack: 'pak_base' };
 const SLOT_IDS = ['hat', 'top', 'bottom', 'shoes', 'pack', 'tool'];
-const SLOT_NAME = { hat: '모자', top: '상의', bottom: '하의', shoes: '신발', pack: '배낭', tool: '도구' };
+const SLOT_NAME = {};
+SLOT_IDS.forEach(s => tr(SLOT_NAME, s, 'slot.' + s));
 /* 아이템 id 접두사 → 부위. 접두사만으로 부위를 알 수 있다(PITCH 5-2) */
 const SLOT_PREFIX = { hat: 'hat', top: 'top', bot: 'bottom', sho: 'shoes', pak: 'pack', tol: 'tool' };
 /* v1 → v2 이전 대응표(PITCH 5-2 하단) */

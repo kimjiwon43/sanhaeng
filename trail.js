@@ -6,6 +6,8 @@
   #inDbg,#buildTag,#hint,#tut{display:none!important}
   #resInfo{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
   #resBtns .btn{font-size:22px;min-width:0}
+  html[lang=en] #resBtns .btn{font-size:20px}
+  html[lang=en] #journal section{font-size:20px}
   #trailBtn{position:absolute;bottom:calc(15px + var(--sab));right:calc(18px + var(--sar));font-size:21px;min-height:54px;background:linear-gradient(#297d65,#125443);color:white;border:3px solid #fff5ce;box-shadow:0 5px #123e39;text-shadow:none;-webkit-text-stroke:0}
   #journal::before{content:"";position:absolute;inset:-500px;z-index:-1}
   #journal{margin:auto;position:absolute;inset:0;width:660px;height:max-content;background:#fff8e5;color:#213e38;border:5px solid #25493e;border-radius:32px;box-shadow:0 10px 0 #132e29,0 0 0 1400px #132a32a8;z-index:80;text-align:center;padding:20px 36px 22px;pointer-events:auto}
@@ -22,9 +24,9 @@
   `;
   document.head.append(css);
   const map = Screens.get('worldmap');
-  const btn = el('button','btn','산행 수첩');
+  const btn = el('button','btn');
   btn.id='trailBtn'; map.root.append(btn);
-  const goals=['도토리 15개 줍기','분리수거 1개 성공','정상에 도착하기'];
+  const goals=['trail.goal0','trail.goal1','trail.goal2'];
   const rewards=[15,20,30];
   function daily(save, now=new Date()){
     const day=[now.getFullYear(),now.getMonth()+1,now.getDate()].join('-');
@@ -32,7 +34,8 @@
     return save.trail;
   }
   function count(){return MOUNTAINS.filter(m=>stars(m.id,m.diff)>0).length}
-  function refresh(){btn.textContent='산행 수첩  '+daily(state.save).done.length+' / 3'}
+  function refresh(){btn.textContent=_t('trail.book')+'  '+daily(state.save).done.length+' / 3'}
+  langHooks.push(refresh);
   const enter=map.enter;
   map.enter=function(life){enter.call(this,life);refresh();life.on(window,'focus',refresh)};
   let guideSeen=false;
@@ -41,14 +44,11 @@
     document.getElementById('journal')?.remove();
     const panel=el('div');panel.id='journal';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
     const done=daily(state.save).done;
-    panel.innerHTML=help?`<h2>산길에서 이렇게 움직여요</h2><p>${KEYS?'키보드 두 개면 충분해요':'가로로 들고 두 손으로 달려 보세요'}</p>
-      <section>${KEYS?'Space 또는 ↑':'왼쪽 탭'} <b>점프 · 두 번 누르면 2단 점프</b></section>
-      <section>${KEYS?'↓ 누르고 있기':'오른쪽 길게 누르기'} <b>슬라이드</b></section>
-      <section>${KEYS?'갈림길에서 ↑ 또는 ↓':'갈림길에서 위아래로 쓸기'} <b>경로 선택</b></section>`:
-      `<h2>오늘의 산행</h2><p>정복한 산 ${count()} / ${MOUNTAINS.length}　·　매일 자정에 도전 갱신</p>`+
-      goals.map((g,i)=>`<section class="${done.includes(i)?'done':''}">${g}<b>${done.includes(i)?'✓ 지급 완료':'+'+rewards[i]+' 도토리'}</b></section>`).join('')+
-      '<p>한 판 안에 달성하면 결과 화면에서 자동 지급돼요.</p>';
-    const foot=el('footer'), flip=el('button','btn mint',help?'오늘의 산행':'조작법'),close=el('button','btn sun','지도로');
+    panel.innerHTML=help?helpHtml():
+      `<h2>${_t('trail.today')}</h2><p>${_t('trail.stat',{n:count(),all:MOUNTAINS.length})}</p>`+
+      goals.map((g,i)=>`<section class="${done.includes(i)?'done':''}">${_t(g)}<b>${done.includes(i)?_t('trail.paid'):_t('trail.reward',{n:rewards[i]})}</b></section>`).join('')+
+      `<p>${_t('trail.auto')}</p>`;
+    const foot=el('footer'), flip=el('button','btn mint',_t(help?'trail.today':'trail.controls')),close=el('button','btn sun',_t('trail.toMap'));
     flip.onclick=()=>book(!help);close.onclick=()=>{panel.remove();btn.focus()};
     foot.append(flip,close);panel.append(foot);map.root.append(panel);close.focus();
     panel.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close.click()}};
@@ -59,17 +59,17 @@
   map.enter=function(life){originalEnter.call(this,life);if(!guideSeen&&!NOSAVE){guideSeen=true;book(true);try{localStorage.setItem('trailGuide1','1')}catch{}}};
   const leave=map.exit;
   map.exit=function(){document.getElementById('journal')?.remove();leave?.call(this)};
-  tutorialTick=()=>{};
   const counter=el('div');
   counter.style.cssText='position:absolute;left:calc(18px + var(--sal));top:calc(148px + var(--sat));font-size:18px;border-radius:18px;padding:5px 13px;color:white;background:#173c35d9;pointer-events:none';
   Screens.get('play').root.append(counter);
+  langHooks.push(()=>{const n=(typeof G!=='undefined'&&G&&G.nuts)||0;counter.textContent=n>=15?_t('trail.counterDone'):_t('trail.counter',{n})});
   let lastRun;
   stepHooks.push(()=>{
     if(!G)return;
-    if(G!==lastRun){lastRun=G;counter.hidden=daily(state.save).done.includes(0);counter.textContent='도토리  0 / 15'}
+    if(G!==lastRun){lastRun=G;counter.hidden=daily(state.save).done.includes(0);counter.textContent=_t('trail.counter',{n:0})}
   });
   const pickup=collect;
-  collect=function(p){if(p.k==='acorn'&&!p.got){G.nuts=(G.nuts||0)+1;if(G.nuts<=15)counter.textContent=G.nuts===15?'✓ 도토리 15개':('도토리  '+G.nuts+' / 15')}pickup(p)};
+  collect=function(p){if(p.k==='acorn'&&!p.got){G.nuts=(G.nuts||0)+1;if(G.nuts<=15)counter.textContent=G.nuts===15?_t('trail.counterDone'):_t('trail.counter',{n:G.nuts})}pickup(p)};
   const finish=finishPlay;
   finishPlay=function(kind){
     if(!G)return;
@@ -78,12 +78,13 @@
     met.forEach((ok,i)=>{if(ok&&!d.done.includes(i)){d.done.push(i);bonus+=rewards[i]}});
     state.save.acorns+=bonus;
     finish(kind);
-    RESULT.trailNote='오늘의 산행 '+d.done.length+'/3'+(bonus?' · 추가 보상 +'+bonus+' 도토리':' · '+(goals[met.findIndex((_,i)=>!d.done.includes(i))]||'모두 완료!'));
+    const n=d.done.length, todo=goals.find((_,i)=>!d.done.includes(i));
+    RESULT.trailNote=()=>_t('trail.note',{n})+(bonus?_t('trail.bonus',{n:bonus}):' · '+_t(todo||'trail.all'));
     if(state.screen==="result")showNote();
   };
   const result=renderResult;
   renderResult=function(life){result(life);showNote()};
-  function showNote(){if(RESULT.trailNote&&!$('#trailNote')){const note=el('div');note.id='trailNote';note.textContent=RESULT.trailNote;$('#resInfo').prepend(note)}$('#resInfo').scrollTop=0};
+  function showNote(){if(RESULT.trailNote&&!$('#trailNote')){const note=el('div');note.id='trailNote';note.textContent=RESULT.trailNote();$('#resInfo').prepend(note)}fitResult()};
   /* 미리 그린 계절광과 원경의 빛 입자 */
   const backdrop=drawBackdrop, light=new Map();
   drawBackdrop=function(c,S,x,y,t){

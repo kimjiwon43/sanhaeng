@@ -42,14 +42,14 @@ Screens.register('gear', {
 #scr-gear .card .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
 </style>
 <div class="gTop">
-  <button class="btn paper sm" id="gBack">← 뒤로</button>
-  <div class="gTitle ot m">장비</div><div class="grow"></div>
+  <button class="btn paper sm" id="gBack" data-i18n="gear.back"></button>
+  <div class="gTitle ot m" data-i18n="gear.title"></div><div class="grow"></div>
   <span class="pill" id="gAcorn">🌰 <b>0</b></span><span class="pill" id="gShard">⭐ <b>0</b></span>
 </div>
 <div id="gSlots"></div>
 <div class="stat" id="gStat"></div>
 <div class="panel">
-  <div class="tabs"><button class="tab" data-t="own">내 장비</button><button class="tab" data-t="shop">상점</button></div>
+  <div class="tabs"><button class="tab" data-t="own" data-i18n="gear.own"></button><button class="tab" data-t="shop" data-i18n="gear.shop"></button></div>
   <div class="chips" id="gChips"></div>
   <div class="grid" id="gGrid"></div>
 </div>
@@ -96,17 +96,17 @@ function gearRender() {
     sl.appendChild(d);
   });
   /* 능력치 요약 */
-  const st = Gear.calcStats(sv.equip, sv.items, undefined), lines = [`최대 체력 <b>${Math.round(st.hpMax)}</b>` + (st.drainCut ? ` · 체력 소모 −${Math.round(st.drainCut * 100)}%` : '')];
-  const tags = st.tags.map(t => TAG_NAME[t] || t); lines.push('필수 장비: ' + (tags.length ? tags.join(' · ') : '없음 (어려움 산 전에 챙기세요)'));
+  const st = Gear.calcStats(sv.equip, sv.items, undefined), lines = [_t('gear.hp', { n: Math.round(st.hpMax) }) + (st.drainCut ? _t('gear.drain', { n: Math.round(st.drainCut * 100) }) : '')];
+  const tags = st.tags.map(g => TAG_NAME[g] || g); lines.push(_t('gear.req', { list: tags.length ? tags.join(' · ') : _t('gear.reqNone') }));
   root.querySelector('#gStat').innerHTML = lines.join('<br>');
   /* 칩 */
   const chips = root.querySelector('#gChips'); chips.innerHTML = '';
-  [['all', '전체'], ...SLOT_IDS.map(s => [s, SLOT_NAME[s]])].forEach(([k, n]) => { const b = el('button', 'chip' + (GR.filter === k ? ' on' : ''), n); b.onclick = () => { sfx('click'); GR.filter = k; gearRender(); }; chips.appendChild(b); });
+  [['all', _t('gear.all')], ...SLOT_IDS.map(s => [s, SLOT_NAME[s]])].forEach(([k, n]) => { const b = el('button', 'chip' + (GR.filter === k ? ' on' : ''), n); b.onclick = () => { sfx('click'); GR.filter = k; gearRender(); }; chips.appendChild(b); });
   /* 목록 */
   const grid = root.querySelector('#gGrid'); grid.innerHTML = '';
   let ids = ITEM_LIST.filter(it => GR.filter === 'all' || it.slot === GR.filter).map(it => it.id);
   ids = GR.tab === 'own' ? Gear.sortOwned(ids.filter(id => sv.items[id]), sv.equip) : ids.filter(id => !ITEMS[id].base && !sv.items[id]).sort((a, b) => GRADES[ITEMS[a].grade].rank - GRADES[ITEMS[b].grade].rank);
-  if (!ids.length) grid.appendChild(el('div', 'none', GR.tab === 'own' ? '아직 이 칸의 장비가 없어요. 상점에서 골라 보세요!' : '이 칸의 상품을 모두 샀어요!'));
+  if (!ids.length) grid.appendChild(el('div', 'none', _t(GR.tab === 'own' ? 'gear.emptySlot' : 'gear.soldOut')));
   ids.forEach(id => {
     const it = ITEMS[id], g = GRADES[it.grade], eqd = sv.equip[it.slot] === id, d = el('div', 'cell');
     d.style.borderColor = g.color; d.style.background = g.inner; d.appendChild(gearIcon(id, 36));
@@ -122,32 +122,32 @@ function gearPop(id) {
   const p = $('#gPop'); p.innerHTML = ''; p.classList.add('on');
   const card = el('div', 'card'), hd = el('div', 'hd'), big = el('div', 'big'), tx = el('div');
   big.style.borderColor = g.color; big.style.background = g.inner; big.appendChild(gearIcon(id, 39));
-  tx.innerHTML = `<h3>${it.name}</h3><div class="sub">${g.name} · ${SLOT_NAME[it.slot]}${it.season ? ' · ' + SEASONS[it.season].name + ' 전용' : ''}${owned ? ` · Lv ${lv}/${it.maxLv}` : ''}</div>`;
+  tx.innerHTML = `<h3>${it.name}</h3><div class="sub">${g.name} · ${SLOT_NAME[it.slot]}${it.season ? _t('gear.season', { s: SEASONS[it.season].name }) : ''}${owned ? ` · Lv ${lv}/${it.maxLv}` : ''}</div>`;
   hd.append(big, tx); card.appendChild(hd);
   const fx = el('div', 'fx'), lines = Gear.effectLines(id, owned ? lv : 1);
-  fx.innerHTML = lines.length ? lines.map(l => `${l.label} <b>${l.cur}</b>${owned && l.next && l.changes ? ` → ${l.next}` : ''}`).join('<br>') : '능력은 없지만 기본 장비예요.';
-  if (it.tags.length) fx.innerHTML += `<br>🔑 필수 장비: ${it.tags.map(t => TAG_NAME[t] || t).join(' · ')}`;
+  fx.innerHTML = lines.length ? lines.map(l => `${l.label} <b>${l.cur}</b>${owned && l.next && l.changes ? ` → ${l.next}` : ''}`).join('<br>') : _t('gear.noFx');
+  if (it.tags.length) fx.innerHTML += '<br>' + _t('gear.key', { list: it.tags.map(g => TAG_NAME[g] || g).join(' · ') });
   card.appendChild(fx);
   const bt = el('div', 'btns'), redo = () => { persist(); gearRender(); gearPop(id); };
-  const close = el('button', 'btn paper sm', '닫기'); close.onclick = () => { sfx('click'); gearClosePop(); }; bt.appendChild(close);
+  const close = el('button', 'btn paper sm', _t('gear.close')); close.onclick = () => { sfx('click'); gearClosePop(); }; bt.appendChild(close);
   if (owned) {
     if (eqd && it.slot !== 'tool' && it.base) { /* 기본 장비를 입은 채로는 벗을 수 없다 */ }
     else {
-      const e = el('button', 'btn mint sm', eqd ? '해제' : '장착');
+      const e = el('button', 'btn mint sm', _t(eqd ? 'gear.unequip' : 'gear.equip'));
       e.onclick = () => { sfx('click'); if (eqd) Gear.unequipSlot(sv, it.slot); else { Gear.equipItem(sv, id); GR.flash = 0.6; } redo(); };
       bt.appendChild(e);
     }
     const cost = Gear.upgradeCost(id, lv);
     if (cost !== null) {
-      const u = el('button', 'btn sun sm', `강화 🌰${cost}`);
-      u.onclick = () => { const r = Gear.upgradeItem(sv, id); if (!r.ok) { sfx('nope'); toast(`도토리가 ${r.lack}개 모자라요`); return; } sfx('coin'); toast(`Lv ${r.lv} 강화 성공!`); redo(); };
+      const u = el('button', 'btn sun sm', _t('gear.upgrade', { n: cost }));
+      u.onclick = () => { const r = Gear.upgradeItem(sv, id); if (!r.ok) { sfx('nope'); toast(_t('cur.acorn', { n: r.lack })); return; } sfx('coin'); toast(_t('gear.upgraded', { n: r.lv })); redo(); };
       bt.appendChild(u);
-    } else if (!it.base) bt.appendChild(el('span', 'sub', '최대 레벨'));
+    } else if (!it.base) bt.appendChild(el('span', 'sub', _t('gear.max')));
   } else {
-    const cur = it.price.acorn ? 'acorn' : 'shard', b = el('button', 'btn sun sm', `구매 ${cur === 'acorn' ? '🌰' : '⭐'}${it.price[cur]}`);
+    const cur = it.price.acorn ? 'acorn' : 'shard', b = el('button', 'btn sun sm', _t('gear.buy', { c: cur === 'acorn' ? '🌰' : '⭐', n: it.price[cur] }));
     b.onclick = () => {
-      const r = Gear.buyItem(sv, id, cur); if (!r.ok) { sfx('nope'); toast(`${CUR_NAME[cur]}가 ${r.lack}개 모자라요`); return; }
-      sfx('coin'); Gear.equipItem(sv, id); GR.flash = 0.8; toast(`${it.name} 장착!`); GR.tab = 'own'; persist(); gearRender(); gearPop(id);
+      const r = Gear.buyItem(sv, id, cur); if (!r.ok) { sfx('nope'); toast(_t('cur.' + cur, { n: r.lack })); return; }
+      sfx('coin'); Gear.equipItem(sv, id); GR.flash = 0.8; toast(_t('gear.bought', { name: it.name })); GR.tab = 'own'; persist(); gearRender(); gearPop(id);
     };
     bt.appendChild(b);
   }

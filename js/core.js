@@ -108,6 +108,8 @@ const heroEquip = () => Object.assign({}, state.save.equip);
 /* ===== 오디오 (WebAudio 합성) ===== */
 let AC = null, muted = false;
 try { muted = localStorage.getItem('sanhaeng_app_mute') === '1'; } catch (e) { }
+let musicOff = false;
+try { musicOff = localStorage.getItem('sanhaeng_app_music') === '0'; } catch (e) { }
 function audioWake() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); }
 function tone(f, d, type = 'sine', v = 0.12, slide = 0, delay = 0) {
   if (!AC || muted) return; const t0 = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
@@ -148,6 +150,8 @@ let W = BAL.W, OX = 0, CAMLEAD = BAL.camLead; const H = BAL.H; /* 논리 높이 
 /* safe-area 논리 좌표: L/R/C/T/B 는 safe 경계(배경은 무시, 버튼·글자·HUD 는 이 안). 전역 T 는 게임 시계라 SAF 로 묶는다 */
 const SAF = { L: 0, R: 960, C: 480, T: 0, B: 540, l: 0, r: 0, t: 0, b: 0 };
 const fitHooks = [], stepHooks = [], screenHooks = [];
+/* 캔버스 글자: 긴 언어는 폭에 맞게 크기를 줄인다 */
+function fitFont(c, text, weight, size, maxW) { c.font = `${weight} ${size}px ${FONT}`; const w = c.measureText(text).width; if (w > maxW) c.font = `${weight} ${Math.floor(size * maxW / w)}px ${FONT}`; }
 function outlineFill(c, fill, lw) { c.fillStyle = fill; c.fill(); c.lineWidth = lw || 4; c.strokeStyle = PAL.line; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
 
 /* ===== 화면 레지스트리 (G-03) =====
@@ -258,6 +262,7 @@ addEventListener('keydown', e => {
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code) && state.screen === 'play') e.preventDefault(); return; }
   if (state.busy) { e.preventDefault(); return; }
   if (typeof Pop !== 'undefined' && Pop.top()) { if (e.code === 'Escape') { e.preventDefault(); Pop.top().close(); } return; }
+  if (document.getElementById('settingsOv')) { if (e.code === 'Escape') { e.preventDefault(); closeSettings(); } return; }
   if (state.screen === 'play' && G) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); jumpPress(); }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); slideDown(true); }
@@ -266,6 +271,7 @@ addEventListener('keydown', e => {
   }
   const scr = Screens.get(state.screen); if (!scr) return;
   if (e.code === 'Escape') { e.preventDefault(); if (scr.back) scr.back(); else if (typeof Nav !== 'undefined') Nav.back(); }
+  else if (scr.key && scr.key(e)) e.preventDefault();
   else if ((e.code === 'Enter' || e.code === 'Space') && scr.primary && !(document.activeElement && /^(BUTTON|A|INPUT)$/.test(document.activeElement.tagName))) { e.preventDefault(); scr.primary(); }
 });
 addEventListener('keyup', e => { if (e.code === 'ArrowDown' || e.code === 'KeyS') slideDown(false); });

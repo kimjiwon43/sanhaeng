@@ -4,9 +4,12 @@
 #resStars span{display:inline-block;opacity:0;transform:scale(0)}
 #resStars span.in{animation:starin .5s forwards}
 @keyframes starin{0%{opacity:0;transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4) rotate(10deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
-#resInfo{position:absolute;left:calc(480px + var(--ox));top:168px;width:460px;height:250px;padding:12px 18px;font-size:20px;line-height:1.5;overflow:hidden}
+#resInfo{position:absolute;left:calc(480px + var(--ox));top:164px;width:460px;height:276px;padding:9px 16px;font-size:18px;line-height:1.42;overflow:hidden}
+#resInfo .row span{white-space:nowrap}
+#resInfo #trailNote{font-size:17px;margin:0 0 2px;padding:2px 9px}
+html[lang=en] #resTitle{font-size:44px;top:calc(22px + var(--sat) * .3)}
 #resInfo .row{display:flex;justify-content:space-between}
-#resInfo .tag{display:inline-block;background:var(--cream);border:2px solid var(--ink);border-radius:14px;padding:0 10px;margin:2px 3px 0 0;font-size:17px}
+#resInfo .tag{display:inline-block;background:var(--cream);border:2px solid var(--ink);border-radius:14px;padding:0 9px;margin:2px 3px 0 0;font-size:15px;line-height:1.35}
 #resBtns{position:absolute;left:calc(480px + var(--ox));bottom:calc(24px + var(--sab));width:460px;display:flex;gap:14px}
 #resBtns .btn{flex:1;font-size:28px;padding:0 6px}
 

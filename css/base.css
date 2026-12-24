@@ -29,6 +29,7 @@ button{font-family:inherit}
 .btn.paper{--c1:#fff;--c2:#efe6d2;color:var(--ink);-webkit-text-stroke:0;text-shadow:none}
 .btn.xl{min-height:88px;border-radius:44px;font-size:36px}
 .btn.sm{min-height:40px;min-width:40px;padding:0 16px;border-width:3px;border-radius:22px;font-size:20px;-webkit-text-stroke:3px var(--ink);box-shadow:0 5px 0 var(--ink),0 8px 8px #4a2c1a38,inset 0 -4px 0 #4a2c1a24,inset 0 3px 0 #ffffff8c}
+.btn.paper.sm{-webkit-text-stroke:0}
 .btn.sm::before{content:'';position:absolute;left:-4px;right:-4px;top:-4px;bottom:-12px}
 .btn.off{filter:grayscale(.8) brightness(.95);opacity:.55;cursor:default}
 .btn[disabled]{opacity:.55}
@@ -81,6 +82,18 @@ button{font-family:inherit}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes wob{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(-3deg) scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.pop,.pop-ov{animation-duration:.01s}}
+
+/* 설정 */
+#wmBar{position:absolute;left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));display:flex;gap:12px}
+#wmBar .btn{font-size:21px;min-height:52px}
+#settingsOv{position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#132a32b0;pointer-events:auto}
+#settingsOv .setCard{width:600px;background:#fff8e5;color:#213e38;border:5px solid #25493e;border-radius:30px;box-shadow:0 8px 0 #132e29;padding:16px 30px 24px;text-align:center}
+#settingsOv h2{margin:0 0 10px;font-size:30px}
+#settingsOv p{margin:0 0 12px;font-size:19px}
+#settingsOv section{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:21px;background:#f1e7cc;border-radius:14px;padding:10px 16px;margin:8px 0;min-height:66px}
+#settingsOv section>div{display:flex;gap:10px}
+#settingsOv section .btn{min-width:104px}
+#settingsOv footer{display:flex;justify-content:center;gap:18px;margin-top:16px}
 
 #rotateHint{display:none;position:fixed;inset:0;z-index:99999;background:#bfe6f5;color:#35305a;align-items:center;justify-content:center;flex-direction:column;text-align:center;font-size:26px}
 #rotateHint div{font-size:80px}

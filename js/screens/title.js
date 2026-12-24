@@ -9,14 +9,16 @@ Screens.register('title', {
 #scr-title #ttlSub{font-size:26px;font-weight:800;color:#4a3b47;background:rgba(255,255,255,.88);padding:9px 24px;border-radius:999px;box-shadow:0 4px 0 rgba(74,59,71,.25)}
 #scr-title #ttlStart{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);font-size:30px;font-weight:900;padding:18px 52px}
 #scr-title #ttlBarWrap{width:280px;height:18px;border-radius:9px;background:rgba(255,255,255,.55);border:3px solid #4a3b47;overflow:hidden;margin-top:6px}
+#scr-title #ttlEn{position:absolute;display:none;transform:translate(-50%,-50%);white-space:nowrap;font-size:22px;font-weight:900;color:#4a2c1a;background:#fff8e5;border:3px solid #4a2c1a;border-radius:999px;padding:7px 22px 8px;box-shadow:0 4px 0 rgba(74,44,26,.3);pointer-events:none}
 #scr-title #ttlBar{width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffd23f,#ff9d5c);transition:width .12s linear}
 </style>
 <div id="ttlWrap"><div id="ttlBarWrap"><div id="ttlBar"></div></div></div>
-<button id="ttlStart" class="btn sun" disabled style="opacity:.55">불러오는 중…</button>`,
+<div id="ttlEn" data-i18n="title.sub"></div>
+<button id="ttlStart" class="btn sun" disabled style="opacity:.55" data-i18n="title.loading"></button>`,
   loadStart: 0,
   enter(life) {
     const b = $('#ttlStart'), bar = $('#ttlBar');
-    const arrive = () => { b.disabled = false; b.style.opacity = '1'; b.textContent = '시작하기'; if (bar) bar.style.width = '100%'; };
+    const arrive = () => { b.disabled = false; b.style.opacity = '1'; b.dataset.i18n = 'title.start'; b.textContent = _t('title.start'); if (bar) bar.style.width = '100%'; };
     const toMap = () => { audioWake(); sfx('click'); go('worldmap'); };
     if (b) b.onclick = () => { if (!b.disabled) toMap(); };
     life.on(window, 'keydown', e => {
@@ -34,6 +36,9 @@ Screens.register('title', {
   },
   primary() { if (!$('#ttlStart').disabled) go('worldmap'); },
   draw(c) {
-    if (!ArtImg.cover(c, 'assets/art/title.jpg', W, H, { cropB: 0.04, fy: 0.3 })) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); }
+    const sub = $('#ttlEn');
+    if (!ArtImg.cover(c, 'assets/art/title.jpg', W, H, { cropB: 0.04, fy: 0.3 })) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); sub.style.display = 'none'; return; }
+    /* 영어: 그림 속 한글 부제 자리에 영어 이름표를 얹는다 */
+    const [x, y] = ArtImg.map(0.5, 0.577); sub.style.display = LANG === 'en' ? 'block' : 'none'; sub.style.left = x + 'px'; sub.style.top = y + 'px';
   }
 });
