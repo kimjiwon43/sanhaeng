@@ -18,6 +18,7 @@ public final class GameActivity extends ComponentActivity {
     private byte[] pending;
     private Shop shop;
     private AdBreak ads;
+    private Metrics metrics;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -69,6 +70,10 @@ public final class GameActivity extends ComponentActivity {
             if (game != null) game.evaluateJavascript("typeof AdMob!=='undefined' && AdMob.answer('" + kind + "','" + result + "')", null);
         });
         game.addJavascriptInterface(ads, "SanhaengAdMob");
+        metrics = new Metrics(this, (id, status) -> runOnUiThread(() -> {
+            if (game != null) game.evaluateJavascript("typeof Metrics!=='undefined' && Metrics.answer(" + id + "," + status + ")", null);
+        }));
+        game.addJavascriptInterface(metrics, "SanhaengMetrics");
         game.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
@@ -86,7 +91,7 @@ public final class GameActivity extends ComponentActivity {
         super.onPause();
     }
     @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(shop!=null)shop.check();if(ads!=null)ads.check();}
-    @Override protected void onDestroy(){if(shop!=null)shop.close();if(ads!=null)ads.close();if(game!=null)game.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){if(shop!=null)shop.close();if(ads!=null)ads.close();if(metrics!=null)metrics.close();if(game!=null)game.destroy();super.onDestroy();}
 
     private void exportPhoto(String url){
         if (pending!=null || url.length()>8000000 || !url.startsWith("data:image/")) return;

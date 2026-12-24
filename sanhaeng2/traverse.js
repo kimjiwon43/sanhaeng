@@ -59,6 +59,7 @@ const Traverse=(()=>{
  const card=(s,id,flag=false)=>btn(s,id,flag);
  function message(s,sec=.85){banner=s;until=now+sec}
  function screen(name){
+   if(name==='rangePass'&&mode!=='rangePass')Metrics.log('pass_view',{from:mode});
    mode=name;ui.dataset.mode=name;aim=queue=input=null;fly=null;
    const d=profile();
    if(name==='rangeHub'){
@@ -112,7 +113,7 @@ const Traverse=(()=>{
  function start(r){
    const d=profile();if(d.trips[k]||r>count(k)&&!Pass.reviewing||r<0||r>=10)return;
    if(Pass.locked(r)){screen('rangePass');return}
-   d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();resume()
+   d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();Metrics.range('start',d.trips[k]);resume()
  }
  function resume(){
    Ads.clear();
@@ -141,7 +142,7 @@ const Traverse=(()=>{
      const a=g.a,show=()=>{if(g.a===a&&mode==='rangeWin')screen('rangeWin')};
      Ads.watch(show,()=>{save.nuts+=a.gain;a.gain=0;store();ping(88,.2);ping(95,.2,.04,.06);show()})
    }
-   else if(id==='rangeErase'&&mode==='rangeDiscard'){delete profile().trips[k];store();screen('rangeList')}
+   else if(id==='rangeErase'&&mode==='rangeDiscard'){Metrics.range('quit',profile().trips[k],{ledge:profile().trips[k].i});delete profile().trips[k];store();screen('rangeList')}
    else if(id==='rangePause')pause();
    else if(id==='rangeSound'){save.sound=!save.sound;store();screen('rangePause')}
    else if(id==='rangeEnd'&&total()===50)screen('rangeEnd');
@@ -179,9 +180,11 @@ store();resume()
    if(!event)return;
    if(event==='nut'){save.nuts++;ping(88,.2);ping(95,.2,.04,.06);RangeFx.pop(T('도토리','Acorn','橡果')+' +1',g.from,world(a.i)-70,'#ffd98a',15);store();return}
    if(event==='retry'){input=null;restAt=now;if(a.i!==step0){screen('rangePlay');RangeFx.reset();store()}return}
+   if(event==='return'||event==='spent')Metrics.range('out',a,{ledge:step0,ad:event==='spent'});
    if(event==='return')return rest();
    if(event==='spent'){Ads.clear();ping(53,.4);RangeFx.reset();store();screen('rangeSpent');return}
    if(g.state==='fall'){
+     Metrics.range('fall',a,{ledge:a.i,why:g.reason||event,rope:a.ropes<ropes});
      RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울!','Pinecone!','松果！'):event==='dark'?T('해가 졌어요 · ♥ −1','Night fell · ♥ −1','天黑了 · ♥ −1'):event==='fake'?T('가짜 발판!','False ledge!','假踏板！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
    }
   
@@ -222,7 +225,7 @@ store();resume()
      const lv=Outfit.level();
      d.best[id]={...(a.edition>=53||old?.rank!=null?{rank:Math.max(a.edition>=53?rank(a):0,old?.rank??0)}:{}),seals:Math.max(a.seals||0,old?.seals||0),medal:!!old?.medal||medal(a),score:Math.max(old?.score||0,a.score),time:Math.min(old?.time??Infinity,a.time)};
      a.levelUp=Outfit.level()>lv;
-     Ads.clear();Ads.won();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0);
+     Metrics.range('win',a,{secs:Math.round(a.time),falls:a.falls,rank:rank(a),again:!stamp});Ads.clear();Ads.won();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0);
      delete d.trips[k];screen('rangeWin');ping(94,.5,.05,.2)
    }
    store()

@@ -380,7 +380,7 @@ function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=f
  if(daily)run.tough=2;
  if(Hazard.on&&(run.first||run.ridge&&!sky&&leg==null))run.long=run.first?36:54;
  run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(Hazard.on)run.walk=true;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;if(Hazard.on&&run.tough!=null&&!run.first&&!daily)run.heat=Math.min(3,Math.max(heat(course(run)),Tour.lap()));Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope=run.heat?Math.max(0,run.rope-(run.heat>1?1:0)):run.rope+Hazard.lost(run);
- run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''))
+ run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);Kit.prepare();if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;generate(1,12);RangeFx.reset();screens('play');RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''));Metrics.hike('start',run)
 }
 // Later peaks ask for more: narrower ledges, more of them moving, less time on the crumbling ones.
 const climbs={width:[1,.86,.77,.7,.65],sway:.09,hurry:.22,ropes:5,cap:2,every:9,narrow:[.85,.72,.66,.66,.62]};
@@ -622,10 +622,10 @@ function finish(win){
  }
  if(a.plan&&!a.day&&!a.first&&!a.steep){const r=save.reach??={},k=course(a);a.reach=r[k]||0;r[k]=Math.max(a.reach,win?topStep(a):a.i)}
  if(a.plan&&!a.day&&!a.first){const l=save.losses??={};l[course(a)]=win?0:Math.min(3,(l[course(a)]||0)+1)}
- Quests.finish(a,win);Village.finish(a,win);store();screens(win?'win':'lost')
+ Quests.finish(a,win);Village.finish(a,win);store();Metrics.hike(win?'win':'lost',a);screens(win?'win':'lost')
 }
 function miss(why=''){
- const a=run;RangeFx.fall(fly?fly.end:feet(),-(a.i+(fly?1:0))*120);if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
+ const a=run;Metrics.missed(why);RangeFx.fall(fly?fly.end:feet(),-(a.i+(fly?1:0))*120);if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
  const caught=a.rope>0;if(caught)a.rope--;else a.hp--;
  ping(41,.4);
  // One second chance from the last camp, so a late fall does not mean climbing everything again.
@@ -1131,5 +1131,5 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-screens('home');storageNotice();Intro.first();requestAnimationFrame(frame)
+screens('home');storageNotice();Intro.first();Metrics.log('app_open',{fresh:fresh(),wins:save.wins||0,paid:Pass.owned});requestAnimationFrame(frame)
 if(recovered)setTimeout(()=>{recovered=false;storageNotice()},5000)

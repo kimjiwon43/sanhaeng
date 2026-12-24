@@ -40,7 +40,8 @@ const Settings=(()=>{
      (mode==='home'?line(T('언어','Language','语言'),...['ko','en','zh'].map((k,i)=>pick('lang-'+k,['한국어','English','中文'][i],save.lang===k)))+
        line(T('인트로','Intro','片头'),pick('intro','▶ '+T('다시 보기','Watch','观看'),false))+
        line(T('기록','Progress','进度'),pick('move',T('다른 기기로 옮기기','Move devices','转移到其他设备'),false))+
-       (Pass.shop?line(T('전체 이용권','Full pass','完整通行证'),pick('pass',Pass.open()?T('구매함','Owned','已购买'):T('보기','View','查看'),Pass.open())):'')+(globalThis.AdMob?.privacy?line(T('광고 개인정보','Ad privacy','广告隐私'),pick('adPrivacy',T('선택 바꾸기','Change','更改'),false)):''):'')+
+       (Pass.shop?line(T('전체 이용권','Full pass','完整通行证'),pick('pass',Pass.open()?T('구매함','Owned','已购买'):T('보기','View','查看'),Pass.open())):'')+(globalThis.AdMob?.privacy?line(T('광고 개인정보','Ad privacy','广告隐私'),pick('adPrivacy',T('선택 바꾸기','Change','更改'),false)):'')+
+       (Metrics.ready?line(T('익명 플레이 통계','Anonymous statistics','匿名游戏统计'),pick('metrics',Metrics.on?T('보냄','Sending','发送'):T('안 보냄','Off','不发送'),Metrics.on)):''):'')+
      (globalThis.desktop?line(T('화면','Screen','屏幕'),pick('full',T('전체 화면','Full screen','全屏')+' · F11',full))+line(T('게임','Game','游戏'),pick('quit',T('게임 종료','Quit game','退出游戏'),false)):'')+
      '<small>'+T('기록은 이 기기에 저장돼요.','Progress is saved on this device.','进度保存在本设备。')+'<br>Font: Galmuri © Minseo Lee, SIL OFL 1.1</small><button class="gold" data-set="close">'+T('닫기','Close','关闭')+'</button></section>'
  }
@@ -57,6 +58,7 @@ const Settings=(()=>{
      if(id==='close'){close();return}
      if(id==='move'){moving=true;Transfer.open(root);return}
      if(id==='intro'){close();Intro.open();return}
+     if(id==='metrics')Metrics.choose(!Metrics.on);
      if(id==='adPrivacy'){AdMob.openPrivacy();return}
      if(id==='pass'){if(!Pass.open()){close();Traverse.act('rangePass')}return}
      if(id==='full'){desktop.toggleFull();return}

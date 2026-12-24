@@ -129,6 +129,7 @@ const Lantern=(()=>{
    const par=P.solve(board).length;
    if(a.steps===par)(d.medals??={})[a.id]=true;
    if(fresh)save.nuts+=2;
+   Metrics.log('lantern_clear',{board:a.id+1,steps:a.steps,best:par,again:!fresh});
    delete d.active;store();ping(88);ping(95,.3,.05,.13);
    mode='ltClear';ui.dataset.mode=mode;
    const next=a.id+1;

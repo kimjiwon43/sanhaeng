@@ -21,6 +21,7 @@ const Ads=(()=>{
    if(busy()||!can())return;
    state='show';redraw();let result='failed';
    try{result=await link().rewarded(()=>{state='check';redraw()})}catch{}
+   Metrics.log('ad',{kind:'rewarded',result,place:mode});
    last=Date.now();state=result==='paid'?'':notes[result]?result:'failed';
    if(result==='paid')pay();else redraw()
  }
@@ -31,6 +32,7 @@ const Ads=(()=>{
    if(!due)return false;
    state='show';
    (async()=>{let shown=false;try{shown=await link().interstitial()}catch{}
+     Metrics.log('ad',{kind:'interstitial',result:shown?'shown':'none',place:mode});
      // With nothing to show, ask again only after another finished trail; go() comes back through here.
      state='';wins=shown?0:EVERY-1;if(shown)last=Date.now();go()})();
    return true
