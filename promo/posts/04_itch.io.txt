@@ -1,0 +1,29 @@
+[상태]
+공개 중: https://kimjiwon43.itch.io/sanhaeng
+
+[Tagline]
+One squirrel, two buttons, twenty Korean mountains.
+
+[Description]
+Run up twenty Korean mountains with a squirrel, from cherry blossoms to snow.
+
+- Two buttons: jump and slide. Easier said than done.
+- Wind, monsoon rain, fallen leaves, ice and snow change every climb
+- Pick up litter, sort it, and return lost items to their owners
+- Snap a summit photo, then spend acorns on gear and outfits
+
+Phone and desktop. English and Korean.
+AI tools helped with the code and some of the art.
+
+[Devlog - Title]
+Only two buttons. How hard can it be? Sanhaeng just got a big update
+
+[Devlog - Body]
+Sanhaeng is now playable in English and Korean, with a new tutorial flow, settings, cover and screenshots.
+
+It's a two-button runner (jump and slide) up twenty Korean mountains, through all four seasons. You also pick up litter along the trail and sort it for acorns.
+
+How many tries did it take you? Tell me in the comments.
+
+[올리기 전에]
+itch.io 영상 칸은 유튜브나 비메오 주소만 받아요. 유튜브에 먼저 올린 뒤 주소를 넣으세요.

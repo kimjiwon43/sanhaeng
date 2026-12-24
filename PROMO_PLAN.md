@@ -29,6 +29,20 @@ EN: *Two buttons, one squirrel, twenty Korean mountains.*
 | 대표 이미지는 행동하는 주인공과 짧은 제목 | 확정된 산행 제목 그림에 짧은 소개 한 줄 |
 | 영상은 첫 3초에 게임 장면, 전체 30초 이내, 소리 없이도 이해되는 자막 | 5초 안에 봄·여름·가을·겨울을 모두 보여 줌 |
 
+## 비슷한 게임에서 반응이 좋았던 영상 (유튜브 조회 수, 2026-12-24 확인)
+조회 수는 팬이나 방송인이 올린 영상까지 포함하며, 영상이 잘된 이유는 우리의 해석이다. 방식만 참고했고 그림, 문구, 음악은 새로 만들었다.
+| 영상 | 조회 수 | 참고한 점 |
+|---|---|---|
+| [PEAK 웃긴 장면 모음 쇼츠](https://www.youtube.com/watch?v=ssAV7DODxCY) | 1억 600만회 | 실패하는 순간이 곧 웃음 |
+| [무한의 계단 1000계단 도전 쇼츠](https://www.youtube.com/watch?v=yrVUp_5F5dc) | 460만회 | 누구나 이해하는 짧은 도전 과제 |
+| [PEAK 「Slight Miscalculation」](https://www.youtube.com/watch?v=Dxa4tkVBb2w) | 94만회 | 짧은 한 줄 자막과 추락 |
+| [Alto's Adventure 예고편](https://www.youtube.com/watch?v=4yY1meVOHh4) | 949만회 | 계절과 날씨가 바뀌는 풍경 |
+
+**이 게임에 적용한 것**: 「버튼 두 개인데 왜 자꾸 넘어지죠?」: 1트, 2트, 3트에서 진짜로 돌에 걸리고, 마지막에 정상에 오른다. 썸네일은 모자가 날아가며 넘어지는 다람쥐.
+
+## 플랫폼별 광고 폴더
+`promo/산행1/`에 깃허브, 원스토어, 스토브, itch.io, 토스인앱, 쇼츠, X, 인스타그램, 유튜브, 커뮤니티, Reddit 폴더가 있다. 폴더마다 글, 이미지, 영상이 들어 있다. 용량이 커서 폴더는 저장소에 넣지 않고 zip을 [릴리스](https://github.com/kimjiwon43/sanhaeng/releases/tag/promo-20261224)에 올린다. 글은 `promo/posts/`에 있다.
+
 ## 만든 자료
 - 영상 4편(24초): 가로 1920x1080, 세로 1080x1920을 각각 한국어와 영어로. 실제 게임 화면을 녹화했고 음악은 직접 만들었다. [내려받기](https://github.com/kimjiwon43/sanhaeng/releases/tag/promo-20261224)
 - 이미지(`promo/`): 아이콘 512, itch.io 표지 630x500, 정사각 1080, 원스토어 대표 1024x578, 스크린샷 6장씩 한국어·영어

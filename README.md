@@ -4,6 +4,12 @@
 
 [바로 플레이](https://kimjiwon43.github.io/sanhaeng/) · [itch.io](https://kimjiwon43.itch.io/sanhaeng)
 
+**버튼 두 개인데 왜 자꾸 넘어지죠?** 다람쥐와 한국의 산 20곳을 올라요.
+
+![플레이 장면](promo/play.gif)
+
+[홍보 영상과 이미지](https://github.com/kimjiwon43/sanhaeng/releases/tag/promo-20261224)
+
 다람쥐와 사계절 20개 산을 달리세요. 도토리로 옷과 장비를 사고, 쓰레기를 분리수거하거나 쉼터에서 분실물 주인을 찾을 수 있습니다.
 
 ## v1.2.0 영어 지원 · 설정 · 공정한 코스

@@ -1,0 +1,16 @@
+[저장소 설명 - About]
+다람쥐와 버튼 두 개로 한국의 산 20곳을 오르는 사계절 달리기 게임 | One squirrel, two buttons, twenty Korean mountains.
+
+[홈페이지 주소]
+https://kimjiwon43.github.io/sanhaeng/
+
+[README 맨 위에 넣을 글]
+# 산행 - 사계절 등산 여행
+다람쥐와 버튼 두 개로 한국의 산 20곳을 오르는 사계절 달리기 게임
+
+▶ 바로 플레이: https://kimjiwon43.github.io/sanhaeng/
+▶ 홍보 영상: https://github.com/kimjiwon43/sanhaeng/releases/tag/promo-20261224
+
+[붙일 파일]
+미리보기-1280x640.png: 저장소 Settings > General > Social preview 에 올리면, 링크를 공유할 때 이 그림이 나와요.
+플레이.gif: README 안에 넣어요.
