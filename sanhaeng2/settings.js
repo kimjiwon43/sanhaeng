@@ -43,7 +43,7 @@ const Settings=(()=>{
        (Pass.shop?line(T('전체 이용권','Full pass','完整通行证'),pick('pass',Pass.open()?T('구매함','Owned','已购买'):T('보기','View','查看'),Pass.open())):'')+(globalThis.AdMob?.privacy?line(T('광고 개인정보','Ad privacy','广告隐私'),pick('adPrivacy',T('선택 바꾸기','Change','更改'),false)):'')+
        (Metrics.ready?line(T('익명 플레이 통계','Anonymous statistics','匿名游戏统计'),pick('metrics',Metrics.on?T('보냄','Sending','发送'):T('안 보냄','Off','不发送'),Metrics.on)):''):'')+
      (globalThis.desktop?line(T('화면','Screen','屏幕'),pick('full',T('전체 화면','Full screen','全屏')+' · F11',full))+line(T('게임','Game','游戏'),pick('quit',T('게임 종료','Quit game','退出游戏'),false)):'')+
-     '<small>'+T('기록은 이 기기에 저장돼요.','Progress is saved on this device.','进度保存在本设备。')+'<br>Font: Galmuri © Minseo Lee, SIL OFL 1.1</small><button class="gold" data-set="close">'+T('닫기','Close','关闭')+'</button></section>'
+     '<small>'+T('기록은 이 기기에 저장돼요.','Progress is saved on this device.','进度保存在本设备。')+'<br>Font: Galmuri © Minseo Lee, SIL OFL 1.1'+(Metrics.ready&&!globalThis.SanhaengMetrics?'<br><a href="https://kimjiwon43.github.io/sanhaeng2-play/privacy.html" target="_blank" rel="noopener" style="color:inherit">'+T('개인정보 안내','Privacy policy','隐私政策')+'</a>':'')+'</small><button class="gold" data-set="close">'+T('닫기','Close','关闭')+'</button></section>'
  }
  function close(){if(!root)return false;if(moving){moving=false;draw();return true}const old=root;root=null;old.remove();store();return true}
  function open(){

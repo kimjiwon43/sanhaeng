@@ -7,7 +7,7 @@ const html=fs.readFileSync(path.join(game,'index.html'),'utf8');
 const listed=[...html.matchAll(/(?:src|href)="?([\w-]+\.(?:js|css))/g)].map(m=>m[1]);
 const code=listed.map(f=>fs.readFileSync(path.join(game,f),'utf8')).join('\n')+html;
 // Statistics may only go out with a privacy policy that says so. The wording is in store/metrics.md.
-if(/const KEY=[^;]*'phc_/.test(code)&&!fs.readFileSync(path.join(site,'privacy.html'),'utf8').includes('PostHog'))throw Error('update privacy.html first, see store/metrics.md');
+if(/'G-[A-Z0-9]{8,}'/.test(code)&&!fs.readFileSync(path.join(site,'privacy.html'),'utf8').includes('Google Analytics'))throw Error('update privacy.html first, see store/metrics.md');
 const files=[...listed,...fs.readdirSync(game).filter(f=>/\.(woff2|mp4)$|LICENSE/.test(f)||f.endsWith('.png')&&code.includes(f))];
 for(const f of [...files,'onestore.js'])fs.copyFileSync(path.join(game,f),path.join(site,f));
 // The ONE store page is made from the unmarked page, so it stays the full game.

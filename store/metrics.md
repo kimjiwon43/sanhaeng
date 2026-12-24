@@ -1,19 +1,15 @@
 # 플레이 지표
 
-`sanhaeng2/metrics.js`가 익명 기록을 모아 PostHog(유럽 서버, 월 100만 건 무료)로 보낸다. **`KEY`가 비어 있으면 아무것도 보내지 않는다.** 검사: `node qa/metrics.cjs`
+`sanhaeng2/metrics.js`(스튜디오 공용 모듈)와 `sanhaeng2/stats.js`(산행 2의 기록)가 익명 기록을 파이어베이스 프로젝트 **jiwon-games**로 보낸다. 검사: `node qa/metrics.cjs`
 
-## 켜는 순서
-
-1. https://eu.posthog.com 에서 가입하고 프로젝트를 만든다. 지역은 **EU**.
-2. Project settings에서 프로젝트 토큰(`phc_`로 시작)을 복사한다. 공개돼도 되는 값이다. `phx_`로 시작하는 개인 키는 절대 넣지 않는다.
-3. 같은 화면의 IP data capture가 꺼져 있는지 본다.
-4. 웹 저장소 `privacy.html`에 아래 문구를 넣고 "분석 도구가 없습니다", "직접 수집하지 않습니다", 인터넷 권한 문장을 고친다.
-5. `metrics.js`의 `KEY` 기본값에 토큰을 넣고 `store/web.cjs`로 웹을, `store/sign.ps1`로 앱(빌드 63부터)을 만든다. 문구가 없으면 `web.cjs`가 멈춘다.
-6. Play 데이터 보안: 앱 상호작용과 기기 또는 기타 ID, 목적 "분석"은 이미 답해 두었다. 켜기 전에 한 번 더 대조한다.
+- 웹: 측정 ID `G-YJ2WB3Q6NX` (모든 웹 게임이 함께 쓰고 `game` 값으로 나눈다)
+- 안드로이드: 앱 ID는 `android/build.gradle`의 `google_app_id`. 페이지는 인터넷을 못 쓰므로 `Metrics.java`가 대신 보낸다. 디버그 빌드는 보내지 않고 로그에만 쓴다.
+- 이 값들은 공개돼도 된다. 서비스 계정 키(`private_key`)는 절대 넣지 않는다.
+- 배포: `store/web.cjs`는 `privacy.html`에 Google Analytics 안내가 없으면 멈춘다. 앱은 빌드 63부터.
 
 ## 기록
 
-모든 기록에 붙는 값: 게임 이름(`game`, 다른 게임과 토큰을 함께 쓴다), 임의 번호, 접속 번호, 판(`edition`: android, onestore, web, itch), 버전, 언어, 처음 실행한 뒤 지난 날(`day`).
+모든 기록에 붙는 값: 게임 이름(`game`), 임의 번호, 판(`edition`: android, onestore, web, itch), 버전, 언어, 처음 실행한 뒤 지난 날(`day`).
 
 | 이름 | 언제 | 함께 적는 값 |
 |---|---|---|
@@ -38,8 +34,6 @@
 
 숫자는 사람이 충분히 모인 뒤에만 믿는다. 테스터 12명으로는 비율보다 어디서 멈췄는지를 본다.
 
-## 개인정보처리방침에 넣을 문구
+## 보는 곳
 
-> **익명 플레이 통계.** 난이도와 오류를 고치려고 산행 시작·실패·완등, 플레이 시간, 구매 화면과 광고 결과, 게임 버전과 언어를 이 기기에서 만든 임의의 번호와 함께 수집합니다. 이름, 연락처, 위치, 광고 ID는 넣지 않습니다. 처리는 PostHog가 유럽 연합 서버에서 맡고 최대 1년 보관합니다. 전송 과정에서 IP 주소가 PostHog에 전달되지만 저장하지 않도록 설정했습니다. 게임 설정의 '익명 플레이 통계'에서 언제든 끌 수 있고, 끄면 임의의 번호가 지워집니다. 유럽에서는 켜기 전에는 보내지 않습니다.
-
-> **Anonymous play statistics.** To fix difficulty and errors, the game collects hike starts, failures and summits, play time, results of the purchase screen and ads, and the game version and language, together with a random number made on your device. It includes no name, contact, location or advertising ID. PostHog processes it on servers in the European Union and keeps it for up to one year. Your IP address reaches PostHog during transfer but is set not to be stored. You can turn this off at any time under Settings > Anonymous statistics, which also deletes the random number. In Europe nothing is sent until you turn it on.
+https://console.firebase.google.com/project/jiwon-games/analytics 에서 실시간, 이벤트를 본다. 표의 값(mountain, trail, why 등)으로 나누어 보려면 애널리틱스의 맞춤 측정기준에 등록되어 있어야 하고, 등록한 뒤의 기록부터 나온다. 개인정보 문구 원본은 웹 저장소의 `privacy.html`.
