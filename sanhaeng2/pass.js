@@ -3,7 +3,7 @@
 // The web demo (<html data-demo>, see store/web.cjs) has no shop: it locks the same trails for new players and points to the full game.
 // Any other page, such as the ONE store and PC editions, locks nothing.
 // The store decides who owns the pass, so it is never written into the save or a transfer code.
-// Google's reviewers cannot buy, so a review code typed into 기록 옮기기 opens the trails on that device. Only its hash is here.
+// Google's reviewers cannot buy, so a review code typed into 기록 옮기기 opens every trail on that device, in any order. Only its hash is here.
 const Pass=(()=>{
  const FREE=3,T=(...s)=>Relay.say(...s),shop=()=>globalThis.SanhaengShop;
  let state={owned:false,price:''},note='',waiting=false;
@@ -43,5 +43,5 @@ const Pass=(()=>{
    if(h!==REVIEW)return false;
    review=true;try{localStorage.setItem(mark,h)}catch{}return true
  }
- return {FREE,open,locked,reviewer,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get shop(){return !!shop()},get owned(){return !!shop()&&state.owned===true}};
+ return {FREE,open,locked,reviewer,update,view,buy:()=>ask('buy'),restore:()=>ask('restore'),get reviewing(){return review},get shop(){return !!shop()},get owned(){return !!shop()&&state.owned===true}};
 })();

@@ -125,7 +125,7 @@ const btn=(label,id,g=false)=>'<button data-id="'+id+'" class="'+(g?'gold':'')+'
 const row=(...b)=>'<div class=row>'+b.join('')+'</div>';
 const touch=()=>Settings.touch();
 // A first climb teaches one thing at a time. It ends at the summit, before any side mode appears.
-const fresh=()=>location.search!=='?qa'&&!save.wins&&!save.guided&&!save.traverse&&!save.lantern;
+const fresh=()=>location.search!=='?qa'&&!save.wins&&!save.guided&&!save.traverse&&!save.lantern&&!Pass.reviewing;
 const toughness=(a=run)=>a?.tough||0;
 const sound=()=>btn(save.sound?'소리 켬':'소리 끔','sound');
 const bar=(l,r)=>'<div id=bar>'+l+r+'</div>';

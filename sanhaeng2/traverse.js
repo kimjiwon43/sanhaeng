@@ -79,7 +79,7 @@ const Traverse=(()=>{
        trip?card(T('이어 오르기','Resume','继续')+' '+(trip.r+1)+' · '+trip.i+'/96','rangeResume',true):'',
        '<section class="rgTrails">'+paths.map((n,i)=>{
          const best=d.best[k*10+i];
-         return '<button data-id="rangeR'+i+'" '+(i>done||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<span class="rgGrade">'+'▲'.repeat(1+Math.floor(i/2))+'</span><small>'+(best?(best.medal?'★ ':'✓ ')+(best.rank!=null?'<b class="rk rk'+best.rank+'">'+letters[best.rank]+'</b> ':'')+best.score+(best.seals?' ◆'+best.seals:''):Pass.locked(i)?'🔒':i>done?'—':local(tasks[i]))+'</small></button>'
+         return '<button data-id="rangeR'+i+'" '+(i>done&&!Pass.reviewing||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<span class="rgGrade">'+'▲'.repeat(1+Math.floor(i/2))+'</span><small>'+(best?(best.medal?'★ ':'✓ ')+(best.rank!=null?'<b class="rk rk'+best.rank+'">'+letters[best.rank]+'</b> ':'')+best.score+(best.seals?' ◆'+best.seals:''):Pass.locked(i)?'🔒':i>done&&!Pass.reviewing?'—':local(tasks[i]))+'</small></button>'
        }).join('')+'</section>',trip?card(T('코스 다시 선택','Change trail','更换路线'),'rangeDiscard'):'',card(title(),'rangeHub'));
      ui.querySelector('.panel>p').remove();ui.querySelector('.rgHead').prepend(RangeArt.postcard(k,true))
    }else if(name==='rangePass'){
@@ -110,7 +110,7 @@ const Traverse=(()=>{
    }
  }
  function start(r){
-   const d=profile();if(d.trips[k]||r>count(k)||r<0||r>=10)return;
+   const d=profile();if(d.trips[k]||r>count(k)&&!Pass.reviewing||r<0||r>=10)return;
    if(Pass.locked(r)){screen('rangePass');return}
    d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();resume()
  }

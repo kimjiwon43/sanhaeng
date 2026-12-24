@@ -63,7 +63,7 @@ const Transfer=(()=>{
  }
  const go=(p,text='')=>{page=p;note=text;draw()};
  async function check(text){
-   if(await Pass.reviewer(text).catch(()=>false))return go('menu','Review access is on. All trails are open on this device.');
+   if(await Pass.reviewer(text).catch(()=>false)){if(mode==='home')screens('home');return go('menu','Review access is on. All trails are open on this device.')}
    try{found=await decode(text);go('sure')}
    catch{const old=root.querySelector('textarea')?.value||'';go('load',T('코드를 읽을 수 없어요. 처음부터 끝까지 모두 복사했는지 확인해 주세요.','This code can\'t be read. Check that all of it was copied.','无法读取代码，请确认已完整复制。'));root.querySelector('textarea').value=old}
  }
