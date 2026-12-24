@@ -1,7 +1,7 @@
 # Puts each channel's text, film and pictures into its own folder and zip: python store/promo/packs.py <about folder with the films>
 import pathlib,shutil,sys,zipfile
 from PIL import Image,ImageFilter
-here=pathlib.Path(__file__).parent;s=here.parent;about=pathlib.Path(sys.argv[1]);out=here/'packs'
+here=pathlib.Path(__file__).parent;s=here.parent;about=pathlib.Path(sys.argv[1]);out=here/'산행2'
 ko,en,zh,st=s/'ko-KR',s/'en-US',s/'zh-CN',s/'stove'
 web=lambda d,*n:{f'{i+1}.jpg':d/f'web-screen-{k}-1920x1080.jpg' for i,k in enumerate(n)}
 P={
