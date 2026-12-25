@@ -20,6 +20,6 @@
     if (P.sim && G) __dbg.sim(+P.sim);
   } else go('title');
   requestAnimationFrame(frame);
-  /* 첫 터치에서 전체화면 + 가로 고정(폰에서만, 거부돼도 무시) */
-  addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); if (!matchMedia('(pointer:coarse)').matches) return; try { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => { }); } catch (e) { } }, { once: true });
+  /* 첫 터치에서 전체화면(폰에서만, 거부돼도 무시). 방향은 고정하지 않는다: 세로로도 가로로도 할 수 있다 */
+  addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); if (!matchMedia('(pointer:coarse)').matches) return; try { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => { }); } catch (e) { } }, { once: true });
 })();

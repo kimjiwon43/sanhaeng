@@ -58,12 +58,12 @@ function renderCamp() {
     ? _t(CAMP.dk === 'normal' ? 'camp.lockNormal' : 'camp.lockHard')
     : _t(CAMP.dk === 'hard' ? 'camp.noteHard' : CAMP.dk === 'normal' ? 'camp.noteNormal' : 'camp.noteEasy');
   box.innerHTML = `
-    <div style="position:absolute;left:50%;top:${54 + 334}px;transform:translateX(-50%);width:560px;display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:20px;border:4px solid #4a2c1a;background:${col};box-sizing:border-box;pointer-events:none">
+    <div class="campNote" style="position:absolute;left:50%;top:${54 + 334}px;transform:translateX(-50%);width:560px;display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:20px;border:4px solid #4a2c1a;background:${col};box-sizing:border-box;pointer-events:none">
       <div style="font:900 26px ${FONT};color:#4a2c1a">${D.star} ${D.name}</div>
       <div style="font:800 15px ${FONT};color:#6b5544;text-align:left;line-height:1.25">${note}</div>
     </div>
-    <div style="position:absolute;left:${W / 2 + 326}px;top:112px;width:150px;display:flex;flex-direction:column;gap:10px;pointer-events:auto">${bonusBtns(m)}</div>
-    <div style="position:absolute;left:50%;top:${54 + 400}px;transform:translateX(-50%);display:flex;gap:14px;pointer-events:auto">
+    <div class="campBonus" style="position:absolute;left:${W / 2 + 326}px;top:112px;width:150px;display:flex;flex-direction:column;gap:10px;pointer-events:auto">${bonusBtns(m)}</div>
+    <div class="campBtns" style="position:absolute;left:50%;top:${54 + 400}px;transform:translateX(-50%);display:flex;gap:14px;pointer-events:auto">
       <button id="campBack" class="btn paper" style="font-size:22px;padding:12px 26px">${_t('camp.back')}</button>
       <button id="campGo" class="btn sun" ${open ? '' : 'disabled'} style="font-size:26px;padding:14px 52px;opacity:${open ? 1 : .5}">${_t('camp.go')}</button>
     </div>`;

@@ -69,7 +69,7 @@ Screens.register('gear', {
     const S = SEASONS[state.season] || SEASONS.spring;
     if (!ArtImg.cover(c, WM_ART[WM.season || 'spring'], W, H, { fy: 0.6 })) { c.fillStyle = S.pal.skyBot; c.fillRect(0, 0, W, H); }
     c.fillStyle = 'rgba(255,246,228,.66)'; c.fillRect(0, 0, W, H);
-    const hx = W * 0.255, hy = H * 0.8;
+    const hx = W * (PT ? 0.5 : 0.255), hy = H * 0.8;
     c.beginPath(); c.ellipse(hx, hy + 6, 92, 16, 0, 0, 7); c.fillStyle = 'rgba(74,44,26,.18)'; c.fill();
     drawHiker(c, hx, hy, 2.0 + (GR.flash > 0 ? 0.12 : 0), { pose: GR.flash > 0 ? 'cheer' : 'idle', t: GR.t });
     if (GR.flash > 0) GR.flash -= 1 / 60;
@@ -89,7 +89,7 @@ function gearRender() {
   const pos = { hat: ['4%', '16%'], top: ['4%', '38%'], bottom: ['4%', '60%'], shoes: ['39%', '16%'], pack: ['39%', '38%'], tool: ['39%', '60%'] };
   SLOT_IDS.forEach(s => {
     const id = sv.equip[s], d = el('div', 'slot' + (id ? '' : ' empty'));
-    d.style.left = pos[s][0]; d.style.top = pos[s][1];
+    d.style.left = PT ? (pos[s][0] === '4%' ? '5%' : '81%') : pos[s][0]; d.style.top = PT ? parseFloat(pos[s][1]) * 5.6 - 6 + 'px' : pos[s][1];
     if (id) { const g = GRADES[ITEMS[id].grade]; d.style.borderColor = g.color; d.style.background = g.inner; d.appendChild(gearIcon(id, 31)); } else d.appendChild(el('span', null, '+'));
     d.appendChild(el('span', 'sn', SLOT_NAME[s]));
     d.onclick = () => { sfx('click'); GR.filter = s; GR.tab = 'own'; gearRender(); if (id) gearPop(id); };

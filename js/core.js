@@ -146,7 +146,7 @@ function sfx(n) { try { SFX[n] && SFX[n](); } catch (e) { } }
 /* ===== 렌더링 공통 ===== */
 const cv = $('#cv'), cx = cv.getContext('2d'), STAGE = $('#stage');
 let RES = 1;
-let W = BAL.W, OX = 0, CAMLEAD = BAL.camLead; const H = BAL.H; /* 논리 높이 540 고정, 논리 폭 W = clamp(540×창비, 960, 1170) (SCREENS 1-1) */
+let PT = false, W = BAL.W, OX = 0, CAMLEAD = BAL.camLead; const H = BAL.H; /* 논리 높이 540 고정, 논리 폭 W = clamp(540×창비, 960, 1170) (SCREENS 1-1) */
 /* safe-area 논리 좌표: L/R/C/T/B 는 safe 경계(배경은 무시, 버튼·글자·HUD 는 이 안). 전역 T 는 게임 시계라 SAF 로 묶는다 */
 const SAF = { L: 0, R: 960, C: 480, T: 0, B: 540, l: 0, r: 0, t: 0, b: 0 };
 const fitHooks = [], stepHooks = [], screenHooks = [];
@@ -218,17 +218,19 @@ function toast(msg) { Toast(msg); }
 
 /* ===== 메인 루프 ===== */
 function fit() {
-  const iw = innerWidth, ih = Math.max(1, innerHeight), ar = iw / ih; W = clamp(Math.round(H * ar), 960, 1170); OX = (W - 960) / 2; CAMLEAD = W > 960 ? Math.round(W * 0.3) : BAL.camLead;
-  const s = Math.min(iw / W, ih / H); STAGE.style.width = W + 'px'; STAGE.style.transform = `translate(-50%,-50%) scale(${s})`; cv.style.width = W + 'px';
+  const iw = innerWidth, ih = Math.max(1, innerHeight), ar = iw / ih, was = PT; PT = ar < 0.8;   /* 세로 화면: 그림은 720×540, 그 아래 빈 자리에 버튼(css/portrait.css) */
+  W = PT ? 720 : clamp(Math.round(H * ar), 960, 1170); OX = (W - 960) / 2; CAMLEAD = PT ? 150 : W > 960 ? Math.round(W * 0.3) : BAL.camLead;
+  const s = PT ? Math.min(iw / W, ih / 1220) : Math.min(iw / W, ih / H), VH = PT ? Math.round(ih / s) : H; STAGE.style.width = W + 'px'; STAGE.style.height = VH + 'px'; STAGE.classList.toggle('pt', PT); STAGE.style.transform = `translate(-50%,-50%) scale(${s})`; cv.style.width = W + 'px';
   /* safe-area: 화면 가장자리 인셋 중 레터박스가 이미 먹은 만큼을 뺀 뒤 논리 px 로 (?safe=위,오,아래,왼 CSS px 로 흉내 낼 수 있다) */
   const pr = getComputedStyle($('#safeProbe')), ins = DBG.safe || [parseFloat(pr.paddingTop) || 0, parseFloat(pr.paddingRight) || 0, parseFloat(pr.paddingBottom) || 0, parseFloat(pr.paddingLeft) || 0];
-  const mx = (iw - W * s) / 2, my = (ih - H * s) / 2;
+  const mx = (iw - W * s) / 2, my = (ih - VH * s) / 2;
   SAF.t = Math.max(0, ins[0] - my) / s; SAF.r = Math.max(0, ins[1] - mx) / s; SAF.b = Math.max(0, ins[2] - my) / s; SAF.l = Math.max(0, ins[3] - mx) / s;
   SAF.L = SAF.l; SAF.R = W - SAF.r; SAF.C = W / 2; SAF.T = SAF.t; SAF.B = H - SAF.b;
   const rs = STAGE.style; rs.setProperty('--s', s); rs.setProperty('--ox', OX + 'px'); rs.setProperty('--W', W + 'px');
   rs.setProperty('--sal', SAF.l + 'px'); rs.setProperty('--sar', SAF.r + 'px'); rs.setProperty('--sat', SAF.t + 'px'); rs.setProperty('--sab', SAF.b + 'px');
   RES = clamp(s * (window.devicePixelRatio || 1), 1, 2); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES);
   fitHooks.forEach(f => f());
+  if (was !== PT) { if (state.screen === 'camp') renderCamp(); else if (state.screen === 'gear') gearRender(); else if (state.screen === 'result') fitResult(); }
 }
 function draw() {
   const c = cx; c.setTransform(RES, 0, 0, RES, 0, 0); c.clearRect(0, 0, W, H); const sc = state.screen, S = SEASONS[state.season];

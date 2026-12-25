@@ -18,7 +18,17 @@ function wmLayout() {
     const q = WM_PIN[sid][i]; if (!q) return;
     WM.pins.push({ m, u: q[0], v: q[1], x: 0, y: 0, open: mountainOpen(m), st: stars(m.id, m.diff) });
   });
+  wmList();
   WM.tabs = SEASON_IDS.map((s, i) => ({ s, x: W / 2 - 2 * 94 + i * 94 + 3, y: 12, w: 88, h: 40, open: zoneOpen(s) }));
+}
+/* 세로 화면에서만 보이는 산 목록 */
+function wmList() {
+  const box = $('#ptList'); if (!box) return; box.innerHTML = '';
+  WM.pins.forEach(p => {
+    const b = el('button', p.open ? '' : 'lock'), n = el('span', '', (p.open ? '' : '🔒 ') + p.m.name);
+    b.append(n, el('small', p.open ? 'st' : '', p.open ? '★'.repeat(p.st) + '☆'.repeat(Math.max(0, 3 - p.st)) : `${DIFF[p.m.diff].name} · ${p.m.top}m`));
+    b.onclick = () => wmPick(p.m); box.appendChild(b);
+  });
 }
 function wmPinAt(x, y) {
   for (let i = WM.pins.length - 1; i >= 0; i--) { const p = WM.pins[i]; if (Math.abs(x - p.x) < 50 && y > p.y - 70 && y < p.y + 30) return p; }
@@ -41,7 +51,7 @@ function wmPick(m) {
 function wmSetSeason(s) { WM.season = s; state.season = s; initWeather(SEASONS[s].particle); wmLayout(); }
 
 Screens.register('worldmap', {
-  html: '<div id="wmBar"><button class="btn sun sm" id="wmGear" data-i18n="map.gear"></button><button class="btn paper sm" id="wmSet" data-i18n="set.open"></button></div>',
+  html: '<div id="ptList"></div><div id="wmBar"><button class="btn sun sm" id="wmGear" data-i18n="map.gear"></button><button class="btn paper sm" id="wmSet" data-i18n="set.open"></button></div>',
   enter(life) {
     Screens.get('worldmap').root.querySelector('#wmGear').onclick = () => { sfx('click'); go('gear', { from: 'worldmap' }); };
     Screens.get('worldmap').root.querySelector('#wmSet').onclick = () => { sfx('click'); openSettings(); };
@@ -76,7 +86,7 @@ Screens.register('worldmap', {
   },
   draw(c) {
     const t = WM.t, sid = WM.season;
-    if (!ArtImg.fit(c, WM_ART[sid], W, H)) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); return; }
+    if (!(PT ? ArtImg.cover(c, WM_ART[sid], W, H) : ArtImg.fit(c, WM_ART[sid], W, H))) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); return; }
     /* 계절 탭 */
     WM.tabs.forEach(tb => {
       const on = tb.s === sid;

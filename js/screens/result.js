@@ -62,7 +62,7 @@ function renderAdDouble(R) {
   row.lastChild.appendChild(b);
 }
 function drawResultCard(c, t) {
-  const R = RESULT, S = SEASONS[R.m.season]; c.save(); c.translate(250 + OX, 290); c.rotate(-0.05 + Math.sin(t * 1.2) * 0.008);
+  const R = RESULT, S = SEASONS[R.m.season]; c.save(); c.translate(PT ? W / 2 : 250 + OX, 290); c.rotate(-0.05 + Math.sin(t * 1.2) * 0.008);
   c.fillStyle = 'rgba(40,20,60,.35)'; c.beginPath(); c.roundRect(-160, -208, 330, 430, 12); c.fill();
   c.beginPath(); c.roundRect(-165, -215, 330, 430, 10); outlineFill(c, '#fffdf7', 4);
   c.save(); c.beginPath(); c.roundRect(-145, -195, 290, 280, 8); c.clip(); c.translate(-145, -195);
