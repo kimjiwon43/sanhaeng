@@ -1,5 +1,12 @@
 'use strict';
 /* 화면: 타이틀. 아직 월드맵·캠프가 없어서 바로 첫 산(북한산·쉬움)으로 들어간다. */
+/* 처음 온 사람은 지도를 거치지 않고 가장 쉬운 산에서 바로 걷는다. 두 번째부터는 지도로 간다. */
+function ttlGo() {
+  let first = false;
+  try { first = !NOSAVE && !localStorage.getItem('sanhaeng_started') && !localStorage.getItem('sanhaeng_tut') && !Object.keys(state.save.cleared).length; localStorage.setItem('sanhaeng_started', '1'); } catch (e) { }
+  if (!first) { go('worldmap'); return; }
+  const m = MOUNTAINS[0]; state.season = m.season; state.sel = { m: m.id, d: m.diff }; startPlay(m.id, m.diff);
+}
 Screens.register('title', {
   html: `
 <style>
@@ -19,7 +26,7 @@ Screens.register('title', {
   enter(life) {
     const b = $('#ttlStart'), bar = $('#ttlBar');
     const arrive = () => { b.disabled = false; b.style.opacity = '1'; b.dataset.i18n = 'title.start'; b.textContent = _t('title.start'); if (bar) bar.style.width = '100%'; };
-    const toMap = () => { audioWake(); sfx('click'); go('worldmap'); };
+    const toMap = () => { audioWake(); sfx('click'); ttlGo(); };
     if (b) b.onclick = () => { if (!b.disabled) toMap(); };
     life.on(window, 'keydown', e => {
       if ((e.code === 'Enter' || e.code === 'Space') && !state.busy && b && !b.disabled) { e.preventDefault(); toMap(); }
@@ -34,7 +41,7 @@ Screens.register('title', {
     };
     life.timeout(tick, 60);
   },
-  primary() { if (!$('#ttlStart').disabled) go('worldmap'); },
+  primary() { if (!$('#ttlStart').disabled) ttlGo(); },
   draw(c) {
     const sub = $('#ttlEn');
     if (!ArtImg.cover(c, 'assets/art/title.jpg', W, H, { cropB: 0.04, fy: 0.3 })) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); sub.style.display = 'none'; return; }
