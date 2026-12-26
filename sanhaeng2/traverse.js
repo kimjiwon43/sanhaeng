@@ -93,7 +93,7 @@ const Traverse=(()=>{
    }else if(name==='rangePause'){
      ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(how())+'<small>'+T('맞으면 체력 −1 · 떨어지면 안전줄 −1, 없으면 체력 −1','Hit: health −1 · Fall: rope −1, or health −1 without one','被砸中 −1 体力 · 坠落 −1 安全绳，没有则 −1 体力')+'</small>'+(g.hard?'<small>'+T('해가 지면 체력 −1 · 정중앙 착지와 도토리가 시간을 늘려요','Nightfall costs a heart · perfect landings and acorns add time','天黑 −1 体力 · 精准着陆和橡果可延长时间')+'</small>':'')+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
    }else if(name==='rangeSpent'){
-     ui.innerHTML=panel(T('체력을 다 썼어요','Out of hearts','体力用尽了'),local(names[k])+' · '+g.a.i+'/96<small>'+T('마지막 쉼터','Last camp','上一个营地')+' '+g.a.camped.i+'/96</small>'+Ads.note(),
+     ui.innerHTML=panel(T('체력을 다 썼어요','Out of health','体力用尽了'),local(names[k])+' · '+g.a.i+'/96<small>'+T('마지막 쉼터','Last camp','上一个营地')+' '+g.a.camped.i+'/96</small>'+Ads.note(),
        card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',true),
        Ads.button('rangeRevive',T('광고 보고 여기서 이어 오르기','Watch an ad, climb on from here','看广告，从这里继续')+'<small>♥ 2</small>',T('여기서 이어 오르기','Climb on from here','从这里继续')+'<small>♥ 2</small>'))
    }else if(name==='rangeCamp'){

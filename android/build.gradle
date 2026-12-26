@@ -17,7 +17,7 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 65
+        versionCode = 66
         versionName '1.0.0'
         // The Firebase project jiwon-games, instead of google-services.json. These ids are public by design.
         resValue 'string', 'google_app_id', '1:728032870833:android:43b4fbe4d82ab5f925fd90'

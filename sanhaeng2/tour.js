@@ -11,7 +11,7 @@ const Tour=(()=>{
  function link(){
    if(!open())return '';
    const t=save.tour,b=save.tourBest;
-   return btn('⛰ '+title()+(t?' · '+Locale.tr(names[t.n%5])+' '+place(t.n):'')+'<small>'+(t?say('이어서 출발 · 총 ','Continue · ','继续 · 共')+t.steps+say('구간',' ledges','段'):b?say('최고 ','Best ','最佳 ')+b.steps+say('구간 · ',' ledges · ','段 · ')+b.n+say('개 산',' peaks','座山'):say('다섯 산을 한 번에 · 체력과 안전줄이 이어져요','Five peaks in a row · hearts and ropes carry over','五座山连续攀登 · 体力与安全绳延续'))+'</small>','tour')
+   return btn('⛰ '+title()+(t?' · '+Locale.tr(names[t.n%5])+' '+place(t.n):'')+'<small>'+(t?say('이어서 출발 · 총 ','Continue · ','继续 · 共')+t.steps+say('구간',' ledges','段'):b?say('최고 ','Best ','最佳 ')+b.steps+say('구간 · ',' ledges · ','段 · ')+b.n+say('개 산',' peaks','座山'):say('다섯 산을 한 번에 · 체력과 안전줄이 이어져요','Five peaks in a row · health and ropes carry over','五座山连续攀登 · 体力与安全绳延续'))+'</small>','tour')
  }
  function go(){
    if(save.trip||!open())return;

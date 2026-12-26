@@ -1,6 +1,6 @@
 // Hearts: a new player sees the village menu and ten hearts, each play uses one, time and acorns bring them back; hits and falls cost what they say.
 process.env.HEARTS=1;const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build65/hearts');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build66/hearts');fs.mkdirSync(out,{recursive:true});
 (async()=>{const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});let bad=0;
 const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage(),E=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>E.push(e.stack));
  await p.goto(srv.url);await p.evaluate(l=>localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,sound:false,lang:l})),lang);await p.reload();await p.waitForTimeout(500);
@@ -36,5 +36,23 @@ const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,heig
  const tops=await p.evaluate(()=>{delete save.traverse;const o=[];for(let k=0;k<5;k++){delete save.trip;save.hearts={n:9,at:Date.now()};start(false,false,k===1,k===2,k===3,k===4);run.route='forest';generate(13,24);generate(25,topStep());o.push([topStep(),ledges(k),new Set([...Array(topStep()+1).keys()].map(zone)).size])}return o});
  for(const [a,b2,z] of tops){assert.equal(a,b2);assert(z>=7,'zones '+z)}assert.deepEqual(tops.map(t=>t[0]),[144,150,153,156,147]);
  assert.deepEqual(E,[]);console.log('PASS',w+'x'+h,lang);await c.close()};
-for(const r of await Promise.allSettled([[360,640,'ko'],[320,568,'en'],[844,390,'zh']].map(one)))if(r.status==='rejected'){bad=1;console.log('FAIL',r.reason.message.slice(0,700))}
+// In the app: an ad brings three hearts, every failure brings none, the daily limit holds, and the pass ends the limit for good.
+const native=()=>{const s=globalThis.stub={result:'paid',shown:0,ready:true};globalThis.SanhaengAdMob={ready:()=>s.ready,show(k){s.shown++;setTimeout(()=>AdMob.answer(k,s.result),30)},privacyNeeded:()=>false,privacy(){}};
+ globalThis.SanhaengShop={state:()=>JSON.stringify({owned:false,price:'₩3,300'}),buy(){},restore(){}}};
+const app=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage(),E=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>E.push(e.stack));await p.addInitScript(native);
+ await p.goto(srv.url);await p.evaluate(l=>localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,sound:false,lang:l,wins:3,guided:true,plays:1,nuts:20})),lang);await p.reload();await p.waitForTimeout(500);
+ const set=n=>p.evaluate(n=>{save.hearts={n,at:Date.now()};screens('hearts')},n),n=()=>p.evaluate(()=>save.hearts.n),has=id=>p.evaluate(id=>!!ui.querySelector(`[data-id="${id}"]`),id),tap=id=>p.click(`#ui [data-id="${id}"]`);
+ const look=async name=>{await p.waitForTimeout(450);const r=await p.evaluate(()=>{const q=ui.querySelector('.panel'),z=q.getBoundingClientRect();return {t:ui.innerText,fit:z.left>=0&&z.right<=innerWidth&&z.top>=0&&z.bottom<=innerHeight+1&&q.scrollWidth<=q.clientWidth+1&&(mode==='rangePass'||q.scrollHeight<=q.clientHeight+1)}});await p.screenshot({path:`${out}/${lang}-${w}-${name}.png`});assert(r.fit,name+' fits');if(lang!=='ko')assert(!/[가-힣]/.test(r.t),name+' untranslated '+r.t)};
+ await set(0);assert(!await has('ad-heart'),'no offer in the first plays');await p.evaluate(()=>save.plays=9);await set(0);assert(await has('ad-heart'));await look('app-empty');
+ for(const r of ['skipped','failed','none']){await p.evaluate(r=>stub.result=r,r);await tap('ad-heart');await p.waitForFunction(()=>!Ads.busy());assert.equal(await n(),0,r);assert(await p.$('.passNote'),r)}
+ await p.evaluate(()=>stub.result='paid');await tap('ad-heart');await p.waitForFunction(()=>!Ads.busy()&&save.hearts.n===3);assert.equal(await p.evaluate(()=>save.gifts.n),1);
+ await set(8);assert(!await has('ad-heart'),'would not fit');await p.evaluate(()=>{save.gifts.n=6});await set(0);assert(!await has('ad-heart'),'six a day');await p.evaluate(()=>{save.gifts.n=0;stub.ready=false});await set(0);assert(!await has('ad-heart'),'nothing loaded');
+ await p.evaluate(()=>{stub.ready=true;save.offers=false});await set(0);assert(!await has('ad-heart'),'offers off');
+ // The way to the pass, and what it gives.
+ await tap('rangePass');assert.equal(await p.evaluate(()=>mode),'rangePass');await look('app-pass');await p.evaluate(()=>Pass.update({owned:true,price:'₩3,300',note:''}));
+ await set(0);assert(await p.evaluate(()=>ui.innerText.includes('∞')&&!ui.querySelector('[data-id^=heart-],[data-id=ad-heart],[data-id=rangePass]')));await look('app-owner');
+ await p.evaluate(()=>{delete save.trip;start()});assert.equal(await p.evaluate(()=>mode),'play');assert.equal(await n(),0,'owner spends none');assert(!await p.evaluate(()=>/owned|∞/.test(JSON.stringify(save))));
+ await p.evaluate(()=>{delete save.trip;Pass.update({owned:false,note:''});start()});assert.equal(await p.evaluate(()=>mode),'hearts','a refund brings the limit back');
+ assert.deepEqual(E,[]);console.log('PASS app',w+'x'+h,lang);await c.close()};
+for(const r of [...await Promise.allSettled([[360,640,'ko'],[320,568,'en'],[844,390,'zh']].map(one)),...await Promise.allSettled([[360,640,'ko'],[320,568,'en'],[844,390,'zh']].map(app))])if(r.status==='rejected'){bad=1;console.log('FAIL',r.reason.message.slice(0,700))}
 await b.close();srv.close();process.exitCode=bad})();

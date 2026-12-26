@@ -49,7 +49,7 @@ const Ads=(()=>{
  function played(){save.plays=plays()+1;const p=pack();if(!p.on&&!p.held&&--p.left<=0)p.on=true}
  let seen=false;
  function backpack(){
-   const p=pack(),what=T('안전줄 +1 · 체력 +1','Rope +1 · Heart +1','安全绳 +1 · 体力 +1');
+   const p=pack(),what=T('안전줄 +1 · 체력 +1','Rope +1 · Health +1','安全绳 +1 · 体力 +1');
    if(p.held)return '<small class="passNote" role="status">'+T('배낭을 챙겼어요 · 다음 산행에 ','Backpack ready · next hike: ','背包已备好 · 下次登山 ')+what+'</small>';
    if(!p.on||plays()<CALM)return '';
    const name=T('산장지기의 배낭 ','the keeper’s backpack','山屋主人的背包'),tail='<small>'+what+'</small>';
@@ -65,7 +65,8 @@ const Ads=(()=>{
  }
  function act(id){
    const a=run,here=mode;
-   if(id==='ad-pack'&&here==='routes'){
+   if(id==='ad-heart'&&here==='hearts')Hearts.gift();
+   else if(id==='ad-pack'&&here==='routes'){
      const show=()=>{if(mode!=='routes')return;const top=ui.querySelector('.panel')?.scrollTop||0;screens('routes');const q=ui.querySelector('.panel');if(q)q.scrollTop=top};
      watch(show,()=>{save.keeper={left:AGAIN,held:true};ping(88,.2);ping(95,.2,.04,.06);show()})
    }else if(id==='ad-rescue'&&here==='spent')
