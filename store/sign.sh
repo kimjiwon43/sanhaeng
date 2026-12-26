@@ -4,12 +4,21 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; tools="$HOME/android-tools"; key="$HOME/sanhaeng2-key/upload.jks"
 export JAVA_HOME="$(ls -d "$tools"/jdk21/*/Contents/Home | head -1)" ANDROID_HOME="$tools/sdk"
 new=; [ -f "$key" ] || new=1
-printf '업로드 키 비밀번호 (영문·숫자 6자 이상, 화면에 보이지 않음): '; read -rs SANHAENG_PASS; echo
-if [ -n "$new" ]; then
-  [[ "$SANHAENG_PASS" =~ ^[A-Za-z0-9]{6,}$ ]] || { echo '영문과 숫자만 6자 이상으로 정해 주세요.'; exit 1; }
-  printf '한 번 더: '; read -rs again; echo
-  [ "$SANHAENG_PASS" = "$again" ] || { echo '두 비밀번호가 다릅니다. 다시 실행해 주세요.'; exit 1; }
-fi
+# --window asks in a window that shows a dot for every key; without it the terminal asks and shows nothing.
+ask() {
+  if [ "${window:-}" ]; then osascript -e 'on run a' -e 'activate' -e 'text returned of (display dialog (item 1 of a) default answer "" with hidden answer with title "산행 2 업로드 키" buttons {"취소", "확인"} default button "확인" cancel button "취소")' -e 'end run' "$1"
+  else printf '%s: ' "$1" >&2; read -rs REPLY; echo >&2; printf '%s' "$REPLY"; fi
+}
+window=; [ "${1:-}" = --window ] && window=1
+note=
+while :; do
+  SANHAENG_PASS="$(ask "${note}업로드 키 비밀번호 (영문·숫자 6자 이상)")" || { echo '취소했습니다.'; exit 1; }
+  [ -n "$new" ] || break
+  [[ "$SANHAENG_PASS" =~ ^[A-Za-z0-9]{6,}$ ]] || { note='영문과 숫자만 6자 이상으로 정해 주세요. '; continue; }
+  again="$(ask '같은 비밀번호를 한 번 더 입력해 주세요')" || { echo '취소했습니다.'; exit 1; }
+  [ "$SANHAENG_PASS" != "$again" ] || break
+  note='두 비밀번호가 달랐습니다. 다시 정해 주세요. '
+done
 export SANHAENG_PASS
 if [ -n "$new" ]; then
   (umask 077; mkdir -p "$(dirname "$key")"
