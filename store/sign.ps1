@@ -28,9 +28,9 @@ try {
   $env:SANHAENG_KEY = $key; $env:JAVA_HOME = $jdk; $env:ANDROID_HOME = "$HOME\android-tools\sdk"
   $g = Get-ChildItem "$HOME\.gradle\wrapper\dists\gradle-9.8.2-all\*\*\bin\gradle.bat" | Select-Object -First 1
   Push-Location "$PSScriptRoot\..\android"
-  try { & $g.FullName --offline --no-daemon assembleRelease bundleRelease; if ($LASTEXITCODE) { throw 'Build failed.' } } finally { Pop-Location }
+  try { & $g.FullName --no-daemon assembleRelease bundleRelease; if ($LASTEXITCODE) { throw 'Build failed.' } } finally { Pop-Location }
   $out = "$PSScriptRoot\..\android\build\outputs"
   Copy-Item "$out\bundle\release\Sanhaeng2-release.aab" "$PSScriptRoot\google-play\sanhaeng2-1.0.0.aab" -Force
-  foreach ($d in 'onestore', 'galaxy') { Copy-Item "$out\apk\release\Sanhaeng2-release.apk" "$PSScriptRoot\$d\sanhaeng2-1.0.0.apk" -Force }
+  foreach ($d in 'onestore', 'galaxy') { New-Item -ItemType Directory -Force "$PSScriptRoot\$d" | Out-Null; Copy-Item "$out\apk\release\Sanhaeng2-release.apk" "$PSScriptRoot\$d\sanhaeng2-1.0.0.apk" -Force }
   Write-Host "DONE. Back up this file and remember the password: $key" -ForegroundColor Green
 } finally { $env:SANHAENG_PASS = $null; $env:SANHAENG_KEY = $null }
