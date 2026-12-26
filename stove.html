@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#bfe6f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>산행 · Sanhaeng</title>
+<meta name="description" content="다람쥐와 함께 버튼 두 개로 오르는 한국의 산 20곳. 사계절 등산 러너 게임.">
+<meta property="og:title" content="산행 · Sanhaeng">
+<meta property="og:description" content="다람쥐와 떠나는 사계절 등산 여행">
+<meta property="og:image" content="https://kimjiwon43.github.io/sanhaeng/share.jpg">
+<link rel="stylesheet" href="css/base.css?v=20261226b">
+<link rel="stylesheet" href="css/nav.css?v=20261226b">
+<link rel="stylesheet" href="css/title.css?v=20261226b">
+<link rel="stylesheet" href="css/gender.css?v=20261226b">
+<link rel="stylesheet" href="css/worldmap.css?v=20261226b">
+<link rel="stylesheet" href="css/camp.css?v=20261226b">
+<link rel="stylesheet" href="css/gear.css?v=20261226b">
+<link rel="stylesheet" href="css/play.css?v=20261226b">
+<link rel="stylesheet" href="css/result.css?v=20261226b">
+<link rel="stylesheet" href="css/portrait.css?v=20261226b">
+<style>
+/* 스토브 웹플레이어는 위쪽 64px 에 자체 버튼을 띄운다. 게임 전체를 그 아래에 맞춘다(아래 innerHeight 와 한 쌍) */
+#stage{top:calc(50% + 32px)}
+#askStats{position:fixed;z-index:50;left:10px;bottom:10px;width:max-content;max-width:min(320px,calc(50vw - 26vh));box-sizing:border-box;padding:8px 14px;border:2px solid #18394d;border-radius:14px;background:#fffdf3;color:#18394d;font:600 13px/1.45 system-ui,sans-serif;text-align:center;text-wrap:balance}
+@media(max-aspect-ratio:4/5){#askStats{left:12px;right:12px;width:auto;max-width:none}}
+#askStats[hidden]{display:none}
+#askStats:lang(ko){word-break:keep-all}
+#askStats button{margin:6px 3px 0;padding:5px 12px;border:1.5px solid #18394d;border-radius:99px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+</style>
+<script>(function () { var g = Object.getOwnPropertyDescriptor(window, 'innerHeight').get; Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return g.call(window) - 64; } }); })();
+var STOVE_TITLE = '#stage[data-screen=title]';</script>
+<script src="stove.js?v=1"></script>
+</head>
+<body>
+<div id="safeProbe" aria-hidden="true"></div>
+<div id="stage" data-screen="title">
+<canvas id="cv" width="960" height="540"></canvas>
+<!-- 화면별 <section id="scr-…"> 은 js/screens/*.js 가 등록하면서 여기(#modal 앞)에 붙인다 -->
+<div id="hud" aria-live="polite"></div>
+<div id="navbar"></div>
+<button id="btnBack" class="btn paper rbtn" data-i18n-aria="app.back"></button>
+<button id="btnMute" class="btn paper rbtn" data-i18n-aria="app.sound"></button>
+<button id="btnPause" class="btn paper rbtn" data-i18n-aria="app.pause"><i class="pauseBars"></i></button>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+<canvas id="wipe"></canvas>
+<div id="buildTag">v1.2.0 · 20261224c</div>
+</div>
+<script src="js/i18n.js?v=20261226b"></script>
+<script src="js/config.js?v=20261226b"></script>
+<script src="js/data.js?v=20261226b"></script>
+<script src="js/core.js?v=20261226b"></script>
+<script src="js/metrics.js?v=20261226b"></script>
+<script>/* 익명 플레이 지표: key 가 비면 보내지 않는다. 화면 촬영(#shot=)은 세지 않는다 */
+const metrics = createMetrics({ game: 'sanhaeng1', key: 'G-YJ2WB3Q6NX', version: '1.2.3', lang: () => LANG, muted: () => location.hash.startsWith('#shot=') });</script>
+<script src="js/audio.js?v=20261226b"></script>
+<script src="js/ads.js?v=20261226b"></script>
+<script src="js/draw/hero.js?v=20261226b"></script>
+<script src="js/draw/hiker.js?v=20261226b"></script>
+<script src="js/draw/hero-wear.js?v=20261226b"></script>
+<script>const originalHiker = drawHiker;</script>
+<script src="js/draw/hero-sprite.js?v=20261226b"></script>
+<script>HeroSprite.fallback = originalHiker;</script>
+<script src="js/draw/sprites.js?v=20261226b"></script>
+<script src="js/draw/props.js?v=20261226b"></script>
+<script src="js/draw/scenery.js?v=20261226b"></script>
+<script src="js/draw/fx.js?v=20261226b"></script>
+<script src="js/draw/island.js?v=20261226b"></script>
+<script src="js/draw/village.js?v=20261226b"></script>
+<script src="js/draw/items.js?v=20261226b"></script>
+<script src="js/ui/icons.js?v=20261226b"></script>
+<script src="js/ui/artimg.js?v=20261226b"></script>
+<script src="js/ui/scene.js?v=20261226b"></script>
+<script src="js/ui/kit.js?v=20261226b"></script>
+<script src="js/ui/nav.js?v=20261226b"></script>
+<script src="js/ui/settings.js?v=20261226b"></script>
+<script src="js/ui/dex.js?v=20261226b"></script>
+<script src="js/items.js?v=20261226b"></script>
+<script src="js/screens/title.js?v=20261226b"></script>
+<script src="js/screens/gender.js?v=20261226b"></script>
+<script src="js/screens/worldmap.js?v=20261226b"></script>
+<script src="js/screens/camp.js?v=20261226b"></script>
+<script src="js/screens/gear.js?v=20261226b"></script>
+<script src="js/screens/play.js?v=20261226b"></script>
+<script src="js/screens/result.js?v=20261226b"></script>
+<script src="trail.js?v=20261226b"></script>
+<script src="js/boot.js?v=20261226b"></script>
+</body>
+</html>
