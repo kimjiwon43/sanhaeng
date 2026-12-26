@@ -83,3 +83,17 @@
 #tut .tutSub{font-size:20px;color:#6a5a66;margin-top:4px}
 @keyframes tutPulse{0%,100%{opacity:.55}50%{opacity:1}}
 .pauseBars{width:16px;height:20px;box-sizing:border-box;border:solid var(--ink);border-width:0 6px;border-radius:2px;position:relative;z-index:1}
+
+/* 첫 산행 안내 · 구조 장면 넘기기 */
+#coach{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:86%;top:92px;display:none;padding:10px 28px;border:5px solid var(--ink);border-radius:30px;background:#fff8e6;color:var(--ink);font-size:32px;line-height:1.3;text-align:center;word-break:keep-all;box-shadow:0 8px 0 rgba(53,48,90,.55);animation:popin .2s;z-index:5}
+#coach b{color:#e0502a}
+@keyframes popin{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+#stage[data-coach=jump] #zoneL,#stage[data-coach=slide] #zoneR{animation:call .6s infinite alternate;opacity:1}
+#stage[data-coach=jump] #zoneR,#stage[data-coach=slide] #zoneL{opacity:.25}
+#stage[data-coach=jump] #zoneL{transform-origin:left bottom}#stage[data-coach=slide] #zoneR{transform-origin:right bottom}
+@keyframes call{0%{transform:scale(1)}100%{transform:scale(1.5)}}
+#skipTip{display:none;position:absolute;left:0;right:0;bottom:calc(64px + var(--sab));text-align:center;font-size:24px;color:#fff;text-shadow:0 0 4px var(--ink),0 0 4px var(--ink),0 2px 0 var(--ink)}
+#comboTxt{transform-origin:left center;top:calc(186px + var(--sat))}
+#comboTxt.hot{color:#ffc94d;font-size:32px}
+#hpWrap.low{animation:lowhp .5s infinite alternate}
+@keyframes lowhp{0%{box-shadow:0 4px 0 rgba(53,48,90,.55)}100%{box-shadow:0 0 0 6px #ff3b4e}}

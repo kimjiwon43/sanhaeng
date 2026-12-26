@@ -44,7 +44,11 @@ Screens.register('title', {
   primary() { if (!$('#ttlStart').disabled) ttlGo(); },
   draw(c) {
     const sub = $('#ttlEn');
-    if (!ArtImg.cover(c, 'assets/art/title.jpg', W, H, { cropB: 0.04, fy: 0.3 })) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); sub.style.display = 'none'; return; }
+    /* 세로 화면: 제목이 잘리지 않는 만큼만 키우고, 아래는 언덕 색으로 잇는다 */
+    const ah = PT ? Math.min(H, 930) : H;
+    if (!ArtImg.cover(c, 'assets/art/title.jpg', W, ah, { cropB: 0.04, fy: 0.3, fx: PT ? 0.53 : 0.5 })) { c.fillStyle = '#bfe6f5'; c.fillRect(0, 0, W, H); sub.style.display = 'none'; return; }
+    if (H > ah) { const g = c.createLinearGradient(0, ah - 130, 0, H); g.addColorStop(0, 'rgba(158,203,98,0)'); g.addColorStop(130 / (H - ah + 130), '#9ecb62'); g.addColorStop(1, '#6fa650'); c.fillStyle = g; c.fillRect(0, ah - 130, W, H - ah + 130);
+      [[60, 0.72, 4, 190], [660, 0.66, 3, 170], [120, 0.95, 3, 230], [610, 0.97, 4, 260], [360, 0.7, 4, 130]].forEach(([x, y, i, w]) => Sprites.stand(c, 'trees-spring', i, x, H * y, w, w)); }
     /* 영어: 그림 속 한글 부제 자리에 영어 이름표를 얹는다 */
     const [x, y] = ArtImg.map(0.5, 0.577); sub.style.display = LANG === 'en' ? 'block' : 'none'; sub.style.left = x + 'px'; sub.style.top = y + 'px';
   }

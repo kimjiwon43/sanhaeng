@@ -56,6 +56,7 @@ function renderCamp() {
   const col = CAMP.dk === 'easy' ? '#bff0c8' : CAMP.dk === 'normal' ? '#ffe27a' : '#ffb3a7';
   const note = !open
     ? _t(CAMP.dk === 'normal' ? 'camp.lockNormal' : 'camp.lockHard')
+    : needGear(m) ? `<b style="color:#a3261c">${_t('camp.needGear', { label: GATES[m.season].label })}</b> <button id="campShop" class="btn sm sky" style="pointer-events:auto;margin-left:8px">${_t('camp.getGear')}</button>`
     : _t(CAMP.dk === 'hard' ? 'camp.noteHard' : CAMP.dk === 'normal' ? 'camp.noteNormal' : 'camp.noteEasy');
   box.innerHTML = `
     <div class="campNote" style="position:absolute;left:50%;top:${54 + 334}px;transform:translateX(-50%);width:560px;display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:20px;border:4px solid #4a2c1a;background:${col};box-sizing:border-box;pointer-events:none">
@@ -72,5 +73,6 @@ function renderCamp() {
     audioWake(); sfx('click'); state.sel = { m: m.id, d: CAMP.dk }; startPlay(m.id, CAMP.dk);
   };
   box.querySelectorAll('[data-bonus]').forEach(b => b.onclick = () => { const k = b.dataset.bonus; if (!bonusOpen()) { sfx('nope'); toast(_t('camp.needAll')); return; } audioWake(); sfx('click'); state.sel = { m: m.id, d: k }; startPlay(m.id, k); });
+  const cs = $('#campShop'); if (cs) cs.onclick = () => { sfx('click'); state.season = m.season; go('shop', { tab: 'shop', from: 'camp', filter: m.season === 'summer' ? 'shoes' : 'tool' }); };
   const bb = $('#campBack'); if (bb) bb.onclick = () => { sfx('click'); go('worldmap'); };
 }

@@ -15,10 +15,11 @@ function cloudWipe(done) {
   const step = () => {
     k++;
     const u = Math.min(1, k / T), cover = u < 0.5 ? u * 2 : (1 - u) * 2;
+    const W = w.width, H = w.height, n = H > W ? 33 : 11;   /* 도중에 화면 크기가 바뀌어도 이 전환은 처음 크기로 그린다 */
     g.clearRect(0, 0, W, H);
     if (cover > 0.01) {
-      for (let i = 0; i < 11; i++) {
-        const x = (i / 10) * (W + 160) - 80, y = H * 0.5 + Math.sin(i * 1.7) * H * 0.42;
+      for (let i = 0; i < n; i++) {
+        const x = (i % 11 / 10) * (W + 160) - 80, y = H * 0.5 + Math.sin(i * 1.7) * H * 0.42;
         const r = 150 * cover + 30;
         g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#f2fbff'; g.fill();
         g.lineWidth = 4; g.strokeStyle = 'rgba(74,44,26,.16)'; g.stroke();

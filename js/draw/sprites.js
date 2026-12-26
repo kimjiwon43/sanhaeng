@@ -47,18 +47,26 @@ const Sprites = (() => {
     if (!e) { e = store[name] = { list: null }; const i = new Image(); i.onload = () => { e.list = cut(i); }; i.src = 'assets/art/' + name + '.jpg'; }
     return e.list;
   }
+  /* 장애물 둘레의 밝은 테두리: 덤불·나무와 한눈에 구분된다. 한 번만 만들어 둔다 */
+  const HALO = 12, halos = new Map();
+  function halo(im) {
+    let h = halos.get(im); if (h) return h; h = document.createElement('canvas'); h.width = im.width + HALO * 2; h.height = im.height + HALO * 2;
+    const g = h.getContext('2d'); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10; g.drawImage(im, HALO + Math.cos(a) * HALO * 0.9, HALO + Math.sin(a) * HALO * 0.9); }
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff0a0'; g.fillRect(0, 0, h.width, h.height); halos.set(im, h); return h;
+  }
   /* 아래 가운데 기준으로 그린다. 상자(maxW×maxH)에 비율 유지로 맞춘다 */
   function stand(c, name, idx, x, y, maxW, maxH, o) {
     const l = get(name), im = l && l[idx]; if (!im) return false; o = o || {};
     const k = Math.min(maxW / im.width, maxH / im.height), w = im.width * k, h = im.height * k;
     c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); if (o.sx || o.sy) c.scale(1 + (o.sx || 0), 1 + (o.sy || 0));
+    if (o.halo) c.drawImage(halo(im), -w / 2 - HALO * k, -h - HALO * k, w + HALO * 2 * k, h + HALO * 2 * k);
     c.drawImage(im, -w / 2, -h, w, h); c.restore(); return true;
   }
   /* 가운데 기준 */
   function center(c, name, idx, x, y, size, o) {
     const l = get(name), im = l && l[idx]; if (!im) return false; o = o || {};
     const k = size / Math.max(im.width, im.height), w = im.width * k, h = im.height * k;
-    c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); return true;
+    c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); if (o.halo) c.drawImage(halo(im), -w / 2 - HALO * k, -h / 2 - HALO * k, w + HALO * 2 * k, h + HALO * 2 * k); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); return true;
   }
   ['rescue', 'summit', 'props-obs', 'props-items', 'bins', 'ruins', 'trees-spring', 'trees-summer', 'trees-fall', 'trees-winter'].forEach(get);
   return { get, stand, center };

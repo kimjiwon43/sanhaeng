@@ -126,7 +126,10 @@ const SFX = {
   click: () => tone(660, 0.06, 'triangle', 0.08),
   jump: () => tone(380, 0.16, 'square', 0.06, 380),
   jump2: () => tone(560, 0.16, 'square', 0.06, 380),
-  coin: () => { tone(988, 0.06, 'square', 0.05); tone(1480, 0.1, 'square', 0.05, 0, 0.05); },
+  /* 콤보가 이어질수록 음이 올라간다 */
+  coin: n => { const k = Math.pow(2, [0, 2, 4, 7, 9, 12][Math.min(5, Math.floor((n || 0) / 2))] / 12); tone(988 * k, 0.06, 'square', 0.05); tone(1480 * k, 0.1, 'square', 0.05, 0, 0.05); },
+  dodge: n => tone(520 + Math.min(12, n || 0) * 40, 0.09, 'triangle', 0.09, 260),
+  combo: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.12, 'triangle', 0.09, 0, i * 0.05)); },
   hit: () => { noise(0.25, 0.25, 600); tone(150, 0.25, 'sawtooth', 0.12, -90); },
   heal: () => { tone(520, 0.1, 'sine', 0.1); tone(780, 0.14, 'sine', 0.1, 0, 0.08); },
   buy: () => { [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.12, 'triangle', 0.09, 0, i * 0.07)); },
@@ -141,12 +144,12 @@ const SFX = {
   wipe: () => noise(0.5, 0.1, 1200),
   pop: () => tone(520, 0.1, 'triangle', 0.08, 260)
 };
-function sfx(n) { try { SFX[n] && SFX[n](); } catch (e) { } }
+function sfx(n, a) { try { SFX[n] && SFX[n](a); } catch (e) { } }
 
 /* ===== 렌더링 공통 ===== */
 const cv = $('#cv'), cx = cv.getContext('2d'), STAGE = $('#stage');
 let RES = 1;
-let PT = false, W = BAL.W, OX = 0, CAMLEAD = BAL.camLead; const H = BAL.H; /* 논리 높이 540 고정, 논리 폭 W = clamp(540×창비, 960, 1170) (SCREENS 1-1) */
+let PT = false, W = BAL.W, H = BAL.H, OX = 0, CAMLEAD = BAL.camLead, CAMBASE = BAL.camBaseY, viewOf = 'title'; /* 논리 높이 540, 논리 폭 W = clamp(540×창비, 960, 1170) (SCREENS 1-1). 세로 화면의 타이틀·놀이만 H 가 창 전체 높이다 */
 /* safe-area 논리 좌표: L/R/C/T/B 는 safe 경계(배경은 무시, 버튼·글자·HUD 는 이 안). 전역 T 는 게임 시계라 SAF 로 묶는다 */
 const SAF = { L: 0, R: 960, C: 480, T: 0, B: 540, l: 0, r: 0, t: 0, b: 0 };
 const fitHooks = [], stepHooks = [], screenHooks = [];
@@ -196,7 +199,7 @@ const TAB_PAIRS = ['worldmap>gear', 'gear>worldmap', 'gear>gear', 'camp>gear', '
 function autoTr(from, to) { const k = from + '>' + to; return CLOUD_PAIRS.includes(k) ? 'cloud' : TAB_PAIRS.includes(k) ? 'tab' : 'cut'; }
 let swapping = false;
 function enterScreen(name, args) {
-  Screens.leave(); state.screen = name; state.args = args || null; STAGE.dataset.screen = name; Screens.show(name); CAM.x = CAM.y = 0; if (name !== 'play') FX.length = 0;
+  Screens.leave(); state.screen = name; state.args = args || null; STAGE.dataset.screen = name; setView(name); Screens.show(name); CAM.x = CAM.y = 0; if (name !== 'play') FX.length = 0;
   screenHooks.forEach(f => f(name, args || {})); Screens.enter(name, args || {});
 }
 function go(name, args, opt) {
@@ -217,10 +220,14 @@ function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.
 function toast(msg) { Toast(msg); }
 
 /* ===== 메인 루프 ===== */
+/* 화면마다 그림 크기가 다르다(세로 화면) */
+function setView(name) { if (viewOf === name) return; viewOf = name; if (PT) fit(); }
 function fit() {
   const iw = innerWidth, ih = Math.max(1, innerHeight), ar = iw / ih, was = PT; PT = ar < 0.8;   /* 세로 화면: 그림은 720×540, 그 아래 빈 자리에 버튼(css/portrait.css) */
-  W = PT ? 720 : clamp(Math.round(H * ar), 960, 1170); OX = (W - 960) / 2; CAMLEAD = PT ? 150 : W > 960 ? Math.round(W * 0.3) : BAL.camLead;
-  const s = PT ? Math.min(iw / W, ih / 1220) : Math.min(iw / W, ih / H), VH = PT ? Math.round(ih / s) : H; STAGE.style.width = W + 'px'; STAGE.style.height = VH + 'px'; STAGE.classList.toggle('pt', PT); STAGE.style.transform = `translate(-50%,-50%) scale(${s})`; cv.style.width = W + 'px';
+  const run = PT && viewOf === 'play', B = BAL.H;   /* 세로 놀이: 창을 꽉 채운다. 앞이 보이는 거리(W-CAMLEAD=570)는 그대로 두고 뒤쪽만 줄여 그림을 키운다 */
+  W = run ? 660 : PT ? 720 : clamp(Math.round(B * ar), 960, 1170); OX = (W - 960) / 2; CAMLEAD = run ? 90 : PT ? 150 : W > 960 ? Math.round(W * 0.3) : BAL.camLead;
+  const s = run ? iw / W : PT ? Math.min(iw / W, ih / 1220) : Math.min(iw / W, ih / B), VH = PT ? Math.round(ih / s) : B;
+  H = PT && (run || viewOf === 'title') ? VH : B; CAMBASE = run ? Math.round(H * 0.64) : BAL.camBaseY; cv.style.height = H + 'px'; STAGE.style.width = W + 'px'; STAGE.style.height = VH + 'px'; STAGE.classList.toggle('pt', PT); STAGE.style.transform = `translate(-50%,-50%) scale(${s})`; cv.style.width = W + 'px';
   /* safe-area: 화면 가장자리 인셋 중 레터박스가 이미 먹은 만큼을 뺀 뒤 논리 px 로 (?safe=위,오,아래,왼 CSS px 로 흉내 낼 수 있다) */
   const pr = getComputedStyle($('#safeProbe')), ins = DBG.safe || [parseFloat(pr.paddingTop) || 0, parseFloat(pr.paddingRight) || 0, parseFloat(pr.paddingBottom) || 0, parseFloat(pr.paddingLeft) || 0];
   const mx = (iw - W * s) / 2, my = (ih - VH * s) / 2;
@@ -228,7 +235,7 @@ function fit() {
   SAF.L = SAF.l; SAF.R = W - SAF.r; SAF.C = W / 2; SAF.T = SAF.t; SAF.B = H - SAF.b;
   const rs = STAGE.style; rs.setProperty('--s', s); rs.setProperty('--ox', OX + 'px'); rs.setProperty('--W', W + 'px');
   rs.setProperty('--sal', SAF.l + 'px'); rs.setProperty('--sar', SAF.r + 'px'); rs.setProperty('--sat', SAF.t + 'px'); rs.setProperty('--sab', SAF.b + 'px');
-  RES = clamp(s * (window.devicePixelRatio || 1), 1, 2); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES);
+  RES = Math.max(1, Math.min(2, s * (window.devicePixelRatio || 1), Math.sqrt(3.2e6 / (W * H)))); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES);
   fitHooks.forEach(f => f());
   if (was !== PT) { if (state.screen === 'camp') renderCamp(); else if (state.screen === 'gear') gearRender(); else if (state.screen === 'result') fitResult(); }
 }

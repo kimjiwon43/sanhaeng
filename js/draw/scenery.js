@@ -72,10 +72,23 @@ function scatter(c, S, wx, sx, sy, k) {
   else if (ty === 3) { c.beginPath(); c.ellipse(-4, -3, 6, 4.2, 0, 0, 7); outlineFill(c, '#c9c6d6', 2.2); c.beginPath(); c.ellipse(5, -2, 4.4, 3.2, 0, 0, 7); outlineFill(c, '#b6b3c6', 2.2); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-5.5, -4.5, 2, 1.1, -0.4, 0, 7); c.fill(); }
   c.restore();
 }
+/* 세로 화면은 길 아래가 넓다: 앞쪽 언덕을 겹쳐 깊이를 준다(앞일수록 조금 더 빨리 흐른다) */
+function groundLayers(c, S, camX, pts) {
+  const y0 = pts[pts.length >> 1][1], cols = [0.16, 0.3, 0.44].map(u => mix(S.pal.groundD, S.id === 'winter' ? '#5d7fb8' : S.id === 'fall' ? '#5a4a1c' : '#0f4a34', u));
+  for (let i = 0; i < 3; i++) {
+    const par = 1.12 + i * 0.16, base = y0 + 118 + i * 104, cam = camX * par, top = wx => base + 20 * Math.sin(wx * 0.006 + i * 2.1) + 9 * Math.sin(wx * 0.017 + i);
+    if (base - 30 > H) break;
+    c.beginPath(); c.moveTo(-16, H + 10); for (let sx = -16; sx <= W + 16; sx += 16) c.lineTo(sx, top(sx + cam)); c.lineTo(W + 16, H + 10); c.closePath(); c.fillStyle = cols[i]; c.fill();
+    c.beginPath(); for (let sx = -16; sx <= W + 16; sx += 16) c.lineTo(sx, top(sx + cam) + 4); c.lineWidth = 7; c.strokeStyle = 'rgba(255,255,255,.13)'; c.stroke();
+    const gap = 150 - i * 12;
+    for (let n = Math.floor(cam / gap); n * gap < cam + W + gap; n++) { const k = (Math.imul(n + i * 131, 2654435761) >>> 0) % 997, wx = n * gap + k % 60, sx = wx - cam; if (k % 5 < 2) Sprites.stand(c, 'trees-' + S.id, 3 + (k & 1), sx, top(wx) + 14, 96 + i * 18, 62 + i * 12); else { c.save(); c.translate(sx, top(wx)); c.scale(1.25 + i * 0.2, 1.25 + i * 0.2); scatter(c, S, 0, 0, 0, k); c.restore(); } }
+  }
+}
 function drawGround(c, S, camX, camY, gy) {
   const pts = []; for (let sx = -16; sx <= W + 16; sx += 16) pts.push([sx, gy(sx + camX) - camY]);
   c.beginPath(); c.moveTo(-16, H + 10); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(W + 16, H + 10); c.closePath(); c.fillStyle = S.pal.ground; c.fill();
   c.beginPath(); c.moveTo(-16, H + 10); pts.forEach(p => c.lineTo(p[0], p[1] + 56)); c.lineTo(W + 16, H + 10); c.closePath(); c.fillStyle = S.pal.groundD; c.fill();
+  if (H > 700) groundLayers(c, S, camX, pts);
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1] + 8) : c.moveTo(p[0], p[1] + 8)); c.lineWidth = 10; c.strokeStyle = mix(S.pal.ground, '#ffffff', 0.55); c.stroke();
   c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineWidth = 6.5; c.strokeStyle = PAL.line; c.stroke();
@@ -85,7 +98,7 @@ function drawGround(c, S, camX, camY, gy) {
 /* ===== 날씨 파티클 ===== */
 const WX = { type: null, list: [] };
 function initWeather(type) {
-  WX.type = type; const n = type === 'rain' ? 90 : type === 'none' ? 0 : 55; const r = makeRng(7);
+  WX.type = type; const n = Math.round((type === 'rain' ? 90 : type === 'none' ? 0 : 55) * Math.min(1.7, Math.max(1, W * H / 518400))); const r = makeRng(7);
   WX.list = Array.from({ length: n }, () => { const o = { x: r() * W, y: r() * H, s: 0.6 + r() * 0.8, ph: r() * 6.28, rot: r() * 6.28, c: Math.floor(r() * 3) }, q = r(); o.k = q < 0.07 ? 'heart' : q < 0.2 ? 'spark' : 'base'; return o; });
 }
 function updateWeather(dt, push, boost) {
@@ -117,9 +130,26 @@ function buildLobbyDecor() {
 }
 function drawScene(c, S, gyBase) { drawBackdrop(c, S, 0, 0, T); const gy = gyBase === undefined ? flatGy : () => gyBase; drawGround(c, S, 0, 0, gy); for (const d of LOBBY_DECOR) drawDecor(c, S, d, d.x, gy(d.x), T); }
 
+/* 세로 놀이 화면: 그림을 지나치게 늘리지 않고 길 뒤에 세우고, 위는 그림의 하늘색을 이어 구름을 띄운다 */
+const tallArt = {};
+function drawTallBackdrop(c, S, im, camX, cy) {
+  let A = tallArt[S.id];
+  if (!A) {
+    const sw = Math.floor(im.naturalWidth * 0.97), sh = Math.floor(im.naturalHeight * 0.9), cv = document.createElement('canvas'); cv.width = sw; cv.height = sh;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0, sw, sh, 0, 0, sw, sh); const p = g.getImageData(Math.round(sw * 0.42), 6, 1, 1).data;
+    const m = g.createLinearGradient(0, 0, 0, sh * 0.2); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 0, sw, sh * 0.2);
+    A = tallArt[S.id] = { cv, sky: '#' + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, '0')).join('') };
+  }
+  const h = Math.min(CAMBASE + 40, 780), y = CAMBASE + 60 - h - (cy || 0) * 0.05, tw = A.cv.width * h / A.cv.height, off = -(camX || 0) * 0.12;
+  const g = c.createLinearGradient(0, 0, 0, y + h * 0.2); g.addColorStop(0, mix(A.sky, S.pal.skyTop, 0.35)); g.addColorStop(1, A.sky); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 4; i++) { const sp = W + 260, x = ((i * 233 - (camX || 0) * (0.05 + i * 0.012) - T * 6) % sp + sp) % sp - 130, yy = 200 + (i * 97 % 190), k = 0.95 + (i % 3) * 0.25; if (yy > y + h * 0.3) continue; c.save(); c.globalAlpha = 0.8; cloudShape(c, x, yy, k); c.fillStyle = '#ffffff'; c.fill(); c.clip(); c.fillStyle = 'rgba(190,205,235,.45)'; c.fillRect(x - 60 * k, yy + 8 * k, 130 * k, 30 * k); c.restore(); }
+  for (let i = Math.floor(-off / tw) - 1; i * tw + off < W; i++) { const x = off + i * tw; if (x + tw < 0) continue; c.save(); c.translate(x, y); if (i & 1) { c.translate(tw, 0); c.scale(-1, 1); } c.drawImage(A.cv, 0, 0, tw + 1, h); c.restore(); }
+  return true;
+}
 /* Flow 배경 일러스트: 화면 높이에 맞춰 좌우 거울 반복(이음새 없음)하며 느리게 흐른다 */
 function drawArtBackdrop(c, S, camX, cy) {
   const im = ArtImg.get('assets/art/bg-' + S.id + '.jpg'); if (!im.complete || !im.naturalWidth) return false;
+  if (H > 700) return drawTallBackdrop(c, S, im, camX, cy);
   const sw = im.naturalWidth * 0.97, sh = im.naturalHeight * 0.9, k = H * 0.82 / sh, tw = sw * k;
   const off = -(camX || 0) * 0.12, oy = -(cy || 0) * 0.05 + 6;
   c.fillStyle = S.pal.skyBot; c.fillRect(0, 0, W, H);

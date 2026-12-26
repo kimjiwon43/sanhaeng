@@ -19,7 +19,7 @@
   #journal button{font-size:22px;min-height:54px}
   #ttlStart:enabled{background:linear-gradient(#ffe99a,#ffb639);border-color:#502f20;box-shadow:0 6px #502f20,0 12px 24px #40281655}
   #ttlBarWrap{transition:opacity .3s}
-  #ttlWrap:has(+ #ttlStart:enabled){opacity:0}
+  #ttlWrap:has(~ #ttlStart:enabled){opacity:0}
   #trailNote{font-size:19px;color:#145e48;background:#dcf2d6;border-radius:10px;padding:4px 9px}
   `;
   document.head.append(css);
@@ -57,7 +57,7 @@
   cv.addEventListener('pointerdown',e=>{if($('#journal'))e.stopImmediatePropagation()},true);
   btn.onclick=()=>book(false);
   const originalEnter=map.enter;
-  map.enter=function(life){originalEnter.call(this,life);if(!guideSeen&&!NOSAVE){guideSeen=true;book(true,true);try{localStorage.setItem('trailGuide1','1')}catch{}}};
+  map.enter=function(life){originalEnter.call(this,life);if(!guideSeen&&!coachSeen()&&!NOSAVE){guideSeen=true;book(true,true);try{localStorage.setItem('trailGuide1','1')}catch{}}};
   const leave=map.exit;
   map.exit=function(){document.getElementById('journal')?.remove();leave?.call(this)};
   const counter=el('div');
@@ -100,7 +100,7 @@
       for(const w of [18,52,85]){g.fillStyle='#fffce717';g.beginPath();g.moveTo(448-w,0);g.lineTo(455-w,0);g.lineTo(338-w*2,232);g.lineTo(307-w*2,232);g.fill()}
       light.set(id,a);
     }
-    c.save();c.drawImage(light.get(id),0,0,W,H);
+    c.save();c.drawImage(light.get(id),0,0,W,Math.min(H,640));
     for(let i=0;i<18;i++){const u=((i*137-x*.19)%W+W)%W,v=75+i*71%240+10*Math.sin(t+i);
       c.globalAlpha=.35+.3*Math.sin(t*2+i);c.fillStyle='#fffad9';c.beginPath();c.ellipse(u,v,1+i%4,2,t*.5+i,0,Math.PI*2);c.fill()}
     c.restore();

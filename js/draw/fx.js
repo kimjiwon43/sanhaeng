@@ -16,7 +16,10 @@ function star4(c, r) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i 
 function drawFx(c) {
   for (const p of FX) {
     const a = clamp(p.life / p.max, 0, 1), sx = p.screen ? p.x : p.x - CAM.x, sy = p.screen ? p.y : p.y - CAM.y;
-    c.save(); c.globalAlpha = Math.min(1, a * 1.6); c.translate(sx, sy); c.rotate(p.rot);
+    c.save(); c.globalAlpha = Math.min(1, a * 1.6);
+    if (p.kind === 'text') { c.font = `900 ${p.size}px ${FONT}`; const hw = Math.min(W / 2, c.measureText(p.text).width / 2 + 8); c.translate(clamp(sx, hw, W - hw), sy); }   /* 글자가 화면 밖으로 잘리지 않게 */
+    else c.translate(sx, sy);
+    c.rotate(p.rot);
     if (p.kind === 'puff') { const r = p.size * (1 + (1 - a) * 1.4); c.fillStyle = p.color; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); }
     else if (p.kind === 'spark') { c.fillStyle = p.color; star4(c, p.size * 1.6 * (0.5 + a)); c.fill(); }
     else if (p.kind === 'heart') { c.fillStyle = '#ff5a78'; c.beginPath(); const r = p.size; c.moveTo(0, r * 0.9); c.bezierCurveTo(-r * 2, -r * 0.4, -r * 0.7, -r * 1.6, 0, -r * 0.5); c.bezierCurveTo(r * 0.7, -r * 1.6, r * 2, -r * 0.4, 0, r * 0.9); c.fill(); c.lineWidth = 2; c.strokeStyle = PAL.line; c.stroke(); }

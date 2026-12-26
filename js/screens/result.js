@@ -23,15 +23,48 @@ function renderResult(life) {
   const evs = R.evLog.map(e => `<span class="tag">${e()}</span>`).join('') || `<span style="opacity:.6">${_t('res.none')}</span>`;
   const cond = R.kind === 'clear' ? `<div class="row"><span>${_t('res.hp', { mark: R.hpPct >= BAL.starHp ? '✔' : '✖', n: Math.round(R.hpPct * 100) })}</span><span>${_t('res.ac', { mark: R.acPct >= BAL.starAcorn ? '✔' : '✖', n: Math.round(R.acPct * 100) })}</span></div>` : '';
   const work = `<div class="row"><span>${_t('res.work', { a: R.sorted || 0, b: R.trashTotal || 0 })}</span><span>${_t('res.found', { a: R.delivered || 0, b: R.lostTotal || 0 })}</span></div>`;
-  $('#resInfo').innerHTML = `<div class="row" id="resGain"><span>${_t('res.gain')}</span><span><b>+${R.gain}</b></span></div><div class="row"><span>${_t('res.shards')}</span><span><b>+${R.shards}</b>${R.badges ? _t('res.badge', { n: R.badges }) : ''}</span></div>${work}${cond}<div class="tags">${_t('res.stickers')} ${stk}</div><div class="tags" id="resEvents">${_t('res.events')} ${evs}</div>`;
+  $('#resInfo').innerHTML = goalHtml(R) + `<div class="row" id="resGain"><span>${_t('res.gain')}</span><span><b>+${R.gain}</b></span></div><div class="row"><span>${_t('res.shards')} <b>+${R.shards}</b>${R.badges ? _t('res.badge', { n: R.badges }) : ''}</span>${R.combo >= 3 ? `<span>${_t('res.combo')} <b>${R.combo}</b></span>` : ''}</div>${work}${cond}<div class="tags">${_t('res.stickers')} ${stk}</div><div class="tags" id="resEvents">${_t('res.events')} ${evs}</div>`;
   renderAdDouble(R);
   fitResult();
   const btns = $('#resBtns'); btns.innerHTML = ''; const again = el('button', 'btn sun', _t('res.again')), map = el('button', 'btn mint', _t('res.map'));
   again.id = 'resAgain'; map.id = 'resMap';
   const dex = el('button', 'btn mint', _t('res.dex')); dex.onclick = () => { sfx('click'); openDex(); }; btns.appendChild(dex);
   again.onclick = () => { audioWake(); sfx('click'); startPlay(R.m.id, R.dk); }; map.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go(Screens.has('worldmap') ? 'map' : 'title'); }; btns.append(again, map);
+  const nx = R.kind === 'clear' && nextMountain(R);
+  if (nx) { again.className = 'btn mint'; const b = el('button', 'btn sun', _t('res.next')); b.id = 'resNext'; b.onclick = () => { audioWake(); sfx('click'); state.season = nx.season; state.sel = { m: nx.id, d: nx.diff }; if (needGear(nx)) go('camp', { mid: nx.id }); else startPlay(nx.id, nx.diff); }; btns.append(b); }
+  const gs = $('#goalShop'); if (gs) gs.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go('shop', { tab: 'shop', from: 'worldmap', filter: gs.dataset.slot }); };
   if (R.kind === 'retreat') { const sb = el('button', 'btn plum', _t('res.shop')); sb.onclick = () => { sfx('click'); state.season = R.m.season; state.sel = { m: R.m.id, d: R.dk }; go('shop', { tab: 'shop', from: 'worldmap', filter: ['boots'].includes(R.gate.gear) ? 'shoes' : 'tool' }); }; btns.appendChild(sb); }
   if (R.kind === 'clear') sfx('summit');
+}
+/* 이 산의 필수 구간에 필요한 장비를 아직 안 찼는지 */
+const needGear = m => DIFF[m.diff].gate && !Gear.hasGateTag(state.save.equip, m.season);
+/* 다음에 오를 산: 같은 계절에서 아직 안 오른 산 → 다른 계절, 쉬운 산부터 */
+function nextMountain(R) {
+  const rank = m => (m.season === R.m.season ? 0 : 10) + DIFFS.indexOf(m.diff);
+  return MOUNTAINS.filter(m => m.id !== R.m.id && mountainOpen(m) && !stars(m.id, m.diff)).sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+/* 다음 판의 목표 한 가지: 얼마나 가까웠는지와 무엇을 바꾸면 되는지 */
+function goalHtml(R) {
+  let title, sub = '', pct = null, shop = '';
+  if (R.at == null) return '';
+  const hp = R.hpPct < BAL.starHp, star = R.stars < 3 ? _t(hp ? 'next.starHp' : 'next.starAc', { n: Math.round((hp ? R.hpPct : R.acPct) * 100) }) : '';
+  if (R.kind === 'clear') {
+    const nx = nextMountain(R);
+    if (R.opened && R.opened.length) { title = _t('next.open', { name: R.opened[0].name }); sub = star; }
+    else if (star) { title = _t('next.star'); sub = star; pct = 100 * (hp ? R.hpPct / BAL.starHp : R.acPct / BAL.starAcorn); }
+    else title = nx ? _t('next.go', { name: nx.name }) : _t('next.all');
+  } else {
+    title = _t('next.left', { n: R.left }); pct = R.at;
+    if (R.kind === 'retreat') sub = _t('next.gear', { label: R.gate.label });
+    else {
+      const top = Object.keys(R.hitBy || {}).sort((a, b) => R.hitBy[b] - R.hitBy[a])[0], low = top === 'branch' || top === 'frost';
+      sub = !R.hits ? _t('next.tired') : _t(low ? 'next.hitLow' : 'next.hitRock', { n: R.hits });
+      const it = [top && !low ? 'tol_gloves' : 'top_wind', 'top_vest', 'bot_trek'].map(id => ITEMS[id]).find(i => !state.save.items[i.id] && i.price.acorn <= state.save.acorns);
+      if (it) shop = `<button id="goalShop" class="btn sm sky" data-slot="${it.slot}">🎒 ${it.name} · ${Gear.effectText(it.id, 1).split(' · ')[0]}</button>`;
+    }
+    if (R.best && R.at > R.best) title = _t('next.record') + ' ' + title;
+  }
+  return `<div id="resGoal"><b>${title}</b>${pct == null ? '' : `<div class="gbar"><i style="width:${clamp(pct, 3, 100)}%"></i></div>`}${sub ? `<span>${sub}</span>` : ''}${shop}</div>`;
 }
 /* 결과 카드: 넘치는 스티커·이벤트 줄은 반쯤 잘리지 않게 덜어 내고 '외 N' 으로 적는다 */
 function fitResult() {
@@ -45,6 +78,7 @@ function fitResult() {
       if (!more) { more = el('span', 'tag more'); row.appendChild(more); }
       more.textContent = _t('res.more', { n });
     }
+    if (box.scrollHeight > box.clientHeight) row.remove();
   }
 }
 /* 보상형 광고: 오늘 수입(도토리)을 한 번 더 받는다(=2배). 안드로이드 앱에서만 Ads.available() 가 true 라 웹에는 그려지지 않는다. 지급은 시청 완료 콜백에서만. */

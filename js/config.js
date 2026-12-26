@@ -11,10 +11,10 @@ const BAL = {
   water: 6, snack: 15, spring: 20, restHeal: 40, restTime: 1.5, flaskRest: 1.3, snackMul: 1.3,
   waterEvery: 1800, snackEvery: 4500, summerWaterMul: 2,
   baseLen: 14000, pxPerM: 14, gapByLv: [900, 800, 700, 600, 520],
-  startFree: 1400, endFree: 900, restClear: 700, restPos: 0.5, gatePos: 0.75, gateLen: 1500,
+  startFree: 1000, debutFree: 3000, endFree: 900, restClear: 700, restPos: 0.5, gatePos: 0.75, gateLen: 1500,
   acornPer: 110, clearAcorns: 20, perStar: 10, shardPerStar: 2, failKeep: 0.5,
   stairMul: 1.5, stairLen: 1500, stairLenHard: 2500, stairPole: 1.2, stairStepW: 46, stairStepH: 12,
-  obsClear: 170, waterClear: 260, rollSpeed: 150, rollTrig: 900, rockWarn: 1.0, rockLead: 1.6, fallSpeed: 1500,
+  obsClear: 170, rollClear: 380, waterClear: 260, rollSpeed: 150, rollTrig: 900, rockWarn: 1.0, rockLead: 1.6, fallSpeed: 1500,
   windT: 4, windSpeed: 0.85, windJump: 0.9, windDrain: 1.2, windEvery: [9, 14], hotpackCut: 0.4,
   thawJump: 0.8, mudSpeed: 0.65, mudSpeedBoots: 0.85, wetJump: 0.8, stoneGap: 140, stoneLen: 160, stoneFall: 20, fallHp: 8, airFee: 80,
   heatT: 8, heatDrain: 1.4, heatEvery: [14, 22],
@@ -35,6 +35,7 @@ const BAL = {
   startAcorns: 3000, startStars: 30,
   starHp: 0.5, starAcorn: 0.8,
   camLead: 270, camBaseY: 390, camSmooth: 6, slope: 0.14,
+  comboT: 3.6, comboStep: 10, comboPay: 10, coachJump: 125, coachSlide: 135, skipAfter: 1.0, hitStop: 0.06,
   playScale: 0.72, swipeMin: 30, swipeSlide: 0.6
 };
 /* == art (hero/play) == */

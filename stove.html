@@ -15,22 +15,25 @@
 <meta property="og:title" content="산행 · Sanhaeng">
 <meta property="og:description" content="다람쥐와 떠나는 사계절 등산 여행">
 <meta property="og:image" content="https://kimjiwon43.github.io/sanhaeng/share.jpg">
-<link rel="stylesheet" href="css/base.css?v=20261226b">
-<link rel="stylesheet" href="css/nav.css?v=20261226b">
-<link rel="stylesheet" href="css/title.css?v=20261226b">
-<link rel="stylesheet" href="css/gender.css?v=20261226b">
-<link rel="stylesheet" href="css/worldmap.css?v=20261226b">
-<link rel="stylesheet" href="css/camp.css?v=20261226b">
-<link rel="stylesheet" href="css/gear.css?v=20261226b">
-<link rel="stylesheet" href="css/play.css?v=20261226b">
-<link rel="stylesheet" href="css/result.css?v=20261226b">
-<link rel="stylesheet" href="css/portrait.css?v=20261226b">
+<link rel="stylesheet" href="css/base.css?v=20261226c">
+<link rel="stylesheet" href="css/nav.css?v=20261226c">
+<link rel="stylesheet" href="css/title.css?v=20261226c">
+<link rel="stylesheet" href="css/gender.css?v=20261226c">
+<link rel="stylesheet" href="css/worldmap.css?v=20261226c">
+<link rel="stylesheet" href="css/camp.css?v=20261226c">
+<link rel="stylesheet" href="css/gear.css?v=20261226c">
+<link rel="stylesheet" href="css/play.css?v=20261226c">
+<link rel="stylesheet" href="css/result.css?v=20261226c">
+<link rel="stylesheet" href="css/portrait.css?v=20261226c">
 <style>
 /* 스토브 웹플레이어는 위쪽 64px 에 자체 버튼을 띄운다. 게임 전체를 그 아래에 맞춘다(아래 innerHeight 와 한 쌍) */
 #stage{top:calc(50% + 32px)}
 #askStats{position:fixed;z-index:50;left:10px;bottom:10px;width:max-content;max-width:min(320px,calc(50vw - 26vh));box-sizing:border-box;padding:8px 14px;border:2px solid #18394d;border-radius:14px;background:#fffdf3;color:#18394d;font:600 13px/1.45 system-ui,sans-serif;text-align:center;text-wrap:balance}
 @media(max-aspect-ratio:4/5){#askStats{left:12px;right:12px;width:auto;max-width:none}}
 #askStats[hidden]{display:none}
+/* 세로 화면: 동의 상자가 떠 있는 동안 시작 버튼을 그 위로 올린다 */
+body:has(#askStats:not([hidden])) #stage.pt #scr-title #ttlStart{bottom:calc(236px + var(--sab))}
+body:has(#askStats:not([hidden])) #stage.pt #scr-title #ttlWrap{bottom:calc(404px + var(--sab))}
 #askStats:lang(ko){word-break:keep-all}
 #askStats button{margin:6px 3px 0;padding:5px 12px;border:1.5px solid #18394d;border-radius:99px;background:#fff;color:inherit;font:inherit;cursor:pointer}
 </style>
@@ -51,46 +54,46 @@ var STOVE_TITLE = '#stage[data-screen=title]';</script>
 <div id="modal"></div>
 <div id="toast" role="status"></div>
 <canvas id="wipe"></canvas>
-<div id="buildTag">v1.2.0 · 20261224c</div>
+<div id="buildTag">v1.3.0 · 20261226c</div>
 </div>
-<script src="js/i18n.js?v=20261226b"></script>
-<script src="js/config.js?v=20261226b"></script>
-<script src="js/data.js?v=20261226b"></script>
-<script src="js/core.js?v=20261226b"></script>
-<script src="js/metrics.js?v=20261226b"></script>
+<script src="js/i18n.js?v=20261226c"></script>
+<script src="js/config.js?v=20261226c"></script>
+<script src="js/data.js?v=20261226c"></script>
+<script src="js/core.js?v=20261226c"></script>
+<script src="js/metrics.js?v=20261226c"></script>
 <script>/* 익명 플레이 지표: key 가 비면 보내지 않는다. 화면 촬영(#shot=)은 세지 않는다 */
-const metrics = createMetrics({ game: 'sanhaeng1', key: 'G-YJ2WB3Q6NX', version: '1.2.3', lang: () => LANG, muted: () => location.hash.startsWith('#shot=') });</script>
-<script src="js/audio.js?v=20261226b"></script>
-<script src="js/ads.js?v=20261226b"></script>
-<script src="js/draw/hero.js?v=20261226b"></script>
-<script src="js/draw/hiker.js?v=20261226b"></script>
-<script src="js/draw/hero-wear.js?v=20261226b"></script>
+const metrics = createMetrics({ game: 'sanhaeng1', key: 'G-YJ2WB3Q6NX', version: '1.3.0', lang: () => LANG, muted: () => location.hash.startsWith('#shot=') });</script>
+<script src="js/audio.js?v=20261226c"></script>
+<script src="js/ads.js?v=20261226c"></script>
+<script src="js/draw/hero.js?v=20261226c"></script>
+<script src="js/draw/hiker.js?v=20261226c"></script>
+<script src="js/draw/hero-wear.js?v=20261226c"></script>
 <script>const originalHiker = drawHiker;</script>
-<script src="js/draw/hero-sprite.js?v=20261226b"></script>
+<script src="js/draw/hero-sprite.js?v=20261226c"></script>
 <script>HeroSprite.fallback = originalHiker;</script>
-<script src="js/draw/sprites.js?v=20261226b"></script>
-<script src="js/draw/props.js?v=20261226b"></script>
-<script src="js/draw/scenery.js?v=20261226b"></script>
-<script src="js/draw/fx.js?v=20261226b"></script>
-<script src="js/draw/island.js?v=20261226b"></script>
-<script src="js/draw/village.js?v=20261226b"></script>
-<script src="js/draw/items.js?v=20261226b"></script>
-<script src="js/ui/icons.js?v=20261226b"></script>
-<script src="js/ui/artimg.js?v=20261226b"></script>
-<script src="js/ui/scene.js?v=20261226b"></script>
-<script src="js/ui/kit.js?v=20261226b"></script>
-<script src="js/ui/nav.js?v=20261226b"></script>
-<script src="js/ui/settings.js?v=20261226b"></script>
-<script src="js/ui/dex.js?v=20261226b"></script>
-<script src="js/items.js?v=20261226b"></script>
-<script src="js/screens/title.js?v=20261226b"></script>
-<script src="js/screens/gender.js?v=20261226b"></script>
-<script src="js/screens/worldmap.js?v=20261226b"></script>
-<script src="js/screens/camp.js?v=20261226b"></script>
-<script src="js/screens/gear.js?v=20261226b"></script>
-<script src="js/screens/play.js?v=20261226b"></script>
-<script src="js/screens/result.js?v=20261226b"></script>
-<script src="trail.js?v=20261226b"></script>
-<script src="js/boot.js?v=20261226b"></script>
+<script src="js/draw/sprites.js?v=20261226c"></script>
+<script src="js/draw/props.js?v=20261226c"></script>
+<script src="js/draw/scenery.js?v=20261226c"></script>
+<script src="js/draw/fx.js?v=20261226c"></script>
+<script src="js/draw/island.js?v=20261226c"></script>
+<script src="js/draw/village.js?v=20261226c"></script>
+<script src="js/draw/items.js?v=20261226c"></script>
+<script src="js/ui/icons.js?v=20261226c"></script>
+<script src="js/ui/artimg.js?v=20261226c"></script>
+<script src="js/ui/scene.js?v=20261226c"></script>
+<script src="js/ui/kit.js?v=20261226c"></script>
+<script src="js/ui/nav.js?v=20261226c"></script>
+<script src="js/ui/settings.js?v=20261226c"></script>
+<script src="js/ui/dex.js?v=20261226c"></script>
+<script src="js/items.js?v=20261226c"></script>
+<script src="js/screens/title.js?v=20261226c"></script>
+<script src="js/screens/gender.js?v=20261226c"></script>
+<script src="js/screens/worldmap.js?v=20261226c"></script>
+<script src="js/screens/camp.js?v=20261226c"></script>
+<script src="js/screens/gear.js?v=20261226c"></script>
+<script src="js/screens/play.js?v=20261226c"></script>
+<script src="js/screens/result.js?v=20261226c"></script>
+<script src="trail.js?v=20261226c"></script>
+<script src="js/boot.js?v=20261226c"></script>
 </body>
 </html>
