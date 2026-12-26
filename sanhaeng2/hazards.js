@@ -36,7 +36,7 @@ const Hazard=(()=>{
    const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),top=topStep(a),p=Array(top+1).fill('');
    if(a.first){
      // One of each on the first mountain, after a dozen quiet ledges.
-     for(const [k,from,to] of [['rock',13,16],['drop',18,21],['run',23,23],['swing',26,29],['drop',31,34],['rock',37,40],['fake',45,47],['run',49,51],['swing',53,56],['slip',57,59],['rock',62,64],['drop',65,67],['run',69,70]])for(let i=from;i<=to;i++)p[i]=k;
+     for(const [k,from,to] of [['rock',13,16],['drop',18,21],['run',23,23],['swing',26,29],['drop',31,34],['rock',37,40],['fake',45,47],['run',49,51],['swing',53,56],['slip',57,59],['rock',62,64],['drop',65,67],['run',69,70],['swing',73,75],['slip',79,81],['rock',83,86]])for(let i=from;i<=to;i++)p[i]=k;
    }else{
      let bag=[],last='';
      for(let i=4;i<top;){

@@ -9,7 +9,7 @@ const Journal=(()=>{
  const count=()=>wins().filter(v=>v>0).length;
  function climate(a){
    a.season??=a.day?a.day%4:save.season??0;
-   a.weather=forecast[a.season][a.i<12?0:a.i<24?1:a.long&&a.i>=42&&a.i<60?1:2]
+   a.weather=forecast[a.season][a.i<12?0:a.i<24?1:a.long>54?1+(Math.floor((a.i-24)/18)+1)%2:a.long&&a.i>=42&&a.i<60?1:2]
  }
  const label=a=>seasons[a.season]+' · '+skies[a.weather];
  const picks=()=>'<div class="row seasons">'+seasons.map((v,i)=>btn(v,'season'+i,(save.season??0)===i)).join('')+'</div><small>'+forecast[save.season??0].map(i=>skies[i]).join(' → ')+' · '+['봄꽃 보너스','비 오는 길 로프 감속','안개 속 별 보너스','눈길 붕괴 지연'][save.season??0]+'</small>';

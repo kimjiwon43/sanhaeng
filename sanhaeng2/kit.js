@@ -22,7 +22,7 @@ const Kit=(()=>{
    });
    const old=ui.querySelector('.wares')?.parentElement?.scrollTop||0;
    ui.innerHTML=panel('솔방울 상점','도토리 '+save.nuts+' · 배낭 '+ready.length+'/2<small>'+(note||'다음 일반 산행에 사용 · 출발 전 반품 가능')+'</small>',
-    '<div class=wares>'+buttons.slice(0,6).join('')+'</div><small>즉시 지급 · 목재 '+save.wood+' / 광석 '+save.ore+'</small><div class=wares>'+buttons.slice(6).join('')+'</div>',
+    btn(Relay.say('하트 채우기','Refill hearts','补充爱心')+' · '+Hearts.count(),'hearts'),'<div class=wares>'+buttons.slice(0,6).join('')+'</div><small>즉시 지급 · 목재 '+save.wood+' / 광석 '+save.ore+'</small><div class=wares>'+buttons.slice(6).join('')+'</div>',
     (save.shopLog?.length?'<small>최근 거래<br>'+save.shopLog.join('<br>')+'</small>':''),row(btn('공방','shop'),btn('마을로','town')));
    ui.querySelector('.panel').scrollTop=old
  }

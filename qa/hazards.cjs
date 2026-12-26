@@ -37,7 +37,7 @@ const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('time
   await p.evaluate(()=>{start();run.i=run.cam=9;run.land=clock;run.levels[9].crack=false;run.levels[9].hz='';run.tide=6.9;screens('play')});
   await p.waitForFunction(()=>run.i-run.tide<.9);await shot('tide');await p.waitForFunction(()=>run.misses===1,null,{timeout:9000});
   await p.evaluate(()=>{run.route='forest';generate(13,24);run.i=run.cam=15;run.hp=1;run.rope=0;run.land=clock;miss('rock')});await p.waitForTimeout(500);await shot('camp');
-  assert.deepEqual(await p.evaluate(()=>[mode,run.i,run.hp,run.camped]),['play',12,1,true]);
+  assert.deepEqual(await p.evaluate(()=>[mode,run.i,run.hp,run.camped]),['play',12,2,true]);
   await p.evaluate(()=>{run.hp=1;run.rope=0;miss()});await p.waitForFunction(()=>mode==='lost');await shot('lost');
   assert.equal(await p.evaluate(()=>save.losses[0]),1);await p.tap('[data-id=retry]');assert.equal(await p.evaluate(()=>run.rope),2,'extra rope after a loss');
   // Steep trail: chosen on the peak list, saved, no second chance.

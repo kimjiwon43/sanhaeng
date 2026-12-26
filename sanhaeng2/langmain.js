@@ -20,6 +20,17 @@ const langMain=Object.fromEntries(`
 벌꿀|Honey|蜂蜜
 월출산|Wolchulsan|月出山
 풍경종|Chimes|风铃
+대동문 성벽길|Daedong Gate wall|大东门城墙路
+동장대 능선|Dongjangdae ridge|东将台山脊
+수렴동 계곡|Suryeom Valley|水帘洞溪谷
+쌍룡폭포|Twin Dragon Falls|双龙瀑布
+왕관릉|Wanggwan ridge|王冠陵
+속밭 삼나무숲|Sokbat cedars|束田杉树林
+세석평전|Seseok Plateau|细石平田
+촛대봉|Chotdaebong|烛台峰
+연하봉 능선|Yeonhabong ridge|烟霞峰山脊
+바람폭포 길|Wind Falls trail|风瀑布小路
+광암터|Gwangam Site|广岩址
 용암문 능선|Yongam Gate ridge|龙岩门山脊
 만경대 암릉|Mangyeongdae crags|万景台岩脊
 백운봉암문|Baegun Gate|白云峰暗门

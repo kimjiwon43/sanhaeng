@@ -7,9 +7,9 @@ const noop=()=>{},mock={getContext:()=>({}),dataset:{},querySelector:()=>({}),qu
 mock.innerHTML='';
 const world=vm.createContext({window:{},document:{querySelector:()=>mock,addEventListener:noop},Image:class{},innerWidth:390,innerHeight:844,location:{search:process.argv[2]==='old'?'?qa':''},localStorage:{getItem:k=>k==='san2.bukhan.1'?'{"introSeen":true}':null,setItem:noop},addEventListener:noop,requestAnimationFrame:noop,navigator:{},console,rnd,out:[],only:['first','new','regular','steep','again x2','again x3'].find(s=>s===process.argv[2])});
 vm.runInContext('const Metrics={log(){},hike(){},range(){},missed(){}};const Locale={init(){},menu(){return ""},tr:s=>s};Math.random=rnd',world);
-for(const f of ['transfer.js','settings.js','heroes.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','pass.js','ads.js','traverse.js','outfit.js','intro.js','walk.js','hazards.js','tour.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
+for(const f of ['transfer.js','settings.js','heroes.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','pass.js','ads.js','hearts.js','traverse.js','outfit.js','intro.js','walk.js','hazards.js','tour.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
 vm.runInContext(`
-checkpoint=()=>{};store=()=>{};const Boss={show:()=>finish(true)};
+checkpoint=()=>{};store=()=>{};Hearts.spend=()=>true;const Boss={show:()=>finish(true)};
 const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283*rnd());
 // While waiting, people also steer: away from a pinecone shadow, against a slide. Late or wrong when new.
 let late=.3;
@@ -25,7 +25,7 @@ function play(k,skill,first,steep,hot=0){save.steep=!!steep;save.heat={[k]:hot};
  for(let guard=0;!a.done&&guard<400;guard++){
   if(mode==='path'){menus++;a.route='forest';generate(13,24);screens('play')}
   if(mode==='power'){menus++;a.power='boots';generate(25,topStep());screens('play')}
-  if(mode==='rest'){menus++;if(a.hp<3)a.hp++;else a.rope++;a.land=clock;screens('play')}
+  if(mode==='rest'){menus++;if(a.hp<full(a))a.hp++;else a.rope++;a.land=clock;screens('play')}
   if(mode!=='play'){screens('play');if(a.done)break}
   // Assumed reactions per hazard. They separate the peaks; they are not measured from people.
   const pro=skill<15,hz=Hazard.here(),i0=a.i,m0=a.misses;
@@ -53,7 +53,7 @@ function play(k,skill,first,steep,hot=0){save.steep=!!steep;save.heat={[k]:hot};
   jumps++;const q=kinds[tagk]??=[0,0];q[0]++;if(a.misses>m1)q[1]++;
   if(a.i>i&&a.combo>c0)good++
  }
- return {win:a.i>=topStep(),min:clock/60,miss:a.misses,rope:a.rope,peak,good:good/jumps,camp:!!a.camped,first:!!a.first&&a.plan.length===topStep()+1,hz:a.levels.filter(l=>l.hz).length/a.levels.length}
+ return {nuts:a.reward,win:a.i>=topStep(),min:clock/60,miss:a.misses,rope:a.rope,peak,good:good/jumps,camp:!!a.camped,first:!!a.first&&a.plan.length===topStep()+1,hz:a.levels.filter(l=>l.hz).length/a.levels.length}
 }
 var kinds={},walks=0,needs=0,tries=0;
 const peaks5=["Bukhan",'Seorak','Halla','Jiri','Wolchul'];
@@ -62,7 +62,7 @@ save.guided=true;const rate={};
 for(const [who,skill,steep,hot] of [['new',19],['regular',11],['steep',11,true],['again x2',11,false,2],['again x3',11,false,3]].filter(r=>!only||only===r[0]))for(let k=0;k<5;k++){
  const N=100,r=Array.from({length:N},()=>play(k,skill,false,steep,hot)),avg=f=>r.reduce((s,v)=>s+f(v),0)/N;
  (rate[who]??=[]).push(100*avg(v=>+v.win));
- console.log(who.padEnd(8),peaks5[k].padEnd(8),'win',(avg(v=>+v.win)*100).toFixed(0)+'%','min',avg(v=>v.min).toFixed(1),'miss',avg(v=>v.miss).toFixed(1),'ropes left',avg(v=>v.rope).toFixed(1),'most ropes',avg(v=>v.peak).toFixed(1),'camp',(avg(v=>+v.camp)*100).toFixed(0)+'%','special',(avg(v=>v.hz)*100).toFixed(0)+'%','center',(avg(v=>v.good)*100).toFixed(0)+'%')
+ console.log(who.padEnd(8),peaks5[k].padEnd(8),'win',(avg(v=>+v.win)*100).toFixed(0)+'%','min',avg(v=>v.min).toFixed(1),'miss',avg(v=>v.miss).toFixed(1),'nuts',avg(v=>v.nuts).toFixed(0),'ropes left',avg(v=>v.rope).toFixed(1),'most ropes',avg(v=>v.peak).toFixed(1),'camp',(avg(v=>+v.camp)*100).toFixed(0)+'%','special',(avg(v=>v.hz)*100).toFixed(0)+'%','center',(avg(v=>v.good)*100).toFixed(0)+'%')
  if(k===4){console.log('  must walk first',(100*needs/tries).toFixed(0)+'%');needs=tries=0;console.log('  missed jumps',Object.entries(kinds).map(([n,q])=>n+' '+(100*q[1]/q[0]).toFixed(0)+'%').join(' · '));for(const n in kinds)delete kinds[n]}
 }
 // Guard: practised players must meet resistance, beginners must still have a chance.

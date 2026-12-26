@@ -20,6 +20,8 @@
 | `range_win` / `range_quit` | 종주 완등 / 포기 | 시간, 떨어진 횟수, 등급 / 칸 |
 | `lantern_clear` | 등불 퍼즐 완료 | 판, 걸음, 최단 걸음 |
 | `pass_view` / `pass_tap` / `pass_buy` / `pass_restore` | 구매 화면 / 단추 / 결과 | 어디서 왔는지, 결과, 가격 |
+| `heart_empty` | 하트가 없어 시작하지 못할 때 | 화면 |
+| `heart_buy` | 도토리로 하트를 살 때 | 개수 |
 | `ad_offer` | 광고 선물 단추가 보일 때 (한 판에 화면마다 한 번) | 화면 |
 | `ad` | 광고가 끝나거나 이용권으로 바로 받을 때 | 종류(rewarded, pass), 결과, 화면(routes 배낭, spent 이어 오르기, win 도토리, rangeSpent, rangeWin) |
 

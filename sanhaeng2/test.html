@@ -42,7 +42,7 @@ f.onload=()=>setTimeout(()=>{
  const jump=x=>{ptr('down',0);ptr('move',x);ptr('up',x);step()};
  ptr('down',4);ptr('cancel',4);check(!aim,'cancel');
  click('pause');check(mode==='pause','pause');click('resume');
- for(let j=0;j<4;j++)jump(-185);
+ for(let j=0;j<6;j++)jump(-185);
  check(mode==='lost','rescue');click('retry');
  jump(69);click('pause');back();click('continue');check(run.i===1,'resume');
  ptr('down',-37);ptr('up',-37);for(let j=0;j<27;j++)update(1/60);

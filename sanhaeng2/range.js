@@ -267,7 +267,9 @@ const RangeEngine=(()=>{
    function fail(why){
      reason=why;flight=0;held=false;state='fall';a.miss++;a.streak=0;a.assist++;
      slid=false;
-     if(a.ropes&&why!=='dark')a.ropes--;else{slid=why!=='dark';if(modern)a.hp--;a.falls++;a.score=Math.max(0,a.score-80)}
+     // Being struck always costs health; the rope only catches falls.
+     const hit=modern&&(why==='cone'||why==='rock');
+     if(a.ropes&&why!=='dark'&&!hit)a.ropes--;else{slid=why!=='dark'&&!a.ropes;if(modern)a.hp--;a.falls++;a.score=Math.max(0,a.score-80)}
      return why
    }
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}

@@ -91,7 +91,7 @@ const Traverse=(()=>{
      const a=g.a;
      ui.innerHTML='<div id="bar"><div class="tag">'+local(names[k])+' · '+(a.r+1)+'</div><div class="hud">'+local(zones[k][Math.floor(a.i/24)])+' '+a.i+'/96<progress value="'+a.i+'" max="96"></progress></div><button data-id="rangePause" aria-label="'+T('일시정지','Pause','暂停')+'">Ⅱ</button></div><div id="foot"><span class="tag">'+local(tip())+'</span></div><aside class="hikeGuide"><b>'+local(paths[a.r])+'　'+a.i+'/96</b><ol>'+zones[k].map((z,j)=>'<li class="'+(a.i>=j*24+24?'past':a.i>=j*24?'next':'')+'">'+local(z)+'<b>'+(j*24+24)+'</b></li>').reverse().join('')+'</ol><div>'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'</div></aside>';
    }else if(name==='rangePause'){
-     ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(how())+'<small>'+T('안전줄 없이 떨어지면 체력 −1 · 다 잃으면 쉼터로','A fall without a rope costs a heart · none left: back to camp','没有安全绳时坠落 −1 体力 · 用尽则回到营地')+'</small>'+(g.hard?'<small>'+T('해가 지면 체력 −1 · 정중앙 착지와 도토리가 시간을 늘려요','Nightfall costs a heart · perfect landings and acorns add time','天黑 −1 体力 · 精准着陆和橡果可延长时间')+'</small>':'')+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
+     ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(how())+'<small>'+T('맞으면 체력 −1 · 떨어지면 안전줄 −1, 없으면 체력 −1','Hit: health −1 · Fall: rope −1, or health −1 without one','被砸中 −1 体力 · 坠落 −1 安全绳，没有则 −1 体力')+'</small>'+(g.hard?'<small>'+T('해가 지면 체력 −1 · 정중앙 착지와 도토리가 시간을 늘려요','Nightfall costs a heart · perfect landings and acorns add time','天黑 −1 体力 · 精准着陆和橡果可延长时间')+'</small>':'')+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
    }else if(name==='rangeSpent'){
      ui.innerHTML=panel(T('체력을 다 썼어요','Out of hearts','体力用尽了'),local(names[k])+' · '+g.a.i+'/96<small>'+T('마지막 쉼터','Last camp','上一个营地')+' '+g.a.camped.i+'/96</small>'+Ads.note(),
        card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',true),
@@ -112,6 +112,7 @@ const Traverse=(()=>{
  function start(r){
    const d=profile();if(d.trips[k]||r>count(k)&&!Pass.reviewing||r<0||r>=10)return;
    if(Pass.locked(r)){screen('rangePass');return}
+   if(!Hearts.spend())return;
    d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();Metrics.range('start',d.trips[k]);resume()
  }
  function resume(){
@@ -184,7 +185,7 @@ store();resume()
    if(event==='spent'){Ads.clear();ping(53,.4);RangeFx.reset();store();screen('rangeSpent');return}
    if(g.state==='fall'){
      Metrics.range('fall',a,{ledge:a.i,why:g.reason||event,rope:a.ropes<ropes});
-     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울!','Pinecone!','松果！'):event==='dark'?T('해가 졌어요 · ♥ −1','Night fell · ♥ −1','天黑了 · ♥ −1'):event==='fake'?T('가짜 발판!','False ledge!','假踏板！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
+     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울! · 체력 −1','Pinecone! · Health −1','松果！ · 体力 −1'):event==='dark'?T('해가 졌어요 · ♥ −1','Night fell · ♥ −1','天黑了 · ♥ −1'):event==='fake'?T('가짜 발판!','False ledge!','假踏板！'):event==='rock'?T('낙석! · 체력 −1','Rockfall! · Health −1','落石！ · 体力 −1'):(a.ropes<ropes?T('안전줄 −1','Rope −1','安全绳 −1'):T('체력 −1','Health −1','体力 −1')),.7);return
    }
   
    restAt=now;

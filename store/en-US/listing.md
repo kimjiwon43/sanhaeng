@@ -12,7 +12,7 @@ Hold to swing, release to jump. With one button, climb from Bukhansan to the cra
 Bukhansan, Seoraksan, Hallasan, Jirisan and Wolchulsan in pixel-art seasons. Wind, mist, rain and frost block each trail in their own way.
 
 ■ Longer trails and the Grand Traverse
-Every mountain is now over 100 ledges, and the ledges narrow as you climb. Rest stops let you pick a snack, a rope or acorns before you set off again. Summit three mountains to open the Grand Traverse: all five in a row on the same hearts and ropes, then round again, rougher each lap.
+Every mountain is now over 100 ledges, and the ledges narrow as you climb. Rest stops let you pick a snack, a rope or acorns before you set off again. Summit three mountains to open the Grand Traverse: all five in a row on the same hearts and ropes, then round again, rougher each lap. Each hike uses one heart. You hold up to 10, one returns every 5 minutes, and acorns buy more.
 
 ■ The Five Ranges
 Fifty trails across Naejang, Odae, Geumgang, Taebaek and Songni. Spot the false ledge, read the hesitating swing, land while the ledge is wide, and reach camp before the sun goes down.

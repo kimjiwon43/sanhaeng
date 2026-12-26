@@ -1,0 +1,52 @@
+'use strict';
+// Hearts pay for plays, the way Cookie Run does it: one a play, back by themselves with time, more for acorns.
+// They are not the health inside a hike, which the red blocks on the play screen show.
+const Hearts=(()=>{
+ const MAX=10,EVERY=5*60e3,HOLD=30,packs={1:50,5:230}; // free hearts, time for one, most a player can hold, hearts: acorns
+ const T=(...s)=>Relay.say(...s);
+ // Fixed-input test pages and store reviewers play without a limit.
+ const free=()=>location.search==='?qa'||Pass.reviewing;
+ const valid=h=>!!h&&Number.isInteger(h.n)&&h.n>=0&&h.n<=HOLD&&Number.isFinite(h.at);
+ // `at` is when the heart now filling began. A clock set back only restarts that heart.
+ function sync(){
+   const h=valid(save.hearts)?save.hearts:save.hearts={n:MAX,at:Date.now()},now=Date.now();
+   if(h.n>=MAX||h.at>now){h.at=now;return h}
+   const got=Math.min(MAX-h.n,Math.floor((now-h.at)/EVERY));
+   if(got){h.n+=got;h.at=h.n>=MAX?now:h.at+got*EVERY}
+   return h
+ }
+ const clockText=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ const next=()=>{const h=sync();return h.n>=MAX?'':clockText(Math.max(1,Math.ceil((h.at+EVERY-Date.now())/1000)))};
+ function spend(){
+   if(free())return true;
+   const h=sync();
+   if(!h.n){Metrics.log('heart_empty',{from:mode});screens('hearts');return false}
+   h.n--;store();return true
+ }
+ function buy(n){
+   const cost=packs[n],h=sync();if(!cost||save.nuts<cost||h.n+n>HOLD)return;
+   save.nuts-=cost;h.n+=n;store();Metrics.log('heart_buy',{n});ping(88,.2);ping(95,.2,.04,.06);show()
+ }
+ const count=()=>'♥ '+(free()?'∞':sync().n+'/'+MAX);
+ const chip=()=>'<button class="hearts" data-id="hearts" aria-label="'+T('하트','Hearts','爱心')+'"><b data-heart="n">'+count()+'</b><small data-heart="t">'+next()+'</small></button>';
+ const status=()=>{const t=next();return t?T('다음 하트까지 ','Next heart in ','下一颗爱心 ')+t:T('하트가 가득 찼어요','Hearts are full','爱心已满')};
+ function show(){
+   const h=sync();
+   ui.innerHTML=panel(h.n||free()?T('하트','Hearts','爱心'):T('하트를 다 썼어요','Out of hearts','爱心用完了'),
+     '<span class="heartRow" data-heart="row">'+row_()+'</span><b class="heartNow" data-heart="n">'+count()+'</b><br><span data-heart="s">'+status()+'</span><small>'+T('산행을 시작할 때마다 1개 써요 · 5분마다 1개 차요','Each hike uses 1 · 1 returns every 5 minutes','每次登山用1颗 · 每5分钟恢复1颗')+'<br>'+T('도토리 ','Acorns ','橡果 ')+save.nuts+'</small>',
+     h.n||free()?btn(T('산행 고르기','Choose a hike','选择登山'),'routes',true):'',
+     ...Object.entries(packs).map(([n,c])=>'<button data-id="heart-'+n+'" '+(save.nuts<c||h.n+ +n>HOLD?'disabled':'')+'>♥ +'+n+'<small>'+T('도토리 ','Acorns ','橡果 ')+c+'</small></button>'),
+     row(btn(T('마을로','Village','村庄'),'town'),btn(T('홈','Home','首页'),'home')))
+ }
+ const row_=()=>{const n=Math.min(MAX,sync().n);return '<i>♥</i>'.repeat(n)+'<i class="off">♥</i>'.repeat(MAX-n)};
+ let shown=0;
+ // Keeps the countdown moving on whatever screen shows it.
+ function tick(now){
+   if(now-shown<250)return;shown=now;
+   const all=ui.querySelectorAll('[data-heart]');if(!all.length)return;
+   const was=save.hearts?.n,n=sync().n;
+   if(mode==='hearts'&&was!==n){store();show();return}
+   for(const e of all){const k=e.dataset.heart,v=k==='n'?count():k==='t'?next():k==='s'?status():null;if(v!==null&&e.textContent!==v)e.textContent=v}
+ }
+ return {MAX,valid,sync,spend,buy,chip,show,tick,count}
+})();
