@@ -20,7 +20,8 @@
 | `range_win` / `range_quit` | 종주 완등 / 포기 | 시간, 떨어진 횟수, 등급 / 칸 |
 | `lantern_clear` | 등불 퍼즐 완료 | 판, 걸음, 최단 걸음 |
 | `pass_view` / `pass_tap` / `pass_buy` / `pass_restore` | 구매 화면 / 단추 / 결과 | 어디서 왔는지, 결과, 가격 |
-| `ad` | 광고가 끝날 때 | 종류, 결과, 화면 |
+| `ad_offer` | 광고 선물 단추가 보일 때 (한 판에 화면마다 한 번) | 화면 |
+| `ad` | 광고가 끝나거나 이용권으로 바로 받을 때 | 종류(rewarded, pass), 결과, 화면(routes 배낭, spent 이어 오르기, win 도토리, rangeSpent, rangeWin) |
 
 보내지 않는 곳: PC판, 검사 페이지(`?qa`), 내 컴퓨터, 디버그 앱, 구글 검토용 코드를 쓴 기기. 유럽 시간대와 추적 거부 브라우저는 설정에서 켤 때만 보낸다.
 
@@ -30,7 +31,7 @@
 2. **어느 코스가 어려운가**: `range_out`을 mountain, trail, ledge로 나누기. 이유는 `range_fall`의 why
 3. **다시 오는가**: `app_open`을 day로 나누기 (1, 7일)
 4. **사는가**: `pass_view` → `pass_tap` → `pass_buy`(result = owned)
-5. **광고**: `ad`를 kind, result로 나누기
+5. **광고**: `ad_offer` → `ad`(result = paid)를 place로 나누기. 보는 사람이 적은 자리부터 보상이나 문구를 고친다
 
 숫자는 사람이 충분히 모인 뒤에만 믿는다. 테스터 12명으로는 비율보다 어디서 멈췄는지를 본다.
 

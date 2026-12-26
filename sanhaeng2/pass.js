@@ -31,7 +31,7 @@ const Pass=(()=>{
      T('산마다 1~3번 코스는 계속 즐길 수 있어요.','Trails 1–3 of every range stay open.','每座山前3条路线可继续畅玩。')+'<small>'+T('정식판에서는 산마다 4~10번, 어려운 35개 코스가 이어져요','The full game goes on with trails 4–10 of every range: 35 harder trails','正式版还有每座山第4–10条，共35条高难路线')+'<br>'+T('PC 정식판을 준비하고 있어요','The full PC version is on its way','PC正式版正在准备中')+'</small>',
      b(T('코스 목록','Trail list','路线列表'),'rangeList',true),b(T('다른 산 오르기','Climb another range','攀登其他山'),'rangeHub'));
    return panel(T('다섯 산 전체 열기','Open all five ranges','开放五山全部路线'),
-     T('산마다 3번 코스까지 무료예요.','Trails 1–3 of every range are free.','每座山前3条路线免费。')+'<small>'+T('산마다 4~10번, 어려운 35개 코스가 열려요','Opens trails 4–10 of every range: 35 harder trails','开放每座山第4–10条，共35条高难路线')+'<br>'+T('한 번만 결제 · 코스 사이 광고 없음 · 오프라인 플레이','Pay once · No ads between trails · Plays offline','一次付费 · 路线间无广告 · 可离线')+'</small>'+(note?'<small class="passNote" role="status">'+notes[note]()+'</small>':''),
+     T('산마다 3번 코스까지 무료예요.','Trails 1–3 of every range are free.','每座山前3条路线免费。')+'<small>'+T('산마다 4~10번, 어려운 35개 코스가 열려요','Opens trails 4–10 of every range: 35 harder trails','开放每座山第4–10条，共35条高难路线')+'<br>'+T('한 번만 결제 · 선물도 광고 없이 바로 받기 · 오프라인 플레이','Pay once · Gifts without watching ads · Plays offline','一次付费 · 礼物免看广告直接领 · 可离线')+'</small>'+(note?'<small class="passNote" role="status">'+notes[note]()+'</small>':''),
      b(waiting?T('스토어 확인 중…','Checking the store…','正在连接商店…'):T('전체 열기','Open everything','开放全部')+(state.price?' · '+text(state.price):''),'rangeBuy',true),
      b(T('구매 복원','Restore purchase','恢复购买'),'rangeRestore'),b(T('코스 목록','Trail list','路线列表'),'rangeList'))
  }

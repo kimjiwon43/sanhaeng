@@ -6,8 +6,8 @@ const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const noop=()=>{},mock={getContext:()=>({}),dataset:{},querySelector:()=>({}),querySelectorAll:()=>[]};
 mock.innerHTML='';
 const world=vm.createContext({window:{},document:{querySelector:()=>mock,addEventListener:noop},Image:class{},innerWidth:390,innerHeight:844,location:{search:process.argv[2]==='old'?'?qa':''},localStorage:{getItem:k=>k==='san2.bukhan.1'?'{"introSeen":true}':null,setItem:noop},addEventListener:noop,requestAnimationFrame:noop,navigator:{},console,rnd,out:[],only:['first','new','regular','steep','again x2','again x3'].find(s=>s===process.argv[2])});
-vm.runInContext('const Locale={init(){},menu(){return ""},tr:s=>s};Math.random=rnd',world);
-for(const f of ['transfer.js','settings.js','heroes.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','traverse.js','outfit.js','intro.js','walk.js','hazards.js','tour.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
+vm.runInContext('const Metrics={log(){},hike(){},range(){},missed(){}};const Locale={init(){},menu(){return ""},tr:s=>s};Math.random=rnd',world);
+for(const f of ['transfer.js','settings.js','heroes.js','village.js','journal.js','ridge.js','relay.js','kit.js','camp.js','quests.js','moves.js','expedition.js','lookouts.js','passage.js','lantern.js','range.js','range-fx.js','pass.js','ads.js','traverse.js','outfit.js','intro.js','walk.js','hazards.js','tour.js','game.js'])if(fs.existsSync(__dirname+'/'+f))vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),world);
 vm.runInContext(`
 checkpoint=()=>{};store=()=>{};const Boss={show:()=>finish(true)};
 const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.283*rnd());

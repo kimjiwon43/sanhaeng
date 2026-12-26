@@ -25,7 +25,7 @@ Kind of project: HTML / 파일에서 "This file will be played in the browser" �
 
 ## 원스토어 광고
 
-- 광고 지면 ID가 발급되면 `sanhaeng2/onestore.js` 맨 위 `PLACE`에 넣는다. 비어 있으면 그 종류의 광고는 나오지 않는다.
+- 광고 지면 ID가 발급되면 `sanhaeng2/onestore.js` 맨 위 `PLACE`에 넣는다. 비어 있으면 광고 선물 단추가 나오지 않는다. 보상형 지면만 쓴다.
 - 배포: `node store/web.cjs <웹 저장소 폴더>`가 게임 파일을 복사하고, 체험판 표시를 하고, `onestore/index.html`과 itch.io용 zip을 만든다. 검사는 `node qa/demo.cjs`.
 - 채널별 홍보 묶음: 글은 `promo/posts/`, 영상과 사진을 붙인 폴더는 `python store/promo/packs.py <소개 페이지 폴더>`로 `promo/산행2/`에 만든다.
 - 검사: `node qa/ads.cjs`

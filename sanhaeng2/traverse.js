@@ -94,8 +94,8 @@ const Traverse=(()=>{
      ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(how())+'<small>'+T('안전줄 없이 떨어지면 체력 −1 · 다 잃으면 쉼터로','A fall without a rope costs a heart · none left: back to camp','没有安全绳时坠落 −1 体力 · 用尽则回到营地')+'</small>'+(g.hard?'<small>'+T('해가 지면 체력 −1 · 정중앙 착지와 도토리가 시간을 늘려요','Nightfall costs a heart · perfect landings and acorns add time','天黑 −1 体力 · 精准着陆和橡果可延长时间')+'</small>':'')+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
    }else if(name==='rangeSpent'){
      ui.innerHTML=panel(T('체력을 다 썼어요','Out of hearts','体力用尽了'),local(names[k])+' · '+g.a.i+'/96<small>'+T('마지막 쉼터','Last camp','上一个营地')+' '+g.a.camped.i+'/96</small>'+Ads.note(),
-       Ads.can()&&!Ads.busy()?card(T('▶ 광고 보고 여기서 이어 오르기','▶ Watch an ad, climb on from here','▶ 看广告，从这里继续')+' · ♥ 2','rangeRevive',true):'',
-       card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',!Ads.can()))
+       card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',true),
+       Ads.button('rangeRevive',T('광고 보고 여기서 이어 오르기','Watch an ad, climb on from here','看广告，从这里继续')+'<small>♥ 2</small>',T('여기서 이어 오르기','Climb on from here','从这里继续')+'<small>♥ 2</small>'))
    }else if(name==='rangeCamp'){
      ui.innerHTML=panel(T('능선 쉼터','Trail camp','山脊营地')+' · '+g.a.i+'/96',local(zones[k][Math.floor(g.a.i/24)])+'<br>'+(medal(g.a)?'★ ':'☆ ')+local(tasks[g.a.r])+'<small>'+T('다음 쉼터까지 한 가지 효과를 골라요.','Pick a perk until the next camp.','选择到下个营地前的增益。')+'</small>',
        card(T('등산화 · 착지 범위 +6','Boots · Landing +6','登山鞋 · 着陆 +6'),'rangeP1',true),
@@ -104,8 +104,7 @@ const Traverse=(()=>{
    }else if(name==='rangeWin'){
      const a=g.a;
      ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+(a.edition>=53?seal(rank(a),a.score):'<span class="winScore">'+a.score.toLocaleString('en-US')+'<i>pt</i></span>')+'<span class="winMark'+(medal(a)?' got':'')+'">'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'</span><span class="trailStats"><b>★ '+a.stars+'</b><b>♥ '+a.friends+'</b><b>◎ '+(a.rings||0)+'</b><b>◆ '+(a.seals||0)+'/4</b></span><small>'+(a.levelUp?'Lv.'+Outfit.level()+' ↑ · ':'')+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp||award||a.sGift?' · '+T('도토리','Acorns','橡果')+' +'+((stamp?20:0)+(award?10:0)+(a.sGift||0)):'')+'</small>'+(a.gain?Ads.note():''),
-       a.gain&&Ads.can()&&!Ads.busy()?card(T('▶ 광고 보고 도토리','▶ Watch an ad for acorns','▶ 看广告得橡果')+' +'+a.gain,'rangeGift'):'',
-       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),a.gain?Ads.button('rangeGift',T('광고 보고 도토리 +','Watch an ad for acorns +','看广告再得橡果 +')+a.gain+T(' 더 받기','',''),T('도토리 +','Take acorns +','再得橡果 +')+a.gain+T(' 더 받기',' more',''),true):'',Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
    }else if(name==='rangeEnd'){
      ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'<br>★ '+Object.values(d.best).filter(v=>v.medal).length+'/50　'+T('최고 기록 합계','Best times','最佳总时间')+' '+format(Object.values(d.best).reduce((n,v)=>n+v.time,0))+'</small>',card(title(),'rangeHub',true),card('홈','home'))
    }
@@ -117,14 +116,14 @@ const Traverse=(()=>{
  }
  function resume(){
    Ads.clear();
-   // Only a page with ads can offer to go on; everywhere else the climb returns to camp as before.
-   banner='';g=R.create(profile().trips[k],{spent:a=>!a.saved&&Ads.can()});RangeFx.reset();screen(g.state==='spent'?'rangeSpent':g.a.camp?'rangeCamp':'rangePlay');
+   // Only past halfway, and only where a gift is on offer; everywhere else the climb returns to camp as before.
+   banner='';g=R.create(profile().trips[k],{spent:a=>!a.saved&&a.i>=48&&Ads.can()});RangeFx.reset();screen(g.state==='spent'?'rangeSpent':g.a.camp?'rangeCamp':'rangePlay');
    if(busy()&&g.a.i%24===0)RangeFx.heading(local(zones[k][g.a.i/24]),g.hard?T('해 지기 전에 쉼터까지','Reach camp before dark','天黑前赶到营地'):local(names[k])+' · '+local(paths[g.a.r])+' · '+(g.a.i/24+1)+'/4')
  }
  // Rules stay in the engine. Compare its state before and after to add feedback.
  function lifted(was){if(was!=='flight'&&g.state==='flight')RangeFx.launch(k,g.from,world(g.a.i))}
  function act(id){
-   if(mode==='rangeWin'&&/^range(R[0-9]|List|Hub)$/.test(id)&&(Ads.busy()||Ads.between(()=>{if(mode==='rangeWin')act(id)})))return;
+   Ads.clear();
    if(id==='rangeHub'||id==='rangeList'||id==='rangeDiscard'||id==='rangePass')screen(id);
    else if(id==='rangeBuy')Pass.buy();
    else if(id==='rangeRestore')Pass.restore();
@@ -140,7 +139,7 @@ const Traverse=(()=>{
    else if(id==='rangeCampBack'&&mode==='rangeSpent'){g.camp();rest()}
    else if(id==='rangeGift'&&mode==='rangeWin'){
      const a=g.a,show=()=>{if(g.a===a&&mode==='rangeWin')screen('rangeWin')};
-     Ads.watch(show,()=>{save.nuts+=a.gain;a.gain=0;store();ping(88,.2);ping(95,.2,.04,.06);show()})
+     Ads.watch(show,()=>{save.nuts+=a.gain;a.gain=0;store();ping(88,.2);ping(95,.2,.04,.06);show()},true)
    }
    else if(id==='rangeErase'&&mode==='rangeDiscard'){Metrics.range('quit',profile().trips[k],{ledge:profile().trips[k].i});delete profile().trips[k];store();screen('rangeList')}
    else if(id==='rangePause')pause();
@@ -225,7 +224,7 @@ store();resume()
      const lv=Outfit.level();
      d.best[id]={...(a.edition>=53||old?.rank!=null?{rank:Math.max(a.edition>=53?rank(a):0,old?.rank??0)}:{}),seals:Math.max(a.seals||0,old?.seals||0),medal:!!old?.medal||medal(a),score:Math.max(old?.score||0,a.score),time:Math.min(old?.time??Infinity,a.time)};
      a.levelUp=Outfit.level()>lv;
-     Metrics.range('win',a,{secs:Math.round(a.time),falls:a.falls,rank:rank(a),again:!stamp});Ads.clear();Ads.won();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0);
+     Metrics.range('win',a,{secs:Math.round(a.time),falls:a.falls,rank:rank(a),again:!stamp});Ads.clear();Ads.played();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0);
      delete d.trips[k];screen('rangeWin');ping(94,.5,.05,.2)
    }
    store()

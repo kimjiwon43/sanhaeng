@@ -80,3 +80,6 @@ progress::-webkit-progress-value{background:linear-gradient(#fff1a0 0 30%,#ffc84
 /* A mountain's name stays on one line in every language. */
 #ui .ltHub .ltCard{padding-left:2px;padding-right:2px}#ui .ltHub .ltCard b{white-space:nowrap;font-size:clamp(9px,2.6vw,13px);letter-spacing:-.3px}
 @media(min-width:700px) and (min-height:900px){#ui .ltHub .ltCard b{font-size:12px}}
+/* A gift offer: smaller and quieter than the way on without it. */
+#ui .panel button.gift{font-size:14px;color:#cfe9e4;background:#17394a;border-style:dashed;box-shadow:none}
+#ui .panel button.gift small{display:block}

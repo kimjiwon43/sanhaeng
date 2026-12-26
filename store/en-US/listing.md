@@ -24,6 +24,6 @@ Save animals along the way, craft gear and outfits with acorns, grow the village
 Five mountains and trails 1–3 of every range are free. A single purchase opens the other 35 harder trails. No subscription.
 
 ■ Nothing in the way
-No ads during a climb. Watch one only when you want to climb on or earn more acorns; the one-time purchase also removes ads between trails. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
+No ad ever plays by itself. Watch one only when you want to climb on or take a gift; with the one-time purchase you get the same gifts without ads. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
 
 한국어, English, 简体中文

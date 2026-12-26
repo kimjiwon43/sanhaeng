@@ -1,6 +1,6 @@
 // ONE store web game: start the store's SDK first, then load the game, then connect ads, pause, back and exit.
-// Placement IDs come from ONEconsole (수익화 > 인앱 광고). An empty one keeps that kind of ad off.
-const PLACE={rewarded:'',interstitial:''};
+// The placement ID comes from ONEconsole (수익화 > 인앱 광고). While it is empty no ad gift is offered.
+const PLACE={rewarded:''};
 const SDK='https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const quick=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw Error('timeout')})]);
@@ -35,12 +35,7 @@ if(sdk){
  const has=kind=>!!PLACE[kind]&&sdk.ads.isSupported(kind);
  const rewarded=has('rewarded')&&sdk.ads.isSupported('getRewardStatus');
  globalThis.SanhaengAds={
-   can:kind=>kind==='rewarded'?rewarded:has(kind),
-   prepare(){if(has('interstitial'))sdk.ads.loadInterstitial({placementId:PLACE.interstitial})},
-   async interstitial(){
-     if(!has('interstitial')||!await quick(sdk.ads.isReadyAsync('interstitial',PLACE.interstitial),2500))return false;
-     return (await sdk.ads.showInterstitialAsync({placementId:PLACE.interstitial})).status==='completed'
-   },
+   can:kind=>kind==='rewarded'&&rewarded,
    // 'paid' only after the ad server has the view on record; the client's own answer is not proof.
    async rewarded(checking){
      const requestId=crypto.randomUUID();

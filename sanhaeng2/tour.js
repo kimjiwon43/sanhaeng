@@ -18,7 +18,7 @@ const Tour=(()=>{
    const t=valid(save.tour)?save.tour:{n:0,score:0,steps:0,miss:0,hp:0,rope:0},k=t.n%5;
    lap=Math.floor(t.n/5);
    try{start(false,false,k===1,k===2,k===3,k===4)}finally{lap=0}
-   if(t.n){run.hp=clamp(t.hp+1,2,full);run.rope=clamp(t.rope+1,1,full)}
+   if(t.n){const more=run.packed?1:0;run.hp=clamp(t.hp+1,2,full)+more;run.rope=clamp(t.rope+1,1,full)+more}
    run.tour=t;delete save.tour;screens('play');RangeFx.heading(Locale.tr(names[k]),title()+' '+place(t.n))
  }
  function finish(a,win){
