@@ -6,6 +6,8 @@ const ok=(name,v,d='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',name,d)};
 async function start(){
  const app=await _electron.launch({executablePath:exe,env:{...process.env,SANHAENG_USER_DATA:dir}}),p=await app.firstWindow(),E=[];
  p.on('pageerror',e=>E.push(e.message));p.on('console',m=>m.type()==='error'&&E.push(m.text()));
+ // Off the screen, so nobody closes it while the test runs.
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setPosition(-4000,-4000));
  if(path.resolve(await app.evaluate(({app})=>app.getPath('userData')))!==path.resolve(dir))throw Error('real save folder');
  await p.waitForFunction(()=>typeof mode!=='undefined'&&document.querySelector('#ui button'),null,{timeout:20000});await p.waitForTimeout(900);
  return {app,p,E}
