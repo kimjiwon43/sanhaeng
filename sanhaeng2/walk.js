@@ -7,7 +7,7 @@ const Walk=(()=>{
   cone:[2.1,1.95,1.8,1.65,1.55,1.45,1.35],lead:.64,hit:21,     // seconds per pinecone, share of it spent warning
   slide:[34,40,46,52,58,66,74],grace:.4};
  const level=()=>Hazard.level();
- let held=new Map(),moved=-9,step=0;
+ let held=new Map(),moved=-9,step=0,went=null;
  const dir=()=>[...held.values()].at(-1)||0;
  const active=()=>mode==='play'&&!!run?.walk;
  const half=()=>run.levels[run.i].w/2;
@@ -15,12 +15,15 @@ const Walk=(()=>{
  function reach(end){
    const a=run,cur=a.levels[a.i],b=a.levels[a.i+1];if(!b||!a.plan||grip()||lift())return Infinity;
    if(a.first&&a.i<7&&!Tutorial.far())return Infinity;
+   if(b.hz==='swing'&&b.rock)return Infinity; // leading the swing between two rocks is enough to ask
    const spots=[b.x,b.fork,b.lookout?.x].filter(v=>v!=null),to=spots.sort((p,q)=>Math.abs(p-end)-Math.abs(q-end))[0];
    const side=to===b.x?(rescueAt(a.i+1)?.offset||b.star*(b.w/2-11)||(b.bridge?bell(b):0)):0,walk=half()-feel.edge,
      // From the edge the near part of the ledge is always in range, and a star or friend always is.
      far=Math.max(Math.abs(to-cur.x)-walk-landingWidth(b)*feel.near,side?Math.abs(to+side-cur.x)-walk+6:0);
    return Math.max(a.first?feel.first:feel.reach[level()],far)
  }
+ // Is ledge i so far from the one before it that the hiker has to walk to the edge first?
+ const far=(a,i)=>Math.abs(a.levels[i].x-a.levels[i-1].x)>feel.reach[level()]+a.levels[i].w*.3;
  const short=(end,x=feet())=>{const r=reach(end);return clamp(end,x-r,x+r)};
  // Which way to walk before the next ledge comes within reach; 0 when a jump will do.
  function need(){
@@ -31,7 +34,7 @@ const Walk=(()=>{
  function tick(dt){
    const a=run;if(!a.walk||fly)return '';
    const b=a.levels[a.i],lim=b.w/2-5,k=dir();let o=a.offset||0;
-   if(k){o+=k*feel.speed*dt;moved=clock;face=k;step+=dt;if(step>.17){step=0;ping(55+Math.random()*3,.05,.012)}}
+   if(k){o+=k*feel.speed*dt;moved=clock;went={a,i:a.i,k};face=k;step+=dt;if(step>.17){step=0;ping(55+Math.random()*3,.05,.012)}}
    if(b.hz==='slip'&&clock-a.land>feel.grace){
      o+=lean(a)*feel.slide[level()]*dt;if(o*lean(a)>lim+5){a.offset=0;return 'slip'} // only downhill: a slow frame must not carry a careful walker over the top edge
      o=k&&k!==lean(a)?clamp(o,-lim,lim):o
@@ -50,6 +53,8 @@ const Walk=(()=>{
  }
  // A slippery ledge always leans away from where the hiker wants to go.
  const lean=a=>a.levels[a.i+1]?.x>a.levels[a.i].x?-1:1;
+ // The way last walked on this ledge.
+ const side=()=>went?.a===run&&went.i===run.i?went.k:0;
  const strolling=()=>dir()&&!fly||clock-moved<.05;
  function pose(){
    const a=run,b=a.levels[a.i],lim=b.w/2-5,o=a.offset||0;
@@ -119,5 +124,5 @@ const Walk=(()=>{
    if(id===shown||!pads)return;shown=id;pads.hidden=!on;if(!on)clear();
    [T('왼쪽으로 걷기','Walk left','向左走'),T('오른쪽으로 걷기','Walk right','向右走')].forEach((s,i)=>pads.children[i].setAttribute('aria-label',s))
  }
- return {feel,init,dir,active,reach,short,need,tick,lean,strolling,pose,ground,falling,marks,press,show,clear,set}
+ return {feel,far,side,init,dir,active,reach,short,need,tick,lean,strolling,pose,ground,falling,marks,press,show,clear,set}
 })();

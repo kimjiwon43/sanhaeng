@@ -1,6 +1,6 @@
 // The tutorial from an empty save, with real taps and keys: every step to the end, free falls, skip, replay, three languages. node qa/tutorial.cjs [outdir]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert'),{chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build68/tutorial');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build69/tutorial');fs.mkdirSync(out,{recursive:true});
 setTimeout(()=>{console.log('ERROR timeout');process.exit(1)},240000).unref();
 (async()=>{
  const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});

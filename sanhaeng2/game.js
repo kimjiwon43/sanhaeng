@@ -174,6 +174,7 @@ function checkpoint(m){
 function restoreTrip(){
  const t=save.trip;if(!t)return;
  run=JSON.parse(JSON.stringify(t.run));clock=t.clock;fly=null;toast=0;
+ for(let i=1;i<run.levels.length;i++)Hazard.ease(run,i); // hikes saved before build 69
  run.cam=run.i;run.land=clock;run.offset=0;RangeFx.reset();
  screens(t.mode)
 }
@@ -708,7 +709,7 @@ function update(dt){
    b.x=b.fork;b.w=56;b.crack=true;if(!ridge)a.honey++;a.score+=400;a.nuts+=6;ping(95,.35)
  }
  const x=pos(i,fly.time),err=Math.abs(x-fly.end),trap=Hazard.trap(b,i);
- if(trap||err>landingWidth(b))return miss(trap||(a.short?'short':''));
+ if(trap||err>landingWidth(b))return miss(trap||(a.short?'short':!fly.rope&&!fly.lift&&Math.abs(drift())>20?'wind':''));
  if(fly.lift&&!save.liftLearned){save.liftLearned=true;store()}
  const soaring=fly.lift&&fly.elapsed>=.12&&fly.elapsed<=.48;
  if(soaring){a.shelter=i+3;a.calm=i+3;a.score+=180;a.nuts+=2;ping(89)}

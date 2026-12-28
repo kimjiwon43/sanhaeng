@@ -56,7 +56,8 @@ const Hazard=(()=>{
      if(special(a,i)||b.fork||b.bridge)return;
      b.hz=k;b.crack=b.moving=false;b.w=Math.max(b.w,k==='drop'?104:88);
      // Rocks ahead make the hiker wait under the pinecones.
-     if(k==='drop'&&!special(a,i-1)&&a.plan[i-1]===k)b.rock=true;return
+     if(k==='drop'&&!special(a,i-1)&&a.plan[i-1]===k)b.rock=true;
+     ease(a,i);return
    }
    if(k==='run'){
      if(special(a,i)||b.fork||b.bridge)return;
@@ -71,6 +72,11 @@ const Hazard=(()=>{
    b.moving=false;b.star=0;
    if(k==='swing'){b.x=clamp(b.x,-34,34);b.w=Math.max(b.w,64)}
    if(k==='fake'){b.x=(b.x<0?-1:1)*clamp(Math.abs(b.x),66,104);b.w=Math.min(b.w,92);b.twin=-b.x}
+ }
+ // Two questions at a time are enough: no rocks on a ledge that needs a walk to the edge under the pinecones.
+ function ease(a,i){
+   const b=a.levels[i],from=a.levels[i-1];
+   if(b?.rock&&from?.hz==='drop'&&Walk.far(a,i))delete b.rock
  }
  const swing=(b,i,t)=>Math.sin(t*tune.pace+i*1.7)*tune.sway[level()];
  const fall=(i,t)=>{const u=t/tune.rock[level()]+i*.37;return u-Math.floor(u)};
@@ -90,9 +96,10 @@ const Hazard=(()=>{
  // Keyboard aim follows what a player can see, not the answer.
  function auto(){
    const b=next(),i=run.i+1;
-   if(b.hz==='swing')return pos(i,clock);
+   if(b.hz==='swing')return pos(i,clock+(b.rock?flightTime/2:0)); // with rocks to watch as well, half the lead is given
    if(b.hz==='mist'&&hidden(i))return keyboard+drift();
-   if(b.hz==='fake')return Math.abs(b.x)*(keyboard<0?-1:1);
+   // Of two ledges, the space bar takes the one on the side the hiker walked to.
+   if(b.hz==='fake')return Math.abs(b.x)*((keyboard||Walk.side())<0?-1:1);
    // Space aims at where the ledge is now; leading a moving one is the player's job.
    return run.walk&&b.moving?pos(i,clock):arrival()
  }
@@ -120,10 +127,13 @@ const Hazard=(()=>{
  function hint(){
    if(!run.plan||grip()||lift())return '';
    if(run.first&&Walk.need())return far();
-   const k=under()||here();if(!k&&Walk.need()&&(save.walked||0)<14)return far();return k?T(...names[k][1]):''
+   const k=under()||here();if(!k&&Walk.need()&&(save.walked||0)<14)return far();
+   if(k==='drop'&&Walk.need())return T('그림자를 피해 발판 끝까지 걸어가 점프해요','Dodge the shadow, walk to the edge and jump','躲开影子，走到边缘再跳');
+   if(k==='fake'&&!Settings.touch())return T('흔들리는 쪽이 가짜예요 · 진짜 쪽으로 걷고 스페이스','The trembling one is false · walk toward the real one, then Space','会抖动的是假的 · 朝真的一侧走，再按空格');
+   return k?T(...names[k][1]):''
  }
  const reason=k=>({rock:T('낙석에 맞았어요','Hit by a falling rock','被落石砸中'),fake:T('가짜 발판이었어요','That ledge was false','那是假踏板'),
-   tide:T('구름에 따라잡혔어요','The clouds caught you','被云海追上了'),cone:T('솔방울에 맞았어요','Hit by a pinecone','被松果砸中'),slip:T('미끄러졌어요','You slid off','滑下去了'),short:T('너무 멀었어요','Too far to reach','距离太远'),slow:T('발판이 무너졌어요','The ledge crumbled','踏板塌了')})[k];
+   tide:T('구름에 따라잡혔어요','The clouds caught you','被云海追上了'),cone:T('솔방울에 맞았어요','Hit by a pinecone','被松果砸中'),slip:T('미끄러졌어요','You slid off','滑下去了'),wind:T('바람에 밀렸어요, 바람 반대쪽을 노려요','Blown off, aim into the wind','被风吹偏了，瞄准逆风一侧'),short:T('너무 멀었어요','Too far to reach','距离太远'),slow:T('발판이 무너졌어요','The ledge crumbled','踏板塌了')})[k];
  // A vanished ledge leaves only a few glints, so nothing ever covers the scenery or the hiker.
  function veil(i,y){
    const span=Math.min(W-60,330);
@@ -174,5 +184,5 @@ const Hazard=(()=>{
    for(let u=-W/2;u<W/2;u+=6){const v=Math.round((Math.sin(u*.045+now*1.4)*5+Math.sin(u*.11-now*.9)*3)/2)*2;box(u,y+v-3,6,3,'#ffffffe0');box(u,y+v,6,4,'#cfeaf5b0')}
  }
  const lost=(a,k=course(a))=>Math.min(3,save.losses?.[k]||0);
- return {on,tune,plan,build,swing,struck,danger,hidden,here,blind,auto,trap,limit,tick,landed,hint,reason,level,fade,under,veil,draw,tide,lost}
+ return {on,tune,plan,build,ease,swing,struck,danger,hidden,here,blind,auto,trap,limit,tick,landed,hint,reason,level,fade,under,veil,draw,tide,lost}
 })();
