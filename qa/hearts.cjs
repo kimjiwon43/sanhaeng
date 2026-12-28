@@ -1,6 +1,6 @@
 // Hearts: a new player sees the village menu and ten hearts, each play uses one, time and acorns bring them back; hits and falls cost what they say.
 process.env.HEARTS=1;const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build66/hearts');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build67/hearts');fs.mkdirSync(out,{recursive:true});
 (async()=>{const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});let bad=0;
 const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage(),E=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>E.push(e.stack));
  await p.goto(srv.url);await p.evaluate(l=>localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,sound:false,lang:l})),lang);await p.reload();await p.waitForTimeout(500);
@@ -30,7 +30,7 @@ const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,heig
  await p.evaluate(()=>{save.hearts={n:0,at:Date.now()-5*60e3+1500};screens('hearts')});await p.waitForFunction(()=>save.hearts.n===1&&ui.querySelector('[data-id=routes]'),null,{timeout:6000});
  // Acorns buy hearts, only with enough of them.
  await p.evaluate(()=>{save.nuts=290;screens('hearts')});await tap('heart-5');assert.deepEqual(await p.evaluate(()=>[save.nuts,save.hearts.n]),[60,6]);await tap('heart-1');assert.deepEqual(await p.evaluate(()=>[save.nuts,save.hearts.n]),[10,7]);
- assert(await p.evaluate(()=>['heart-1','heart-5'].every(i=>ui.querySelector(`[data-id=${i}]`).disabled)),'cannot afford');await look('hearts');
+ assert(await p.evaluate(()=>['heart-1','heart-5'].every(i=>ui.querySelector(`[data-id=${i}]`).disabled)),'cannot afford');assert.equal(new Set(await p.evaluate(()=>['heart-1','heart-5'].map(i=>ui.querySelector(`[data-id=${i}]`).offsetHeight))).size,1,'prices stay on one line');await look('hearts');
  await p.evaluate(()=>{const q=save.hearts.n;Traverse.act('rangeK0');Traverse.act('rangeR0');if(save.hearts.n!==q-1)throw Error('range costs one');screens('home');Traverse.act('rangeK0');Traverse.act('rangeResume');if(save.hearts.n!==q-1)throw Error('range resume')});
  // Zones and length of every mountain.
  const tops=await p.evaluate(()=>{delete save.traverse;const o=[];for(let k=0;k<5;k++){delete save.trip;save.hearts={n:9,at:Date.now()};start(false,false,k===1,k===2,k===3,k===4);run.route='forest';generate(13,24);generate(25,topStep());o.push([topStep(),ledges(k),new Set([...Array(topStep()+1).keys()].map(zone)).size])}return o});

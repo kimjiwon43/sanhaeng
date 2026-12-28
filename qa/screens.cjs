@@ -17,13 +17,14 @@ const names=['routes','daily','town','hut','pets','shop','store','quests','goals
      else{if(['path','camp','explore'].includes(n)){run.i=12;run.cam=12}
        if(n==='power'||n==='boss'){run.i=24;run.cam=24}
        if(['path','power','camp','explore','boss'].includes(n)&&!run.levels[run.i+1])generate(1,36);
+       if(n==='lost'||n==='win'){run.reward=12;run.loot=''} // these two are opened without finishing a climb
        screens(n)}
      Locale.translate();return ''}catch(e){return e.message}},n);
    if(err)console.log(w,n,err);
-   await p.waitForTimeout(170);await p.screenshot({path:path.join(out,n+w+'.png')})
+   await p.waitForFunction(()=>{const q=document.querySelector('.panel');return !q||getComputedStyle(q).opacity==='1'});await p.waitForTimeout(170);if(await p.evaluate(()=>/undefined|NaN/.test(ui.innerText)))stop(w+' '+n+' shows undefined');await p.screenshot({path:path.join(out,n+w+'.png')})
   }
   await p.close()
  }
- try{await Promise.all([pass(390,780),pass(1100,620)])}finally{await b.close();srv.close()}
+ try{await Promise.all([pass(390,780),pass(1100,620)]);console.log('PASS screens',names.length*2)}finally{await b.close();srv.close()}
 })();
 module.exports=names;
