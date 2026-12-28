@@ -51,7 +51,7 @@ android {
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.17.1'
-    implementation 'com.android.billingclient:billing:9.2.1'
+    implementation 'com.onestorecorp.sdk:sdk-iap:21.04.00'
     implementation 'androidx.activity:activity:1.13.0'
     // The ads library pulls in fragment 1.1.0, which Google Play reports as outdated.
     implementation 'androidx.fragment:fragment:1.9.2'

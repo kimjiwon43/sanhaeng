@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <queries>
+        <intent><action android:name="com.onestore.ipc.iap.IapService.ACTION"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="onestore"/></intent>
+    </queries>
     <application android:appCategory="game" android:label="@string/app" android:icon="@mipmap/icon"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction" android:usesCleartextTraffic="false">
