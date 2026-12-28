@@ -20,7 +20,8 @@ const Intro=(()=>{
  function open(){
    if(root)return;
    const el=root=document.createElement('div');el.id='intro';
-   el.innerHTML='<video playsinline preload="auto" disablepictureinpicture></video><p></p><button>'+T('건너뛰기','Skip','跳过')+' ▸▸</button>';
+   // Android draws a grey play icon on a video without a poster, so give it a clear one and show the film from its first frame.
+   el.innerHTML='<video playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video><p></p><button>'+T('건너뛰기','Skip','跳过')+' ▸▸</button>';
    document.body.append(el);
    const v=el.querySelector('video'),hint=el.querySelector('p'),skip=el.querySelector('button');
    const say=s=>{hint.textContent=s;hint.hidden=!s};
@@ -33,7 +34,7 @@ const Intro=(()=>{
    });
    v.volume=.8*Settings.level('music')/.8;v.muted=!loud();say(T('불러오는 중…','Loading…','加载中…'));
    v.onended=close;v.onerror=close;
-   v.onplaying=()=>clearTimeout(timer);
+   v.onplaying=()=>{clearTimeout(timer);el.classList.add('rolling')};
    timer=setTimeout(()=>{if(root===el&&v.readyState<3)close()},12000);
    skip.onclick=e=>{e.stopPropagation();unlock();close()};
    el.onclick=()=>{unlock();if(save.sound)v.muted=false;quiet();if(v.paused)go()};

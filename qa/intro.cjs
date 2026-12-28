@@ -13,8 +13,12 @@ const stop=m=>{console.log('ERROR',m);process.exit(1)};setTimeout(()=>stop('time
  async function first(name,w,h,extra,how){
   const [p,shot]=await open(w,h,extra);
   await p.goto(srv.url);await p.waitForSelector('#intro video');
+  // Until the film moves, nothing of the player may show: Android would draw its own play icon there.
+  const early=await p.evaluate(()=>{const v=document.querySelector('#intro video'),r=v.closest('#intro'),on=r.classList.contains('rolling');r.classList.remove('rolling');const bare=getComputedStyle(v).opacity;r.classList.toggle('rolling',on);return {poster:v.poster,bare}});
+  assert(early.poster.startsWith('data:image/gif')&&early.bare==='0',JSON.stringify(early));
   await p.waitForFunction(()=>document.querySelector('#intro video').currentTime>1.2);
   const v=await p.evaluate(()=>{const v=document.querySelector('#intro video'),r=document.querySelector('#intro button').getBoundingClientRect();return {muted:v.muted,w:v.videoWidth,h:v.videoHeight,d:v.duration,right:r.right,bottom:r.bottom}});
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('#intro video')).opacity),'1','film shows');
   assert(v.w===720&&v.h===1280&&v.d>14&&v.right<=w&&v.bottom<=h,JSON.stringify(v));await shot(name+'-film');
   if(how==='end'){await p.waitForFunction(()=>!Intro.active(),null,{timeout:26000})}
   else if(how==='tap'){assert(v.muted,'autoplay starts muted');await p.mouse.click(w/2,h/2);await p.waitForFunction(()=>!document.querySelector('#intro video').muted);await p.click('#intro button')}

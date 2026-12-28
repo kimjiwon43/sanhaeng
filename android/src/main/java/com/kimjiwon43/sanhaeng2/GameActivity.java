@@ -3,6 +3,8 @@ package com.kimjiwon43.sanhaeng2;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
@@ -22,6 +24,7 @@ public final class GameActivity extends ComponentActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (!wideScreen()) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(0xff102e3b);
         game = new WebView(this);
@@ -73,6 +76,15 @@ public final class GameActivity extends ComponentActivity {
         metrics = new Metrics(this);
         game.addJavascriptInterface(metrics, "SanhaengMetrics");
         game.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+    }
+
+    // The climb is tall, so phones, foldables and tablets stay upright. Computers and headsets keep the wide layout.
+    // Set here and not in the manifest, where it would hide the game from devices without a portrait screen.
+    private boolean wideScreen(){
+        PackageManager device=getPackageManager();
+        for(String feature:new String[]{"org.chromium.arc","android.hardware.type.pc","com.google.android.play.feature.HPE_EXPERIENCE","android.software.xr.api.spatial"})
+            if(device.hasSystemFeature(feature))return true;
+        return false;
     }
 
     private void back(){
