@@ -1,0 +1,48 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies { classpath 'com.android.tools.build:gradle:9.4.1' }
+}
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.kimjiwon.sanhaeng'
+    compileSdk = 37
+    defaultConfig {
+        applicationId 'com.kimjiwon.sanhaeng'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 10
+        versionName '1.3.0'
+    }
+    // Debug builds use Google's sample ads: tapping real ones while testing can get the account closed.
+    buildFeatures { resValues = true }
+    buildTypes {
+        debug {
+            resValue 'string', 'ad_app', 'ca-app-pub-3940256099942544~3347511713'
+            resValue 'string', 'ad_interstitial', 'ca-app-pub-3940256099942544/1033173712'
+            resValue 'string', 'ad_rewarded', 'ca-app-pub-3940256099942544/5224354917'
+        }
+        release {
+            resValue 'string', 'ad_app', 'ca-app-pub-2030994347621613~6194096886'
+            resValue 'string', 'ad_interstitial', 'ca-app-pub-2030994347621613/1432724799'
+            resValue 'string', 'ad_rewarded', 'ca-app-pub-2030994347621613/6493479788'
+        }
+    }
+    // The key and its password stay outside the project and come in through the environment.
+    def key = System.getenv('SANHAENG1_KEY')
+    if (key) {
+        signingConfigs { upload {
+            storeFile file(key)
+            storePassword System.getenv('SANHAENG1_PASS')
+            keyAlias 'sanhaeng'
+            keyPassword System.getenv('SANHAENG1_PASS')
+        } }
+        buildTypes.release.signingConfig signingConfigs.upload
+    }
+    sourceSets.main.assets.srcDir('www') // made by prep.mjs
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.17.1'
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+}
