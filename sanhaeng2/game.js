@@ -658,7 +658,7 @@ function miss(why=''){
  // Being struck always costs one health. The rope catches falls, one rope each; without a rope a fall costs one health.
  const caught=a.rope>0&&!struck.includes(why);if(caught)a.rope--;else a.hp--;
  delete a.cone; // a full warning before the next pinecone
- RangeFx.pop(caught?Relay.say('안전줄 −1','Rope −1','安全绳 −1'):Relay.say('체력 −1','Health −1','体力 −1'),feet(),-a.i*120-74,caught?'#8fe9ff':'#ff8f7d',17);
+ RangeFx.pop(caught?Relay.say('안전줄 −1','Rope −1','安全绳 −1'):Relay.say('체력 −1','Health −1','体力 −1'),feet(),-a.i*120-74,caught?'#8fe9ff':'#ff8f7d',17,'cost');
  ping(41,.4);
  // One second chance from the last camp, so a late fall does not mean climbing everything again.
  if(!a.hp&&a.plan&&!a.steep&&!a.camped&&a.i>=12){
