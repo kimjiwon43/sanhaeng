@@ -17,7 +17,7 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 67
+        versionCode = 68
         versionName '1.0.0'
         // The Firebase project jiwon-games, instead of google-services.json. These ids are public by design.
         resValue 'string', 'google_app_id', '1:728032870833:android:43b4fbe4d82ab5f925fd90'
@@ -51,6 +51,7 @@ android {
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.17.1'
+    // Nothing is sold here. ONE store refuses files without this library for a product that once had an in-app item.
     implementation 'com.onestorecorp.sdk:sdk-iap:21.04.00'
     implementation 'androidx.activity:activity:1.13.0'
     // The ads library pulls in fragment 1.1.0, which Google Play reports as outdated.
