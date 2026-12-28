@@ -11,7 +11,7 @@ const flush=async p=>{const all=await p.evaluate(()=>{const d=globalThis.dataLay
  for(const a of all)if(a[0]==='event'){raw.push(a);got.push({event:a[1],properties:a[2]})}else if(a[0]==='config')ids.add(a[2].client_id)},ids=new Set;
 const names=()=>got.map(e=>e.event),last=n=>got.filter(e=>e.event===n).at(-1)?.properties;
 // A new player: start by the real button, then let every ledge go wrong until the hike is lost.
-let p=await open({shop:true});await p.click('[data-id=routes]');if(await p.$('[data-id=start]'))await p.click('[data-id=start]');assert.equal(await p.evaluate(()=>mode),'play');
+let p=await open({shop:true});await p.click('[data-id=routes]');if(await p.$('[data-id=start]'))await p.click('[data-id=start]');await p.click('[data-id=tut-skip]');assert.equal(await p.evaluate(()=>mode),'play');
 await p.evaluate(async()=>{for(let n=0;n<40&&mode==='play';n++){miss('rock');await new Promise(r=>setTimeout(r,5))}});assert.equal(await p.evaluate(()=>mode),'lost');
 await flush(p);assert.equal(last('app_open').fresh,'yes');assert.equal(last('hike_start').kind,'first');assert.equal(last('hike_lost').why,'rock');assert.equal(last('hike_lost').mountain,'bukhansan');assert(last('hike_lost').misses>0);
 // Five Ranges: fall by waiting on moving ground is slow, so jump badly through the real engine with taps.
@@ -42,7 +42,7 @@ assert.equal(last('ad_offer').place,'rangeWin');assert.deepEqual(p.E,[]);
 await p.evaluate(()=>{Lantern.act('ltStage0');const d={'↑':-9,'→':1,'↓':9,'←':-1},K={'-9':'ArrowUp','1':'ArrowRight','9':'ArrowDown','-1':'ArrowLeft'};for(let n=0;n<60&&mode==='ltBoard';n++){Lantern.act('ltHint');const t=[...document.querySelectorAll('.ltBoard *')].filter(e=>!e.children.length).map(e=>e.textContent.trim()).find(t=>t in d);dispatchEvent(new KeyboardEvent('keydown',t?{code:K[d[t]]}:{code:'Space'}))}});
 assert.equal(await p.evaluate(()=>mode),'ltClear');await flush(p);assert.equal(last('lantern_clear').board,'1');assert.equal(last('lantern_clear').steps,last('lantern_clear').best);
 // The Android app sends through its own bridge.
-n=raw.length;p=await open({native:true,shop:true});await flush(p);assert.equal(raw.length,n);assert.equal(p.asked,0,'no network in the app');const sent=await p.evaluate(()=>sent);assert.deepEqual(sent[0],['allow',true]);assert.equal(sent[1][0],'app_open');assert.equal(sent[1][1].edition,'android');assert.equal(sent[1][1].version,'67');
+n=raw.length;p=await open({native:true,shop:true});await flush(p);assert.equal(raw.length,n);assert.equal(p.asked,0,'no network in the app');const sent=await p.evaluate(()=>sent);assert.deepEqual(sent[0],['allow',true]);assert.equal(sent[1][0],'app_open');assert.equal(sent[1][1].edition,'android');assert.equal(sent[1][1].version,'68');
 // Where Google asks about ads too, both choices are there.
 await p.evaluate(()=>{globalThis.AdMob={...globalThis.AdMob,privacy:true};screens('home');Settings.open()});assert.equal(await p.locator('[data-set=metrics],[data-set=adPrivacy]').count(),2);
 for(const [w,h] of [[320,568],[844,390]]){const x=await open({size:[w,h],shop:true});await x.evaluate(()=>{screens('home');Settings.open()});const s=await x.evaluate(()=>{const q=document.querySelector('#settings .panel'),r=q.getBoundingClientRect();return [r.top>=0,r.bottom<=innerHeight,q.scrollWidth<=q.clientWidth+1]});await x.waitForTimeout(600);await x.screenshot({path:`Build63/metrics-${w}.png`});assert.deepEqual(s,[true,true,true],w+' fits')}

@@ -37,7 +37,7 @@ const Settings=(()=>{
      line(T('소리','Sound','声音'),pick('sound',save.sound?T('켬','On','开'):T('끔','Off','关'),save.sound))+
      slider('music',T('음악','Music','音乐'))+slider('sfx',T('효과음','Effects','音效'))+
      (navigator.vibrate&&!globalThis.desktop?line(T('진동','Vibration','振动'),pick('buzz',save.buzz!==false?T('켬','On','开'):T('끔','Off','关'),save.buzz!==false)):'')+
-     (mode==='home'?line(T('언어','Language','语言'),...['ko','en','zh'].map((k,i)=>pick('lang-'+k,['한국어','English','中文'][i],save.lang===k)))+
+     (mode==='home'?line(T('튜토리얼','Tutorial','教程'),pick('tutorial','▶ '+T('다시 하기','Play again','再玩一次'),false))+line(T('언어','Language','语言'),...['ko','en','zh'].map((k,i)=>pick('lang-'+k,['한국어','English','中文'][i],save.lang===k)))+
        line(T('인트로','Intro','片头'),pick('intro','▶ '+T('다시 보기','Watch','观看'),false))+
        line(T('기록','Progress','进度'),pick('move',T('다른 기기로 옮기기','Move devices','转移到其他设备'),false))+
        (Pass.shop?line(T('전체 이용권','Full pass','完整通行证'),pick('pass',Pass.open()?T('구매함','Owned','已购买'):T('보기','View','查看'),Pass.open())):'')+(Ads.has()?line(Ads.owner?T('선물 제안','Gift offers','礼物提示'):T('광고 선물 제안','Ad gift offers','广告礼物提示'),pick('offers',save.offers!==false?T('켬','On','开'):T('끔','Off','关'),save.offers!==false)):'')+(globalThis.AdMob?.privacy?line(T('광고 개인정보','Ad privacy','广告隐私'),pick('adPrivacy',T('선택 바꾸기','Change','更改'),false)):'')+
@@ -57,6 +57,7 @@ const Settings=(()=>{
      const id=e.target.closest('button')?.dataset.set;if(!id)return;unlock();
      if(id==='close'){close();return}
      if(id==='move'){moving=true;Transfer.open(root);return}
+     if(id==='tutorial'){close();Tutorial.replay();return}
      if(id==='intro'){close();Intro.open();return}
      if(id==='metrics')Metrics.choose(!Metrics.on);
      if(id==='offers')save.offers=save.offers===false;

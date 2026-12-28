@@ -1,6 +1,6 @@
 // Hearts: a new player sees the village menu and ten hearts, each play uses one, time and acorns bring them back; hits and falls cost what they say.
 process.env.HEARTS=1;const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const {chromium}=require('playwright-core');
-const out=path.resolve(process.argv[2]||'Build67/hearts');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(process.argv[2]||'Build68/hearts');fs.mkdirSync(out,{recursive:true});
 (async()=>{const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});let bad=0;
 const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,height:h}}),p=await c.newPage(),E=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>E.push(e.stack));
  await p.goto(srv.url);await p.evaluate(l=>localStorage.setItem('san2.bukhan.1',JSON.stringify({introSeen:true,sound:false,lang:l})),lang);await p.reload();await p.waitForTimeout(500);
@@ -14,7 +14,8 @@ const one=async([w,h,lang])=>{const c=await b.newContext({viewport:{width:w,heig
  // One heart a play; going on with the same hike is free.
  assert.equal(await n(),10);await tap('routes');assert.equal(await mode(),'play');assert.equal(await n(),9);assert.equal(await p.evaluate(()=>topStep()),90);await look('play');
  await p.reload();await p.waitForTimeout(400);assert.equal(await n(),9,'kept');await tap('continue');assert.equal(await n(),9,'resume is free');
- // Struck: health. Fell: rope first, then health.
+ // Struck: health. Fell: rope first, then health.  Once the tutorial, where falls are free, is over.
+ await tap('tut-skip');
  const hit=(why,rope)=>p.evaluate(([why,rope])=>{run.i=run.cam=6;run.hp=4;run.rope=rope;run.land=clock;screens('play');miss(why);return [run.hp,run.rope]},[why,rope]);
  for(const w of ['rock','cone','tide'])assert.deepEqual(await hit(w,2),[3,2],w);for(const w of ['','short','slip','fake','slow'])assert.deepEqual(await hit(w,2),[4,1],w||'aim');assert.deepEqual(await hit('',0),[3,0]);
  await p.waitForTimeout(120);await p.screenshot({path:`${out}/${lang}-${w}-hit.png`});assert.equal(await p.evaluate(()=>document.querySelectorAll('.life i:not(.off)').length),3);

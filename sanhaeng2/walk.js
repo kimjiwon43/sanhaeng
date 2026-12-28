@@ -14,7 +14,7 @@ const Walk=(()=>{
  // How far this jump carries. Always enough to reach the ledge from the edge of this one.
  function reach(end){
    const a=run,cur=a.levels[a.i],b=a.levels[a.i+1];if(!b||!a.plan||grip()||lift())return Infinity;
-   if(a.first&&a.i<7)return Infinity;
+   if(a.first&&a.i<7&&!Tutorial.far())return Infinity;
    const spots=[b.x,b.fork,b.lookout?.x].filter(v=>v!=null),to=spots.sort((p,q)=>Math.abs(p-end)-Math.abs(q-end))[0];
    const side=to===b.x?(rescueAt(a.i+1)?.offset||b.star*(b.w/2-11)||(b.bridge?bell(b):0)):0,walk=half()-feel.edge,
      // From the edge the near part of the ledge is always in range, and a star or friend always is.
