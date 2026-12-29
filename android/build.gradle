@@ -17,7 +17,7 @@ android {
         applicationId 'com.kimjiwon43.sanhaeng2'
         minSdk = 26
         targetSdk = 37
-        versionCode = 70
+        versionCode = 71
         versionName '1.0.0'
         // The Firebase project jiwon-games, instead of google-services.json. These ids are public by design.
         resValue 'string', 'google_app_id', '1:728032870833:android:43b4fbe4d82ab5f925fd90'
@@ -53,6 +53,7 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.17.1'
     implementation 'com.android.billingclient:billing:9.2.1'
     implementation 'androidx.activity:activity:1.13.0'
+    implementation 'com.google.android.play:app-update:2.1.0'
     // The ads library pulls in fragment 1.1.0, which Google Play reports as outdated.
     implementation 'androidx.fragment:fragment:1.9.2'
     implementation 'com.google.android.gms:play-services-ads:25.6.0'
