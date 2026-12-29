@@ -19,6 +19,9 @@ function checkProfile(data){
  if(data.tour!=null&&!Tour.valid(data.tour)||data.trip?.run?.tour!=null&&!Tour.valid(data.trip.run.tour))throw Error('tour');
  if(data.outfit!=null&&!Outfit.validate(data.outfit))throw Error('outfit');
  if(data.hearts!=null&&!Hearts.valid(data.hearts))throw Error('hearts');
+ if(!Legends.valid(data))throw Error('legends');
+ if(data.trails!=null&&!Pass.valid(data.trails))throw Error('trails');
+ if(data.gear!=null&&(typeof data.gear!=='object'||Object.values(data.gear).some(v=>!Number.isInteger(v)||v<0||v>3))||data.gearOff!=null&&!Array.isArray(data.gearOff))throw Error('gear');
  if(data.traverse){
    const d=data.traverse;
    if(!Number.isInteger(d.last)||d.last<0||d.last>4||!d.trips||typeof d.trips!=='object'||!d.best||typeof d.best!=='object')throw Error('ranges');
@@ -27,7 +30,7 @@ function checkProfile(data){
         !Number.isInteger(v.r)||v.r<0||v.r>9||!Number.isInteger(v.i)||v.i<0||v.i>=96||
         !Number.isFinite(v.score)||!Number.isFinite(v.time)||
         v.sun!==undefined&&!(Number.isFinite(v.sun)&&Number.isFinite(v.dayMax)&&v.dayMax>0)||
-        v.hp!==undefined&&!(Number.isInteger(v.hp)&&v.hp>=0&&v.hp<=3)||
+        v.hp!==undefined&&!(Number.isInteger(v.hp)&&v.hp>=0&&v.hp<=6)||
         v.camped!==undefined&&!(Number.isInteger(v.camped?.i)&&v.camped.i>=0&&v.camped.i<=v.i&&Number.isFinite(v.camped.score)))throw Error('range save')
    }
  }
@@ -204,9 +207,12 @@ function screens(m){
  switch(m){
  case 'lantern':Lantern.hub();break;
  case 'home':
- ui.innerHTML=(save.wins||save.guided?'':Locale.menu())+bar(tag('도토리 '+n+'<span class="tops"> · 완등 '+save.wins+'</span>'),Hearts.chip()+btn('⚙<span class="word"> '+Relay.say('설정','Settings','设置')+'</span>','settings'))+Heroes.bubble()+'<div id=foot><div class="launchRow">'+Traverse.link()+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+'<div class="row menu">'+btn(Relay.say('마을','Village','村庄'),'town')+btn(Relay.say('상점','Shop','商店'),'store')+btn(Relay.say('공방','Workshop','工坊'),'shop')+btn(Relay.say('산행 여권','Passport','登山护照'),'book')+btn(save.wins?Relay.say('도전 · 야간','Daily · Night','挑战 · 夜登'):dailyLabel(),'daily')+'</div>'+'</div>';break;
+ ui.innerHTML=(save.wins||save.guided?'':Locale.menu())+bar(tag('도토리 '+n+'<span class="tops"> · 완등 '+save.wins+'</span>'),Hearts.chip()+btn('⚙<span class="word"> '+Relay.say('설정','Settings','设置')+'</span>','settings'))+Heroes.bubble()+'<div id=foot><div class="launchRow">'+Traverse.link()+Lantern.entry()+btn(save.trip?'이어 오르기 · '+height(save.trip.run.i,save.trip.run)+'m':'산행 출발',save.trip?'continue':'routes',true)+'</div>'+'<div class="row menu">'+btn(Relay.say('마을','Village','村庄'),'town')+btn(Relay.say('상점','Shop','商店'),'store')+btn(Relay.say('공방','Workshop','工坊'),'shop')+btn(Relay.say('산행 여권','Passport','登山护照'),'book')+btn(save.wins?Relay.say('도전 · 야간','Daily · Night','挑战 · 夜登'):dailyLabel(),'daily')+Legends.link()+'</div>'+'</div>';break;
  case 'drilled':ui.innerHTML=Tutorial.finished();break;
  case 'hero':Heroes.show();break;
+ case 'gear':Heroes.gear();break;
+ case 'stamp':Legends.show();break;
+ case 'legends':Legends.room();break;
  case 'hearts':Hearts.show();break;
  case 'town':Town.enter();break;
  case 'store':Kit.shop();break;
@@ -245,10 +251,10 @@ function screens(m){
      btn('계속 오르기','resume',true),row(btn('⚙ '+Relay.say('설정','Settings','设置'),'settings'),btn(a.first?'홈':'마을로',a.first?'home':'town')),btn('이번 산행 포기','abandon'));
    break
  }
- // Out of hearts high on the mountain, after the free second chance is gone. Ending the hike stays the first button.
- case 'spent':ui.innerHTML=panel(Relay.say('체력을 다 썼어요','Out of health','体力用尽了'),height(a.i)+' m'+climbed({...a,reach:save.reach?.[course(a)]||0})+Ads.note(),a.tour?btn(Relay.say('여기서 마치기','End the climb here','到此为止'),'ad-end',true):btn('다시 도전','retry',true),Ads.button('ad-rescue',Relay.say('광고 보고 쉼터에서 이어 오르기<small>♥ 2</small>','Watch an ad, go on from the rest stop<small>♥ 2</small>','看广告，从休息处继续<small>♥ 2</small>'),Relay.say('쉼터에서 이어 오르기<small>♥ 2</small>','Go on from the rest stop<small>♥ 2</small>','从休息处继续<small>♥ 2</small>')),a.tour?'':btn(Relay.say('산행 마치기','End the hike','结束登山'),'ad-end'));break;
+ // Out of health after every free chance. An ad gives three hearts, the second one on the same hike five.
+ case 'spent':ui.innerHTML=panel(Relay.say('체력을 다 썼어요','Out of health','体力用尽了'),height(a.i)+' m'+climbed({...a,reach:save.reach?.[course(a)]||0})+Ads.note(),Ads.button('ad-rescue',Relay.say('광고 보고 이어 오르기','Watch an ad, climb on','看广告继续攀登')+'<small>♥ '+extra(a)+Relay.say(' 받기','','')+'</small>',false),a.tour?btn(Relay.say('여기서 마치기','End the climb here','到此为止'),'ad-end',!Ads.can(false)):btn('다시 도전','retry',!Ads.can(false)),a.tour?'':btn(Relay.say('산행 마치기','End the hike','结束登山'),'ad-end'));break;
  case 'lost':ui.innerHTML=panel('구조 완료',height(a.i)+'m까지 올랐어요.\n도토리 '+a.reward+'개를 가져왔어요.<small>'+a.loot+'</small>'+climbed(a)+Tour.note(a)+(a.plan&&!a.day&&!a.first?'<small>'+Relay.say('다음 도전엔 안전줄을 '+Hazard.lost(a)+'개 더 드려요','Next try starts with '+Hazard.lost(a)+' extra rope'+(Hazard.lost(a)>1?'s':''),'下次出发多带 '+Hazard.lost(a)+' 条安全绳')+'</small>':''),btn('다시 도전','retry',true),a.tour?Tour.next(a):'',Lantern.linkResult(a),row(btn('마을 산책','town'),btn('홈','home')));break;
- case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.plan?seal(cleanRank(a),a.score)+'<span class="trailStats"><b>★ '+(a.stars||0)+'</b><b>♥ '+a.rescued.length+'/3</b><b>✿ '+(a.flowers||0)+'/3</b><b>× '+a.max+'</b></span>':'')+(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol&&(!a.plan||a.rescued.length===3)?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+(a.plan?'':a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n')+'도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+''+(a.doubled?'<small class="passNote" role="status">'+Relay.say('도토리 +','Acorns +','橡果 +')+a.reward+Relay.say(' 더 받았어요',' more received',' 已额外领取')+'</small>':Ads.note())+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',Tour.note(a),Tour.next(a),Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null&&!a.tour),btn('다른 산 오르기','routes'),a.doubled||!a.reward?'':Ads.button('ad-nuts',Relay.say('광고 보고 도토리 +','Watch an ad for acorns +','看广告再得橡果 +')+a.reward+Relay.say(' 더 받기','',''),Relay.say('도토리 +','Take acorns +','再得橡果 +')+a.reward+Relay.say(' 더 받기',' more',''),true),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
+ case 'win':ui.innerHTML=panel(a.wol?'천황봉 완등 · 809 m':a.jiri?'천왕봉 완등 · 1,915 m':a.halla?'백록담 완등 · 1,947 m':a.seorak?'대청봉 완등 · 1,708 m':'백운대 완등  ·  836 m',(a.plan?seal(cleanRank(a),a.score)+'<span class="trailStats"><b>★ '+(a.stars||0)+'</b><b>♥ '+a.rescued.length+'/3</b><b>✿ '+(a.flowers||0)+'/3</b><b>× '+a.max+'</b></span>':'')+(a.patrol&&a.mark?'<small>'+a.mark+'</small>':'')+(a.night?'반딧불 '+a.lights+'/9 · 최고 '+save.lights+'개\n':'')+(a.jiri?'벌꿀 '+a.honey+'/10 · 최고 '+save.honeyBest+'개\n':'')+(a.halla?'감귤 '+a.citrus+'/7 · 최고 '+save.citrusBest+'개\n':'')+(a.patrol&&(!a.plan||a.rescued.length===3)?'동물 구조 '+a.rescued.length+'/3'+(a.rescued.length===3?' · 깃발 획득 +15':'')+'\n':'')+(a.plan?'':a.score+'점　★ '+(a.stars||0)+'　연속 '+a.max+'회 · 꽃길 '+(a.flowers||0)+'/3\n')+'도토리 +'+a.reward+'  ·  '+(a.route==='forest'?'숲길':'암벽')+' 도장'+(!a.misses?' · 무실수':'')+'<small>'+a.loot+'</small>'+''+(a.tripled?'<small class="passNote" role="status">'+Relay.say('도토리 3배! 모두 +','Triple acorns! +','3倍橡果！共 +')+3*a.reward+'</small>':Ads.note())+'<small>'+(a.noPhoto?'사진 저장 공간을 확인해 주세요':volatile?'임시 플레이 · 저장 불가':a.firstDaily?'오늘 첫 완등 +20 포함':'여권에 기록했어요')+'</small>',a.first?'<small class="opened">✦ '+Relay.say('솔바람 마을, 다섯 산 종주, 등불 대장정이 열렸어요!','The village, Five Ranges and Lantern Trek are open!','村庄、五山穿越、灯火远征已开启！')+'</small>':'',a.tripled||!a.reward?'':Ads.button('ad-nuts',Relay.say('광고 보고 도토리 3배 받기','Watch an ad for triple acorns','看广告领取3倍橡果')+'<small>+'+a.reward+' → +'+3*a.reward+'</small>',false),Tour.note(a),Tour.next(a),Journal.ready()&&!save.ended?btn('다섯 산 완등 · 엔딩','ending',true):'',Lantern.linkResult(a),btn('정상 사진 보기','photo',a.leg==null&&!a.tour),btn('다른 산 오르기','routes'),a.first?'':Expedition.link(),row(btn('마을 산책','town'),btn('다시 도전','retry')));break;
  case 'photo':ui.innerHTML='<div id=foot>'+row(btn('사진 저장','download',true),btn('결과로','win'))+'</div>';break;
  }
 }
@@ -273,7 +279,7 @@ function lesson(a){
 }
 const detour=(...b)=>b.join('')?'<div class="detour"><small>'+Relay.say('들렀다 가기 · 안 해도 돼요','Side trips · optional','顺路活动 · 可跳过')+'</small>'+b.join('')+'</div>':'';
 // The steep trail is the player's choice, open from the first summit.
-const steepPick=()=>save.wins?'<div class="steep">'+[[false,'보통 길','Normal','普通路'],[true,'험한 길 ▲','Steep ▲','险路 ▲']].map(([v,...t])=>'<button data-id="steep-'+(v?1:0)+'" aria-pressed="'+(!!save.steep===v)+'">'+Relay.say(...t)+'</button>').join('')+'</div>'+(save.steep?'<small class="steepNote">'+Relay.say('더 빠르고 좁아요 · 재도전 없음 · 완등 도토리 +40','Faster and narrower · no second chance · +40 acorns','更快更窄 · 没有第二次机会 · 登顶 +40 橡果')+'</small>':''):'';
+const steepPick=()=>save.wins?'<div class="steep">'+[[false,'보통 길','Normal','普通路'],[true,'험한 길 ▲','Steep ▲','险路 ▲']].map(([v,...t])=>'<button data-id="steep-'+(v?1:0)+'" aria-pressed="'+(!!save.steep===v)+'">'+Relay.say(...t)+'</button>').join('')+'</div>'+(save.steep?'<small class="steepNote">'+Relay.say('더 빠르고 좁아요 · 무료 재도전 없음 · 완등 도토리 +40','Faster and narrower · no free second chance · +40 acorns','更快更窄 · 没有免费重试 · 登顶 +40 橡果')+'</small>':''):'';
 // A mountain remembers: each summit makes the next climb there one step rougher, a lost hike one step kinder.
 const heat=k=>clamp(Math.floor(+save.heat?.[k]||0),0,3);
 const heatName=n=>Relay.say('험난 +','Rough +','险度 +')+n;
@@ -344,7 +350,8 @@ ui.onclick=e=>{
  if(id==='routes'&&mode==='home'&&fresh()&&!save.trip){start();return}
  if(mode==='play'&&/^skill-[0-2]$/.test(id)){Kit.use(+id.at(-1));return}
  if(id==='intro'){Intro.open();return}
- if(id==='hero'||id.startsWith('hero-')){Heroes.act(id);return}
+ if(id==='hero'||id.startsWith('hero-')||id==='gear'||id.startsWith('gear-')){Heroes.act(id);return}
+ if(id==='stamp'||id==='stamp-take'||id.startsWith('legend')){Legends.act(id);return}
  if(id==='keepTrip'){gameBack();return}
  if(id==='endTrip'){
    if(!pendingExit)return;
@@ -403,9 +410,10 @@ function start(daily=false,night=false,seorak=false,halla=false,jiri=false,wol=f
  if(daily)run.tough=2;
  if(Hazard.on&&(run.first||run.ridge&&!sky&&leg==null))run.long=run.first?54:LONG;
  run.layoutSeed=run.seed;run.scenic=run.patrol&&!sky;if(Hazard.on)run.walk=true;if(run.tough!=null&&!run.first&&!daily&&save.steep&&save.wins)run.steep=true;if(Hazard.on&&run.tough!=null&&!run.first&&!daily)run.heat=Math.min(3,Math.max(heat(course(run)),Tour.lap()));Hazard.plan(run);if(run.plan&&!run.first&&!daily)run.rope=run.heat?Math.max(0,run.rope-(run.heat>1?1:0)):run.rope+Hazard.lost(run);
- run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);if(!drill)Kit.prepare();if(!drill&&Ads.leave(run.patrol&&!sky&&leg==null)){run.packed=true;run.hp++;run.rope++}if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;Tutorial.begin(run);generate(1,12);if(run.guide)Tutorial.prepare();RangeFx.reset();screens('play');if(!run.guide)RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''));if(!drill)Metrics.hike('start',run);return true
+ run.phase=run.seed%3;Village.setup(run);Outfit.apply(run);if(!drill){run.perks=Heroes.power();run.guard=run.perks.shield||0;run.full+=run.perks.hp||0;run.hp+=run.perks.hp||0;run.legend=save.legend||''}if(!drill)Kit.prepare();if(!drill&&Ads.leave(run.patrol&&!sky&&leg==null)){run.packed=true;run.hp++;run.rope++}if(run.patrol)run.rope+=save.jewels?.[course(run)]||0;Tutorial.begin(run);generate(1,12);if(run.guide)Tutorial.prepare();RangeFx.reset();screens('play');if(!run.guide)RangeFx.heading(zone(0),Locale.tr(badges[course(run)][0])+(run.heat?' · '+heatName(run.heat):''));if(!drill)Metrics.hike('start',run);return true
 }
 // Later peaks ask for more: narrower ledges, more of them moving, less time on the crumbling ones.
+const perk=(k,a=run)=>a?.perks?.[k]||0;
 const climbs={width:[1,.86,.77,.7,.65],sway:.09,hurry:.22,ropes:5,cap:2,every:9,narrow:[.85,.72,.66,.66,.62]};
 function harden(a,b,i){
  const k=(a.plan?climbs.narrow:climbs.width)[a.tough]*(a.steep?.88:1)*.95**(a.heat||0)*.98**stage(i,a);
@@ -440,9 +448,9 @@ function gripAt(i){if(run?.guide)return Tutorial.ring(i);return !!run&&((run.jir
 const grip=()=>!!run&&gripAt(run.i);
 function assist(){return run.day?0:Math.min(3,run.slips||0)}
 function ropeRate(){return (run.i<12?2.35:3.15)*(run.weather===1?.84:1)*(run.calm>run.i?.72:1)*(1-.11*assist())*(Kit.rank('rope')?1-.06*(Kit.rank('rope')+1):1)}
-function limit(){return (Hazard.limit()||3-climbs.hurry*toughness())+(run.outfit?.includes('snow')?1:0)+(run.weather===3?.65:0)+(Kit.has('tea')?1:0)+(run.pet==='deer'?.5*run.bond:run.pet==='hare'?.4*run.bond:0)}
+function limit(){return (Hazard.limit()||3-climbs.hurry*toughness())+perk('crack')+(run.outfit?.includes('snow')?1:0)+(run.weather===3?.65:0)+(Kit.has('tea')?1:0)+(run.pet==='deer'?.5*run.bond:run.pet==='hare'?.4*run.bond:0)}
 function tension(){return Math.sin((clock-run.land)*ropeRate())}
-const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.outfit?.includes('wind')?.5:1)*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
+const drift=()=>run.i>=24&&!(run.shelter>run.i||run.anchor>run.i)&&run.power!=='wind'?Math.sin(run.i*9+1)*43*(run.outfit?.includes('wind')?.5:1)*Math.max(.2,1-perk('wind')/100)*(run.pet==='owl'?1-run.bond*.1:run.pet==='tit'?1-run.bond*.08:1):0;
 let keyboard=0;
 const flightTime=.53;
 const groveAt=i=>run.halla&&([2,7,11,16,23,30,36].includes(fold(i))||Ridge.gate(run,i));
@@ -454,7 +462,7 @@ function arrival(){
  const i=run.i+1;
  return pos(i,clock+flightTime);
 }
-function landingWidth(b){return b.w/2+(run.outfit?.includes('hood')?4:0)+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
+function landingWidth(b){return b.w/2+perk('land')+(run.outfit?.includes('hood')?4:0)+(grip()?assist()*b.w*.115:0)+(run.power==='boots'?14:0)+(Kit.rank('boots')?2+Kit.rank('boots'):0)+(Kit.has('wax')?4:0)}
 function feet(){
  const elapsed=clock-run.land;
  if(run.walk)return pos(run.i,clock)+(run.offset||0);
@@ -629,6 +637,7 @@ function finish(win){
  if(win&&a.leg!=null)Lantern.finish(a);
  if(win)Relay.finish(a);
  Tour.finish(a,win);
+ a.reward+=Math.round(a.reward*perk('nut',a)/100);
  save.nuts+=a.reward;
  if(win){
    if(a.wol)save.wolWins=(save.wolWins||0)+1;
@@ -654,19 +663,24 @@ function toCamp(a,hp){
  Object.assign(a,{camped:true,hp,rope:Math.max(1,a.rope),i:at,cam:at,land:clock,tide:at-Hazard.tune.lead,hazard:''});
  return at
 }
+const extra=a=>a.saved?5:3;
 function rescued(a){
- a.saved=1;toCamp(a,2);RangeFx.reset();ping(76,.2);ping(83,.3,.05,.1);
- screens('play');RangeFx.heading(Relay.say('다시 힘을 냈어요','Back on your feet','重新振作'),height(a.i)+' m · ♥ 2')
+ const hp=extra(a);a.saved=(a.saved||0)+1;Object.assign(a,{hp,rope:Math.max(1,a.rope),cam:a.i,land:clock,offset:0,hazard:''});if(a.tide!=null)a.tide=Math.min(a.tide,a.i-Hazard.tune.lead);RangeFx.reset();ping(76,.2);ping(83,.3,.05,.1);
+ screens('play');RangeFx.heading(Relay.say('다시 힘을 냈어요','Back on your feet','重新振作'),height(a.i)+' m · ♥ '+hp)
 }
 const struck=['rock','cone','tide'];
 function miss(why=''){
  if(Tutorial.caught(why))return;
  const a=run;Metrics.missed(why);RangeFx.fall(fly?fly.end:feet(),-(a.i+(fly?1:0))*120);if(grip())a.slips=(a.slips||0)+1;aim=null;a.combo=0;a.misses++;a.offset=0;a.land=clock;a.hurt=clock;fly=null;
  // Being struck always costs one health. The rope catches falls, one rope each; without a rope a fall costs one health.
- const caught=a.rope>0&&!struck.includes(why);if(caught)a.rope--;else a.hp--;
+ const caught=a.rope>0&&!struck.includes(why),blocked=!caught&&(why==='rock'||why==='cone')&&a.guard>0;if(caught)a.rope--;else if(blocked)a.guard--;else a.hp--;
+ const cost=caught?Relay.say('안전줄 −1','Rope −1','安全绳 −1'):blocked?Relay.say('막았어요!','Blocked!','挡住了！'):Relay.say('체력 −1','Health −1','体力 −1');
  delete a.cone; // a full warning before the next pinecone
- RangeFx.pop(caught?Relay.say('안전줄 −1','Rope −1','安全绳 −1'):Relay.say('체력 −1','Health −1','体力 −1'),feet(),-a.i*120-74,caught?'#8fe9ff':'#ff8f7d',17,'cost');
+ RangeFx.pop(cost,feet(),-a.i*120-74,caught||blocked?'#8fe9ff':'#ff8f7d',17,'cost');
  ping(41,.4);
+ if(!a.hp&&perk('phoenix',a)&&!a.risen){
+   a.risen=1;a.hp=2;screens('play');RangeFx.heading(Relay.say('봉황이 일으켜 줬어요','The phoenix lifts you up','凤凰救起了你'),'♥ 2');[72,79,84,91].forEach((n,i)=>ping(n,.4,.06,.09*i));return
+ }
  // One second chance from the last camp, so a late fall does not mean climbing everything again.
  if(!a.hp&&a.plan&&!a.steep&&!a.camped&&a.i>=12){
    const at=toCamp(a,2);
@@ -675,10 +689,10 @@ function miss(why=''){
  if(!a.hp&&!a.plan&&a.ridge&&!a.sky&&a.i>=24&&!a.evacuated&&!Journal.wins()[course(a)]){
    a.evacuated=true;a.hp=1;a.rope=1;screens('play');message('첫 완등 지원 · 체력 1, 안전줄 1');return
  }
- // Past halfway, with that chance used, a gift may bring one more. Never on the steep trail or the daily hike.
- if(!a.hp&&a.plan&&a.camped&&!a.steep&&!a.day&&!a.first&&!a.saved&&a.i>=topStep()/2&&Ads.can()){Ads.clear();screens('spent');return}
+ // With every free chance used, an ad may bring more, twice a hike at most.
+ if(!a.hp&&(a.saved||0)<2&&Ads.can(false)){Ads.clear();screens('spent');return}
  if(!a.hp)return finish(false);
- screens('play');message((why&&Hazard.reason(why)?Hazard.reason(why)+' · ':'')+(caught?Relay.say('안전줄 −1','Rope −1','安全绳 −1'):Relay.say('체력 −1','Health −1','体力 −1')))
+ screens('play');message((why&&Hazard.reason(why)?Hazard.reason(why)+' · ':'')+cost)
 }
 function update(dt){
  const a=run;clock+=dt;if(a.relay)a.relay.elapsed+=dt;
@@ -737,9 +751,9 @@ function update(dt){
  const buffered=queue||aim;
  a.offset=clamp(fly.end-x,-b.w/2+5,b.w/2-5);
  const held=a.rope;fly=null;a.slips=0;a.i=i;a.land=clock;
- const star=b.star&&(a.magnet>=i||Math.abs(a.offset-b.star*(b.w/2-11))<=9+(a.outfit?.includes('star')?7:0)+(a.pet==='fox'?3*a.bond:0));
- if(star){a.stars=(a.stars||0)+1;a.score+=300;a.nuts+=(a.weather===2?6:3)+(Kit.has('map')?5:0);ping(91,.36,.08,.09)}
- const perfect=err<14+(a.outfit?.includes('cap')?3:0)||star||saved||rang||caughtLight;a.combo=perfect?a.combo+1:0;a.max=Math.max(a.max,a.combo);
+ const star=b.star&&(a.magnet>=i||Math.abs(a.offset-b.star*(b.w/2-11))<=9+(a.outfit?.includes('star')?7:0)+(a.pet==='fox'?3*a.bond:0)+perk('star'));
+ if(star){a.nuts+=perk('starNut');a.stars=(a.stars||0)+1;a.score+=300;a.nuts+=(a.weather===2?6:3)+(Kit.has('map')?5:0);ping(91,.36,.08,.09)}
+ const perfect=err<14+(a.outfit?.includes('cap')?3:0)+perk('precise')||star||saved||rang||caughtLight;a.combo=perfect?a.combo+1:0;a.max=Math.max(a.max,a.combo);
  a.score+=100+(perfect?50+10*a.combo:0);
  if(a.outfit?.includes('jade')&&saved)a.nuts+=2;
  if(a.outfit?.includes('coal')&&i%24===0)a.ore+=2;
@@ -748,6 +762,8 @@ function update(dt){
  if(a.outfit?.includes('comet'))a.score+=30;
  if(a.outfit?.includes('aurora')&&a.combo&&a.combo%4===0)a.rope++;
  a.nuts+=(a.power==='bag'?2:a.route==='cliff'&&i<=24?2:1)+(perfect?1:0);
+ if(perfect&&a.combo%5===0)a.nuts+=perk('streak');
+ if(rest(i)||i===12||i===24)a.nuts+=perk('camp');
  if(b.bird){a.bird=true;a.rope++}
  Relay.landing(a);
  const event=a.leg!=null?Lantern.land(a,b,perfect):"";
@@ -872,7 +888,7 @@ function home(photo){
  const hop=photo?0:clamp((now-homeAt)/.5,0,1),lift0=photo||hop===1?0:Math.sin(hop*Math.PI)*46;
  face=1;squirrel(photo?48:38-70*(1-(photo?1:hop)),y-3-lift0,113,photo?'cheer':hop<1?'jump':now-homeAt<1.5?'cheer':TrailSquirrel.habit(now-homeAt),0,hop<1?hop:now%1);
  if(!photo)Heroes.place(innerWidth/2+38*S,(y-3-113*1.12)*S,y*S);
- if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);
+ if(!photo)Village.villageArt(y);Village.follow(photo?run:{pet:save.pet},82,y-12,-1,now);Legends.follow(photo?run.legend:save.legend,-42,y-62,1,now,58);
  text(photo?(run.night?'달빛 백운대 · 반딧불 '+run.lights+'/9':run.wol?'월출산 · 천황봉':run.jiri?'지리산 · 천왕봉':run.halla?'한라산 · 백록담':run.seorak?'설악산 · 대청봉':'북한산  ·  백운대'):'',0,H*.169,20);
  const g=c.createLinearGradient(0,H*.195,0,H*.32);
  g.addColorStop(0,'#ffffde');g.addColorStop(.57,'#ffde52');g.addColorStop(1,'#ff8725');
@@ -1125,6 +1141,7 @@ function play(){
  if(fly)Lookouts.trail(k);
  if(fly?.move!=null)Moves.trail(cx,y+cy,k);
  Village.follow(a,cx,y+cy+Math.sin(k*Math.PI)*19,face,now,perch,a.levels[a.i].w);
+ Legends.follow(a.legend,cx-face*54,y+cy-92,face,now);
  Hazard.tide(yp);RangeFx.world(base+a.cam*120);Tutorial.mark(yp);Relay.hud(a);RangeFx.overlay();
 }
 function render(){
@@ -1172,5 +1189,5 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-screens('home');storageNotice();Intro.first();Metrics.log('app_open',{fresh:fresh(),wins:save.wins||0,paid:Pass.owned});requestAnimationFrame(frame)
+screens('home');storageNotice();Intro.first();Metrics.log('app_open',{fresh:fresh(),wins:save.wins||0});if(!Intro.active())Legends.greet();requestAnimationFrame(frame)
 if(recovered)setTimeout(()=>{recovered=false;storageNotice()},5000)

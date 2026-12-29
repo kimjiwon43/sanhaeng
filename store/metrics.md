@@ -13,18 +13,20 @@
 
 | 이름 | 언제 | 함께 적는 값 |
 |---|---|---|
-| `app_open` | 게임을 열 때 | 새 이용자인지, 완등 수, 구매 여부 |
+| `app_open` | 게임을 열 때 | 새 이용자인지, 완등 수 |
 | `play_time` | 화면을 떠날 때 | 머문 시간(초) |
 | `tutorial` | 튜토리얼을 끝내거나 건너뛸 때 | 결과(done, skip), 끝낸 단계 수, 시간, 설정에서 다시 한 것인지 |
 | `hike_start` / `hike_win` / `hike_lost` | 산행 출발 / 완등 / 실패 | 산, 종류, 험한 정도, 도달한 칸, 시간, 실수, 점수, 실패 이유 |
 | `range_start` / `range_fall` / `range_out` | 종주 출발 / 떨어짐 / 체력 소진 | 산, 코스, 칸, 이유, 안전줄이 막아 줬는지, 광고를 제안했는지 |
 | `range_win` / `range_quit` | 종주 완등 / 포기 | 시간, 떨어진 횟수, 등급 / 칸 |
 | `lantern_clear` | 등불 퍼즐 완료 | 판, 걸음, 최단 걸음 |
-| `pass_view` / `pass_tap` / `pass_buy` / `pass_restore` | 구매 화면 / 단추 / 결과 | 어디서 왔는지, 결과, 가격 |
+| `pass_view` / `trail_open` | 코스 여는 화면 / 도토리로 코스를 열 때 | 어디서 왔는지 / 산, 코스 |
+| `gear_buy` | 전용 장비를 사거나 강화할 때 | 장비, 단계 |
+| `stamp` / `legend` | 출석 / 전설의 동료를 부를 때 | 누적 출석 / 동료 |
 | `heart_empty` | 하트가 없어 시작하지 못할 때 | 화면 |
 | `heart_buy` | 도토리로 하트를 살 때 | 개수 |
 | `ad_offer` | 광고 선물 단추가 보일 때 (한 판에 화면마다 한 번) | 화면 |
-| `ad` | 광고가 끝나거나 이용권으로 바로 받을 때 | 종류(rewarded, pass), 결과, 화면(routes 배낭, spent 이어 오르기, win 도토리, rangeSpent, rangeWin) |
+| `ad` | 광고가 끝날 때 | 종류(rewarded), 결과, 화면(routes 배낭, spent 이어 오르기, win 도토리 3배, stamp 출석, rangeSpent, rangeWin) |
 
 보내지 않는 곳: PC판, 검사 페이지(`?qa`), 내 컴퓨터, 디버그 앱, 구글 검토용 코드를 쓴 기기. 유럽 시간대와 추적 거부 브라우저는 설정에서 켤 때만 보낸다.
 

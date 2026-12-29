@@ -93,7 +93,8 @@ const TrailSquirrel=(()=>{
  }
  function draw(c,x,y,h,key,t,eq,o={}){
    const f=['glide','jump','land','leap','tuck'].includes(key)?Math.round(Math.max(0,Math.min(1,o.phase??.5))*11):Math.floor(t*({idle:4,look:2.4,eat:6,stretch:5,sad:5,proud:14,walk:15}[key]||11))%12;
-   const hero=o.hero||Heroes.current(),id=hero.id+key+f+':'+(eq||[]).join(',');
+   const hero=o.hero||Heroes.current();eq=[...(eq||[]),...Heroes.wear(hero)];
+   const id=hero.id+key+f+':'+eq.join(',');
    if(!cache.has(id)){
      if(cache.size>=480)cache.delete(cache.keys().next().value);
      cache.set(id,frame(key,f,eq,hero))

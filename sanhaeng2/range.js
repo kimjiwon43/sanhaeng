@@ -95,6 +95,7 @@ const RangeEngine=(()=>{
    return {edition:53,hp:3,k,r,i:0,score:0,miss:0,streak:0,best:0,stars:0,friends:0,falls:0,ropes:r<3?2:1,assist:0,time:0}
  }
  function create(a,hooks={}){
+   const gain=k=>a.perks?.[k]||0,most=()=>3+gain('hp');
    const modern=a.edition>=51,levels=course(a.k,a.r,a.edition>=45,modern,a.edition>=52,a.edition>=53),k=a.k,live=a.edition>=52,hard=a.edition>=53;
    // From trail 4 a fall no longer makes the next try much easier, and lines are scarcer.
    const cap=hard?3+(a.outfit?.some(id=>id==='aurora'||id==='pine')?1:0):5,spare=hard&&a.r>=3?1:2,mercy=hard?4:2,slowed=hard?(a.r<3?3:99):modern?3:2;
@@ -105,7 +106,7 @@ const RangeEngine=(()=>{
    function daylight(){
      let s=0;const from=Math.floor(a.i/24)*24;
      for(let j=from+1;j<=Math.min(length,from+24);j++)s+=levels[j].span+(k===3?.42:k===4?.48:.68)+.75;
-     return s*(feel.sun[0]-feel.sun[1]*a.r+(a.r<2?.1:0))*feel.pace53[k]*(a.perk===3?1.25:1)*(1+.08*Math.min(5,a.kind||0))
+     return s*(feel.sun[0]-feel.sun[1]*a.r+(a.r<2?.1:0))*feel.pace53[k]*(a.perk===3?1.25:1)*(1+gain('crack')/4)*(1+.08*Math.min(5,a.kind||0))
    }
    if(hard){a.dayMax??=daylight();a.sun??=a.dayMax}
    const next=()=>levels[a.i+1],wear=id=>a.outfit?.includes(id);
@@ -113,7 +114,7 @@ const RangeEngine=(()=>{
    const side=()=>((a.i+a.r)%2?1:-1);
    function radius(){
      const help=modern?Math.min(hard&&a.r>2?6:live?14:20,a.assist*(hard&&a.r>2?1.5:live?3:4)):Math.min(18,a.assist*6);
-     return (next().width/2+(a.tools?.boots||0)+(wear('hood')?4:0)+help+(a.perk===1?6:0)+(hard?Math.min(12,(a.kind||0)*3):0))*swell()
+     return (next().width/2+(a.tools?.boots||0)+gain('land')+(wear('hood')?4:0)+help+(a.perk===1?6:0)+(hard?Math.min(12,(a.kind||0)*3):0))*swell()
    }
    // A breathing ledge is widest exactly in the middle of a pass.
    const swell=()=>state!=='flight'&&next()&&has(next(),'pulse')?.68+.32*Math.cos(4*Math.PI*time*speed/next().span):1;
@@ -130,7 +131,7 @@ const RangeEngine=(()=>{
      const float=has(b,'float')?Math.sin((u-1)*Math.PI*.9)*(feel.drift[0]+(feel.drift[1]-feel.drift[0])*a.r/9)*b.dir:0;
      const wave=k===0?-Math.cos(z):k===1?-Math.cos(z)*.90:
          k===2?Math.sin(-1.35*Math.cos(z)):k===3?clamp((hard?z*2/Math.PI:u)-1,-1,1):-Math.cos(z);
-     const wind=b.gust?(wear('wind')?.5:1)*Math.sin(4*z+b.i)*(a.r===5?19:12):0;
+     const wind=b.gust?(wear('wind')?.5:1)*Math.max(.2,1-gain('wind')/100)*Math.sin(4*z+b.i)*(a.r===5?19:12):0;
      const curl=wild()&&k===3?7*Math.sin(u*Math.PI*2):0;
      const raw=(wave*(k===3?119:101)+wind+curl)*b.dir;
      const offset=k===1?raw:clamp(b.x+raw,-170,170)-b.x;
@@ -187,10 +188,10 @@ const RangeEngine=(()=>{
    }
    function camp(){
      if(hard)a.kind=(a.kind||0)+1;
-     Object.assign(a,a.camped,{hp:3,ropes:Math.min(3,spare+(a.kind||0)),assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;if(hard)a.sun=a.dayMax=daylight();off=0;reset();return 'return'
+     Object.assign(a,a.camped,{hp:most(),ropes:Math.min(3,spare+(a.kind||0)),assist:0,streak:0,returns:(a.returns||0)+1});delete a.detour;if(hard)a.sun=a.dayMax=daylight();off=0;reset();return 'return'
    }
-   // Once per trail: stand up again on the same ledge.
-   function revive(){if(state!=='spent')return;a.hp=2;a.saved=1;a.assist=0;slid=false;if(hard)a.sun=Math.max(a.sun,feel.dusk);off=0;reset()}
+   // For an ad, twice per trail at most: stand up again on the same ledge.
+   function revive(){if(state!=='spent')return;a.hp=3;a.saved=(a.saved||0)+1;if(a.saved>1)a.ropes=Math.max(a.ropes,Math.min(cap,a.ropes+2));a.assist=0;slid=false;if(hard)a.sun=Math.max(a.sun,feel.dusk);off=0;reset()}
    function commit(){
      const m=meter();spark=!!m.prize;end=m.path;landing=m.goal;state='flight';flight=0;held=false;
      reason=m.rock?'rock':m.ok?'':decoy()&&Math.abs(m.path-m.goal-decoy())<radius()?'fake':'miss'
@@ -214,8 +215,8 @@ const RangeEngine=(()=>{
        flight+=dt;
        if(flight<duration())return;
        if(reason)return fail(reason);
-       const b=next(),error=Math.abs(end-landing),precise=error<=15+(wear('cap')?3:0);
-       const star=b.bonus&&Math.abs(end-landing-b.shard*(b.width/2-11))<14+(wear('star')?7:0);
+       const b=next(),error=Math.abs(end-landing),precise=error<=15+(wear('cap')?3:0)+gain('precise');
+       const star=b.bonus&&Math.abs(end-landing-b.shard*(b.width/2-11))<14+(wear('star')?7:0)+gain('star');
        const pet=b.friend&&(precise||wear('moss')&&error<=24+(wear('cap')?3:0));
        const detour=wild()?a.detour:null;
        a.i++;a.assist=0;a.streak=precise?a.streak+1:0;a.best=Math.max(a.best,a.streak);
@@ -248,7 +249,7 @@ const RangeEngine=(()=>{
          }
        }
        if(modern&&b.rest&&a.i%24===0&&a.i<length){
-         a.hp=hard&&a.r>4?Math.min(3,a.hp+1):3;a.ropes=Math.max(spare,a.ropes);a.perk=hard?0:a.perk;
+         a.hp=hard&&a.r>4?Math.min(most(),a.hp+1):most();a.ropes=Math.max(spare,a.ropes);a.perk=hard?0:a.perk;
          if(hard){a.score+=Math.round(a.sun)*10;a.sun=a.dayMax=daylight()}
          a.camped=snap();a.kind=0
        }
@@ -269,7 +270,8 @@ const RangeEngine=(()=>{
      slid=false;
      // Being struck always costs health; the rope only catches falls.
      const hit=modern&&(why==='cone'||why==='rock');
-     if(a.ropes&&why!=='dark'&&!hit)a.ropes--;else{slid=why!=='dark'&&!a.ropes;if(modern)a.hp--;a.falls++;a.score=Math.max(0,a.score-80)}
+     if(hit&&a.guard>0)a.guard--;else if(a.ropes&&why!=='dark'&&!hit)a.ropes--;else{slid=why!=='dark'&&!a.ropes;if(modern)a.hp--;a.falls++;a.score=Math.max(0,a.score-80)}
+     if(modern&&a.hp<=0&&gain('phoenix')&&!a.risen){a.risen=1;a.hp=2}
      return why
    }
    function duration(){return k===3?.42:k===4?.48:next()?.spring?.49:.68}

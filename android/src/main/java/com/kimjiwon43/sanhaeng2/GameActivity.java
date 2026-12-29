@@ -18,7 +18,6 @@ import java.io.OutputStream;
 public final class GameActivity extends ComponentActivity {
     private WebView game;
     private byte[] pending;
-    private Shop shop;
     private AdBreak ads;
     private Metrics metrics;
     private Update update;
@@ -66,10 +65,6 @@ public final class GameActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){
             @Override public void handleOnBackPressed(){back();}
         });
-        shop = new Shop(this, json -> {
-            if (game != null) game.evaluateJavascript("typeof Pass!=='undefined' && Pass.update(" + json + ")", null);
-        });
-        game.addJavascriptInterface(shop, "SanhaengShop");
         ads = new AdBreak(this, (kind, result) -> {
             if (game != null) game.evaluateJavascript("typeof AdMob!=='undefined' && AdMob.answer('" + kind + "','" + result + "')", null);
         });
@@ -102,8 +97,8 @@ public final class GameActivity extends ComponentActivity {
         game.onPause();
         super.onPause();
     }
-    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(shop!=null)shop.check();if(ads!=null)ads.check();if(update!=null)update.check();}
-    @Override protected void onDestroy(){if(shop!=null)shop.close();if(ads!=null)ads.close();if(game!=null)game.destroy();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(ads!=null)ads.check();if(update!=null)update.check();}
+    @Override protected void onDestroy(){if(ads!=null)ads.close();if(game!=null)game.destroy();super.onDestroy();}
 
     private void exportPhoto(String url){
         if (pending!=null || url.length()>8000000 || !url.startsWith("data:image/")) return;

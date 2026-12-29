@@ -103,6 +103,7 @@ const Outfit=(()=>{
  function accessory(g,i,x,y,icon=false){
    const edge='#28192e',dye=i.dye,shine='#fff7c6';
    const rect=(u,v,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x+u),Math.round(y+v),w,h)};
+   if(i.hero&&i.slot!==1){own(i.id,rect,edge,dye,shine,icon?2:1);return}
    if(i.slot===0){
      rect(-8,-3,16,6,edge);rect(-6,-6,12,5,edge);
      rect(-5,-5,10,4,dye);rect(-7,-2,14,4,dye);
@@ -123,6 +124,10 @@ const Outfit=(()=>{
      if(i.id==='moss')for(let n=0;n<4;n++)rect(-9+n*3,1+Math.abs(2-n),2,2,'#4a8838');
      if(i.id==='wind')for(let n=0;n<3;n++)rect(-7+n,4-n*3,6,1,shine);
      if(i.id==='hood')rect(-4,-3,3,4,'#a12b42');
+     if(i.id==='mapleCape')for(let n=0;n<4;n++){rect(-9+n*3,5-n*3,3,3,'#c33a22');rect(-8+n*3,4-n*3,1,1,shine)}
+     if(i.id==='nutCape')for(let n=0;n<5;n++)rect(-10+n*2.6,6-n*2.4,2,2,n%2?'#fff0d0':'#a8622e');
+     if(i.id==='beanCape')for(let n=0;n<3;n++){rect(-9+n*2,5-n*4,7,1,'#ffffff');rect(-4+n*2,4-n*4,2,1,'#ffffff')}
+     if(i.id==='inkCape')for(const [u,v] of [[-8,5],[-4,2],[-6,-1],[-1,4],[-1,-3]])rect(u,v,1,1,'#ffe98a');
      if(i.id==='aurora'||i.id==='maple')for(let j=0;j<5;j++)rect(-10+j*2,5-j,2,3,i.id==='aurora'?'#a8bcff':'#ffd040')
    }else{
      if(icon){rect(-1,-9,2,8,edge);rect(0,-9,1,6,shine)}
@@ -154,10 +159,25 @@ const Outfit=(()=>{
      if(i.id==='bell'||i.id==='coal')rect(-2*r,3*r,4*r,r,shine)
    }
  }
+ // Hats and charms only one hiker can wear. A cape keeps the common cut and adds its pattern in accessory().
+ function own(id,rect,edge,dye,shine,r){
+   if(id==='mapleHat'){for(let j=0;j<9;j++){rect(-1-j,-13+j*1.6,3+j*2,2,edge);rect(-j,-13+j*1.6,1+j*2,2,j%3===1?'#ffb13c':dye)}rect(-10,1,21,3,edge);rect(-9,2,19,1,'#ffb13c');rect(0,-15,3,3,'#ffd24a')}
+   else if(id==='nutHelm'){for(let j=-4;j<=4;j++){rect(j*2,-9+Math.abs(j),2,3,edge);rect(j*2.4,-8+Math.abs(j),1,2,'#d8c07a')}rect(-9,-5,19,8,edge);rect(-8,-4,17,6,dye);for(let j=0;j<6;j++)rect(-7+j*3,-4+j%2*2,1,2,'#d8c07a');rect(-9,2,19,2,'#5a3520')}
+   else if(id==='beanBand'){rect(-9,-3,19,6,edge);rect(-8,-2,17,4,dye);for(let j=0;j<4;j++)rect(-6+j*4,-1+j%2,2,2,shine);rect(-13,0,5,3,edge);rect(-12,1,4,1,dye);rect(0,-7,2,5,'#2f7a45');rect(-4,-10,5,4,edge);rect(-3,-9,3,2,'#a8e05a');rect(1,-11,6,4,edge);rect(2,-10,4,2,'#a8e05a')}
+   else if(id==='inkHat'){rect(-15,1,31,3,edge);rect(-14,1,29,1,'#5b5870');rect(-6,-11,13,13,edge);rect(-5,-10,11,11,dye);rect(-5,-10,2,11,'#5b5870');rect(-6,-2,13,2,'#8f86c9');rect(8,4,1,6,'#e9d27a')}
+   else if(id==='mapleCharm'||id==='inkCharm'||id==='nutCharm'){
+     rect(-3*r,-2*r,6*r,6*r,edge);rect(-2*r,-r,4*r,4*r,dye);rect(-2*r,-3*r,4*r,2*r,edge);
+     if(id==='mapleCharm'){rect(-2*r,-r,r,3*r,shine);rect(-r,2*r,2*r,r,edge);rect(-r,-3*r,2*r,r,'#e8542c')}
+     else if(id==='inkCharm'){rect(-r,0,2*r,2*r,'#ffd24a');rect(-2*r,-3*r,4*r,r,'#e94f6a')}
+     else{rect(-r,-3*r,2*r,2*r,'#6b3a22');rect(0,-3*r,r,r,'#e0a060');rect(-2*r,r,4*r,r,'#ffcf7a')}
+   }else if(id==='beanCharm'){for(let j=0;j<5;j++){const w=[4,4,3,2,1][j]*r;rect(-w,(j-2)*r,w*2,r,edge);if(w>r)rect(-w+r,(j-2)*r,w*2-2*r,r,j%2?'#4fb06a':dye)}rect(-r/2,-4*r,r,2*r,edge)}
+ }
  function layer(g,eq,x,y,slot){
    if(!eq?.length)return;
-   for(const id of eq){
-     const v=byId[id];if(v?.slot!==slot)continue;
+   // Own gear comes last in the list and hides an outfit in the same place; both effects still count.
+   const id=eq.filter(k=>(byId[k]||Heroes.gearById[k])?.slot===slot).at(-1);
+   if(id){
+     const v=byId[id]||Heroes.gearById[id];
      g.save();g.translate(30,46);
      if(slot===0)accessory(g,v,x+5,y-29);
      if(slot===1)accessory(g,v,-8,y-12);
@@ -165,5 +185,5 @@ const Outfit=(()=>{
      g.restore()
    }
  }
- return {validate,apply,field,load,level,link,act,back,layer,items,open}
+ return {accessory,validate,apply,field,load,level,link,act,back,layer,items,open}
 })();

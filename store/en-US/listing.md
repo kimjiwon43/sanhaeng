@@ -20,10 +20,10 @@ Fifty trails across Naejang, Odae, Geumgang, Taebaek and Songni. Spot the false 
 ■ Rescue, collect, dress up
 Save animals along the way, craft gear and outfits with acorns, grow the village and keep summit photos in your passport. Choose from four animals to climb with.
 
-■ Free to start
-Five mountains and trails 1–3 of every range are free. A single purchase opens the other 35 harder trails. No subscription.
+■ Everything is free
+Nothing is sold for money. The 35 harder trails and each squirrel's own gear open with the acorns you gather. Collect a stamp every day to call the legendary Haetae, White Tiger and Phoenix.
 
 ■ Nothing in the way
-No ad ever plays by itself. Watch one only when you want to climb on or take a gift; the one-time purchase gives unlimited hearts and the same gifts without ads. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
+No ad ever plays by itself. Watch one only when you want to climb on or triple your acorns. Plays offline. Progress stays on your phone, and a transfer code moves it to another device.
 
 한국어, English, 简体中文

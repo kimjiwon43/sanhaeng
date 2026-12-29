@@ -4,7 +4,6 @@ const assert=require('node:assert'),{chromium}=require('playwright-core');
 const srv=await require('./serve.cjs')(),b=await chromium.launch({channel:'chrome'});
 const open=async({key='G-TEST123456',tz='Asia/Seoul',shop,native,q='',size=[390,780]}={})=>{const c=await b.newContext({viewport:{width:size[0],height:size[1]},timezoneId:tz}),p=await c.newPage();p.setDefaultTimeout(5000);p.E=[];p.on('pageerror',e=>p.E.push(e.message));p.asked=0;await p.route('**googletagmanager**',r=>{p.asked++;r.fulfill({contentType:'text/javascript',body:''})});
  await p.addInitScript(([key,shop,native])=>{globalThis.METRICS_TEST={key};
-  if(shop)globalThis.SanhaengShop={state:()=>JSON.stringify({owned:false,price:'₩1,100',note:''}),buy(){},restore(){}};
   if(native){globalThis.sent=[];globalThis.SanhaengMetrics={log(event,props){sent.push([event,JSON.parse(props)])},allow(yes){sent.push(['allow',yes])}}}},[key,shop,native]);
  await p.goto(srv.url+q);await p.waitForTimeout(400);await p.evaluate(()=>{save.introSeen=true;store();Intro.active()&&document.querySelector('#intro,.intro')?.remove()});await p.reload();await p.waitForTimeout(400);return p};
 const flush=async p=>{const all=await p.evaluate(()=>{const d=globalThis.dataLayer||[],n=globalThis.took||0;globalThis.took=d.length;return [...d].slice(n).map(a=>[...a]).filter(a=>a[0]!=='js')});
@@ -19,12 +18,12 @@ await p.evaluate(()=>{save.guided=true;save.wins=1;store();Traverse.act('rangeK0
 for(let n=0;n<60&&await p.evaluate(()=>mode==='rangePlay');n++){await p.mouse.move(195,560);await p.mouse.down();await p.waitForTimeout(n%2?60:500);await p.mouse.up();await p.waitForTimeout(500);if(got.length&&n%8===7){await flush(p);if(names().includes('range_out'))break}}
 await flush(p);assert.equal(last('range_start').trail,'1');assert(last('range_fall').why,'reason');assert(/^\d+$/.test(last('range_fall').ledge));console.log('falls',names().filter(n=>n==='range_fall').length,JSON.stringify(last('range_fall')),'out',!!last('range_out'));
 await p.evaluate(()=>{if(mode==='rangePlay')Traverse.back();Traverse.act('rangeDiscard');Traverse.act('rangeErase')});
-// The pass: one view, one tap, the answer. Redrawing the page is not another view.
+// A trail opened for acorns, a stamp and a piece of gear.
 await p.evaluate(()=>{for(let r=0;r<3;r++)save.traverse.best[r]={score:9000,medal:0,time:200,rank:1};Traverse.act('rangeList');Traverse.act('rangeR3')});
-await p.click('[data-id=rangeBuy]');await p.evaluate(()=>Pass.update({owned:false,note:''}));await p.click('[data-id=rangeBuy]');await p.evaluate(()=>Pass.update({owned:true,note:''}));await p.evaluate(()=>Pass.update({owned:true,note:''}));await flush(p);
-assert(last('range_quit'));assert.equal(names().filter(n=>n==='pass_view').length,1);assert.equal(names().filter(n=>n==='pass_tap').length,2);assert.deepEqual(got.filter(e=>e.event==='pass_buy').map(e=>e.properties.result),['cancel','owned']);
+await p.evaluate(()=>{save.nuts=500;Traverse.act('rangePass')});await p.click('[data-id=rangeOpen]');await p.evaluate(()=>{save.nuts=500;screens('stamp');Legends.act('stamp-take');screens('gear');Heroes.act('gear-buy-mapleHat')});await flush(p);
+assert(last('range_quit'));assert.equal(names().filter(n=>n==='trail_open').length,1);assert.deepEqual([last('trail_open').trail,last('gear_buy').item,last('stamp').n],['4','mapleHat','1']);
 // Privacy: one random number, nothing else about the person, and nothing about the page's address.
-const allowed=/^(send_to|game|edition|version|lang|day|mountain|kind|rough|ledge|top|secs|misses|score|why|trail|rope|ad|from|what|result|price|fresh|wins|paid|falls|rank|again|place|board|steps|best)$/;
+const allowed=/^(send_to|game|edition|version|lang|day|mountain|kind|rough|ledge|top|secs|misses|score|why|trail|rope|ad|from|what|result|price|fresh|wins|falls|n|item|range|who|rank|again|place|board|steps|best)$/;
 for(const e of got){assert.equal(e.properties.send_to,'G-TEST123456');for(const k in e.properties)assert.match(k,allowed);assert.match(e.event,/^[a-z][a-z0-9_]{0,39}$/)}
 assert.equal(ids.size,1);assert.match([...ids][0],/^\d+\.\d+$/);assert(!await p.evaluate(()=>JSON.stringify(save).includes(JSON.parse(localStorage.getItem('sanhaeng2.metrics')).id)),'not in the save');
 // The switch: off empties and forgets everything.

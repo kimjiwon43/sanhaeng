@@ -1,7 +1,7 @@
 'use strict';
 // Hand-drawn 24 px tiles, cached by pose. The origin of each tile is its centre.
 const TrailFriends=(()=>{
- const palette={k:'#271a2d',w:'#fffce9',c:'#ffdda8',b:'#97503a',d:'#603046',a:'#b48470',p:'#ff8692',o:'#ff9234',r:'#de4321',s:'#283951',t:'#417795',u:'#8bd6dd',y:'#ffcf36',g:'#469c68',l:'#add857',h:'#1d5151'};
+ const palette={k:'#271a2d',w:'#fffce9',c:'#ffdda8',b:'#97503a',d:'#603046',a:'#b48470',p:'#ff8692',o:'#ff9234',r:'#de4321',s:'#283951',t:'#417795',u:'#8bd6dd',y:'#ffcf36',g:'#469c68',l:'#add857',h:'#1d5151',v:'#5fd0c0',V:'#2f8f93',G:'#ffe79a',R:'#b3202e',S:'#c9d6e4'};
  const cache=new Map();
  function paint(id,f){
    const tile=document.createElement('canvas');tile.width=tile.height=24;
@@ -50,6 +50,26 @@ const TrailFriends=(()=>{
      stamp(2,11-hop,'..kkkkkkkkkkkk/kkcccccccccbbbk/kwbwbwbbwbwbcbk/kcbobbbbbbbbcck/.kobbbbbbbbccck/.kbbbbbbbccwwck/.kddccccwwwbbk/.kbkkkkkkkkbk/.kbk.kdk.kdkbk/.kck.kdk.kdkck/.kdk..kk.kkkdk/.kkk.......kkk');
      stamp(7,1-hop,'...k.k.....k.k/...dkd.....dkd/kk..dd.k..dd..kk/kck..dddddd..kck/kcpkkbbbbbbkkpck/.kccbooccoobcck/..kkbccccccbbk/...kbooooooook/...kbooooooook/...kbbooooccckk/...kbbopcccwwkk/....kbcccwwwck/....kggglgggk/....kgggyggk');
      stamp(16,9-hop,blink?'oo/kk':'wk/kk');
+   }else if(id==='tiger'){
+     const dy=f>5?1:0,tail=Math.round(Math.sin(f*Math.PI/6)*2);
+     stamp(0,4+tail,'.kkk/kwwkk/kkwwwk/.kkkwk/..kwwk/..kkwk/..kwwk/..kwwk');
+     stamp(3,11,'.kkkkkkkkkkkkk/kwwkwwkwwkwwwwk/kwwkwwkwwkwwwwwk/kwwwkwwkwwwwwwwk/kwwwwwwwwwwwwwwk/kSwwwwwwwwwwwwSk/.kwwwkkkkkwwwwk/.kwwwk...kwwwk/.kSwSk...kSwSk/.kkkkk...kkkkk');
+     stamp(7,2+dy,'.kkk.......kkk/kwpwkkkkkkkwpwk/kpwwwkwkwkwwwpk/.kwwwwkkkwwwwk/kwwwwwwkwwwwwwk/kkkwwwwwwwwwkkk/kwwwwwwwwwwwwwk/kkkwuuwwwuuwkkk/kwwwukwwwukwwwk/.kwwwwwpwwwwwk/.kSwwwwkwwwwSk/..kSwwkwkwwSk/...kkkkkkkkk');
+     if(blink)stamp(11,9+dy,'ww...ww/kk...kk')
+   }else if(id==='haetae'){
+     const dy=f>5?1:0,sway=Math.round(Math.sin(f*Math.PI/6));
+     stamp(0,6+sway,'.kkkk/kGyyk/kyookk/kyyyok/.kkyyok/...kyok/..kkyk');
+     stamp(3,11,'.kkkkkkkkkkkkk/kVvVvvVvvVvvvvk/kvvvvVvvVvvVvvvk/kvVvvvVvvVvvvvvk/kvvvVvvVvvGGGGvk/kVvvvvvvvvGGGGvk/.kvvvkkkkkkvvvvk/.kyyyk....kyyyk/.kGyGk....kGyGk/.kkkkk....kkkkk');
+     stamp(7,2+dy,'..kkk.kGk.kkk/.kyyykkGkkyyyk/kyGyyokyyoyyGyk/kyyoyyvvvyyoyyk/kkyyvvvvvvvyykk/kyyvvvvvvvvvyyk/kyovwwvvvwwvoyk/kkyvwkvvvwkvykk/kyyvvvvkvvvvyyk/kyokkvvkvvkkoyk/.kyGGGrrrGGGyk/..kyGGwGwGGyk/...kkkyyykkk/.....kGk');
+     if(blink)stamp(11,8+dy,'vv...vv/kk...kk')
+   }else if(id==='phoenix'){
+     const dy=Math.round(Math.sin(f*Math.PI/6)),w=f%6;
+     stamp(0,10+dy,'kkk/kyukk/kkrryk....kkk/..krrykkkkrrk/kkkkrrryrrrok/kyurrrrrooook/.kkkkkrrooyk/kkkrrrrokkk/kuyrrkkk/.kkkk');
+     stamp(9,5+dy,'....yk.yk/....kykyk/.....kkkkk/....krrrrrk/...krrrrrrrk/...krorrrwrkk/...krrrrrrrkyyk/..krrrorrrrkyk/.krrrooorrrkk/krrroyyoorrk/krroyyyyyork/krroyyyyyok/.krrooyyook/..kkrrrrkk/....kykyk/....kk.kk');
+     stamp(18,10+dy,blink?'rr/kk':'wk/kk');
+     if(w<2)stamp(6,2+dy,'kk/kykk/koyyk/krooyk/krrooyk/.krrooyk/.krrrook/..krrrok/...krrrk/....kkkk');
+     else if(w<4)stamp(4,11+dy,'..kkkkkkk/kkyyooorrk/kyyooorrrk/.kkooorrk/...kkkkk');
+     else stamp(6,13+dy,'...kkkkk/..krrrrk/.krroook/.krooyk/kooyyk/koykk/kkk')
    }else if(id==='boots'){
      stamp(2,3,'..kkkkkkkkk/.kttuuuuutk/.ktsssssstk/..kbbbbbbbk/..kbooooock/..kbobkkbok/..kbocyycok/..kbobkkbok/..kbocyycokk/.kkboobbboook/.kbboooocyyook/.kbbroooooccckkkk/.kdbbrooooooooook/.kddbbbbbbbbbbbbk/kssssssssssssssssk/kuuuuuuuuuuuuuuuuk/kssssksssksssksssk/.kkk..kkk.kkk.kkk');
    }else if(id==='rope'){

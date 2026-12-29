@@ -1,19 +1,18 @@
 'use strict';
 // Gifts for watching an ad. Every ad is the player's own choice: nothing plays by itself, and the way on without an ad always comes first.
-// Ads exist only where a store page brings a bridge (SanhaengAds). A pass owner gets the same gifts, equally often, without the ad.
+// Ads exist only where a store page brings a bridge (SanhaengAds).
 // Everywhere else, as on the web and on PC, nothing here shows.
 const Ads=(()=>{
  const T=(...s)=>Relay.say(...s),link=()=>globalThis.SanhaengAds;
- const CALM=3,DAILY=6,AGAIN=3,LATER=5; // first plays without any offer, gifts a day, plays until the next backpack after a yes and after a no
+ const CALM=3,DAILY=20,AGAIN=3,LATER=5; // first plays without the small offers, gifts a day, plays until the next backpack after a yes and after a no
  let state='',place='',quiet=false,told='';
  const whole=(v,d)=>Number.isInteger(v)&&v>=0?v:d;
  const plays=()=>whole(save.plays,(save.wins||0)+Object.keys(save.traverse?.best||{}).length);
  const today=()=>save.gifts?.day===dayKey()?whole(save.gifts.n,0):0;
- const owner=()=>Pass.owned,has=()=>owner()||!!link();
- // On a result the finished play is already counted, so the first plays stay calm to the very end.
- function can(result=false){
-   if(save.offers===false||plays()<CALM+(result?1:0)||today()>=DAILY)return false;
-   if(owner())return true;
+ const has=()=>!!link();
+ // Going on, tripled acorns and the daily stamp are open from the very first play; the backpack and hearts wait a little.
+ function can(calm=true){
+   if(save.offers===false||calm&&plays()<CALM||today()>=DAILY)return false;
    try{return !!link()?.can('rewarded')}catch{return false}
  }
  const busy=()=>state==='show'||state==='check';
@@ -26,18 +25,16 @@ const Ads=(()=>{
  };
  const note=()=>state&&place===mode?'<small class="passNote" role="status">'+notes[state]()+'</small>':'';
  const clear=()=>{if(!busy())state=''};
- // One small button. `ad` and `free` are the same gift with and without an ad in front of it.
- function button(id,ad,free,result=false){
-   if(busy()||!can(result))return '';
+ function button(id,ad,calm=true){
+   if(busy()||!can(calm))return '';
    const key=mode+plays();if(told!==key){told=key;Metrics.log('ad_offer',{place:mode})}
-   return '<button data-id="'+id+'" class="gift">'+(owner()?free:'▶ '+ad)+'</button>'
+   return '<button data-id="'+id+'" class="gift'+(calm?'':' main')+'">▶ '+ad+'</button>'
  }
  // Pays once, and only after the ad server confirms it.
- async function watch(redraw,pay,result=false){
-   if(busy()||!can(result))return;
+ async function watch(redraw,pay,calm=true){
+   if(busy()||!can(calm))return;
    const paid=()=>{save.gifts={day:dayKey(),n:today()+1};state='';pay();store()};
    place=mode;
-   if(owner()){Metrics.log('ad',{kind:'pass',result:'paid',place});paid();return}
    state='show';redraw();let got='failed';
    try{got=await link().rewarded(()=>{state='check';redraw()})}catch{}
    Metrics.log('ad',{kind:'rewarded',result:got,place});
@@ -53,7 +50,7 @@ const Ads=(()=>{
    if(p.held)return '<small class="passNote" role="status">'+T('배낭을 챙겼어요 · 다음 산행에 ','Backpack ready · next hike: ','背包已备好 · 下次登山 ')+what+'</small>';
    if(!p.on||plays()<CALM)return '';
    const name=T('산장지기의 배낭 ','the keeper’s backpack','山屋主人的背包'),tail='<small>'+what+'</small>';
-   const b=button('ad-pack',T('광고 보고 '+name+'받기','Watch an ad for '+name,'看广告领取'+name)+tail,T(name+'받기','Take '+name,'领取'+name)+tail);
+   const b=button('ad-pack',T('광고 보고 '+name+'받기','Watch an ad for '+name,'看广告领取'+name)+tail);
    if(b)seen=true;
    return b+note()
  }
@@ -70,11 +67,12 @@ const Ads=(()=>{
      const show=()=>{if(mode!=='routes')return;const top=ui.querySelector('.panel')?.scrollTop||0;screens('routes');const q=ui.querySelector('.panel');if(q)q.scrollTop=top};
      watch(show,()=>{save.keeper={left:AGAIN,held:true};ping(88,.2);ping(95,.2,.04,.06);show()})
    }else if(id==='ad-rescue'&&here==='spent')
-     watch(()=>{if(mode==='spent'&&run===a)screens('spent')},()=>{if(mode==='spent'&&run===a)rescued(a)});
-   else if(id==='ad-nuts'&&here==='win'&&!a.doubled){
+     watch(()=>{if(mode==='spent'&&run===a)screens('spent')},()=>{if(mode==='spent'&&run===a)rescued(a)},false);
+   else if(id==='ad-stamp'&&here==='stamp')Legends.again();
+   else if(id==='ad-nuts'&&here==='win'&&!a.tripled){
      const show=()=>{if(mode==='win'&&run===a)screens('win')};
-     watch(show,()=>{a.doubled=true;save.nuts+=a.reward;ping(88,.2);ping(95,.2,.04,.06);show()},true)
+     watch(show,()=>{a.tripled=true;save.nuts+=2*a.reward;ping(88,.2);ping(95,.2,.04,.06);show()},false)
    }
  }
- return {has,can,busy,note,clear,button,watch,played,backpack,leave,act,get owner(){return owner()},get quiet(){return quiet},set quiet(v){quiet=v}};
+ return {has,can,busy,note,clear,button,watch,played,backpack,leave,act,get quiet(){return quiet},set quiet(v){quiet=v}};
 })();

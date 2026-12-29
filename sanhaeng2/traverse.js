@@ -80,11 +80,11 @@ const Traverse=(()=>{
        trip?card(T('이어 오르기','Resume','继续')+' '+(trip.r+1)+' · '+trip.i+'/96','rangeResume',true):'',
        '<section class="rgTrails">'+paths.map((n,i)=>{
          const best=d.best[k*10+i];
-         return '<button data-id="rangeR'+i+'" '+(i>done&&!Pass.reviewing||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<span class="rgGrade">'+'▲'.repeat(1+Math.floor(i/2))+'</span><small>'+(best?(best.medal?'★ ':'✓ ')+(best.rank!=null?'<b class="rk rk'+best.rank+'">'+letters[best.rank]+'</b> ':'')+best.score+(best.seals?' ◆'+best.seals:''):Pass.locked(i)?'🔒':i>done&&!Pass.reviewing?'—':local(tasks[i]))+'</small></button>'
+         return '<button data-id="rangeR'+i+'" '+(i>done&&!Pass.reviewing||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<span class="rgGrade">'+'▲'.repeat(1+Math.floor(i/2))+'</span><small>'+(best?(best.medal?'★ ':'✓ ')+(best.rank!=null?'<b class="rk rk'+best.rank+'">'+letters[best.rank]+'</b> ':'')+best.score+(best.seals?' ◆'+best.seals:''):Pass.locked(k,i)?'🔒 '+T('도토리 ','Acorns ','橡果 ')+Pass.price(i):i>done&&!Pass.reviewing?'—':local(tasks[i]))+'</small></button>'
        }).join('')+'</section>',trip?card(T('코스 다시 선택','Change trail','更换路线'),'rangeDiscard'):'',card(title(),'rangeHub'));
      ui.querySelector('.panel>p').remove();ui.querySelector('.rgHead').prepend(RangeArt.postcard(k,true))
    }else if(name==='rangePass'){
-     ui.innerHTML=Pass.view()
+     ui.innerHTML=Pass.view(local(names[k]))
    }else if(name==='rangeDiscard'){
      ui.innerHTML=panel(T('코스를 포기할까요?','Leave this trail?','放弃路线？'),local(names[k])+' · '+d.trips[k].i+'/96',card(T('취소','Cancel','取消'),'rangeList',true),card(T('이 코스 진행만 삭제','Discard current progress','仅删除当前路线进度'),'rangeErase'))
    }else if(name==='rangePlay'){
@@ -94,8 +94,8 @@ const Traverse=(()=>{
      ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(how())+'<small>'+T('맞으면 체력 −1 · 떨어지면 안전줄 −1, 없으면 체력 −1','Hit: health −1 · Fall: rope −1, or health −1 without one','被砸中 −1 体力 · 坠落 −1 安全绳，没有则 −1 体力')+'</small>'+(g.hard?'<small>'+T('해가 지면 체력 −1 · 정중앙 착지와 도토리가 시간을 늘려요','Nightfall costs a heart · perfect landings and acorns add time','天黑 −1 体力 · 精准着陆和橡果可延长时间')+'</small>':'')+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
    }else if(name==='rangeSpent'){
      ui.innerHTML=panel(T('체력을 다 썼어요','Out of health','体力用尽了'),local(names[k])+' · '+g.a.i+'/96<small>'+T('마지막 쉼터','Last camp','上一个营地')+' '+g.a.camped.i+'/96</small>'+Ads.note(),
-       card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',true),
-       Ads.button('rangeRevive',T('광고 보고 여기서 이어 오르기','Watch an ad, climb on from here','看广告，从这里继续')+'<small>♥ 2</small>',T('여기서 이어 오르기','Climb on from here','从这里继续')+'<small>♥ 2</small>'))
+       Ads.button('rangeRevive',T('광고 보고 이어 오르기','Watch an ad, climb on','看广告继续攀登')+'<small>'+(g.a.saved?'♥ 3 · '+T('안전줄 +2','Ropes +2','安全绳 +2'):'♥ 3')+'</small>',false),
+       card(T('쉼터로 돌아가기','Back to camp','返回营地'),'rangeCampBack',!Ads.can(false)))
    }else if(name==='rangeCamp'){
      ui.innerHTML=panel(T('능선 쉼터','Trail camp','山脊营地')+' · '+g.a.i+'/96',local(zones[k][Math.floor(g.a.i/24)])+'<br>'+(medal(g.a)?'★ ':'☆ ')+local(tasks[g.a.r])+'<small>'+T('다음 쉼터까지 한 가지 효과를 골라요.','Pick a perk until the next camp.','选择到下个营地前的增益。')+'</small>',
        card(T('등산화 · 착지 범위 +6','Boots · Landing +6','登山鞋 · 着陆 +6'),'rangeP1',true),
@@ -104,21 +104,21 @@ const Traverse=(()=>{
    }else if(name==='rangeWin'){
      const a=g.a;
      ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+(a.edition>=53?seal(rank(a),a.score):'<span class="winScore">'+a.score.toLocaleString('en-US')+'<i>pt</i></span>')+'<span class="winMark'+(medal(a)?' got':'')+'">'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'</span><span class="trailStats"><b>★ '+a.stars+'</b><b>♥ '+a.friends+'</b><b>◎ '+(a.rings||0)+'</b><b>◆ '+(a.seals||0)+'/4</b></span><small>'+(a.levelUp?'Lv.'+Outfit.level()+' ↑ · ':'')+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp||award||a.sGift?' · '+T('도토리','Acorns','橡果')+' +'+((stamp?20:0)+(award?10:0)+(a.sGift||0)):'')+'</small>'+(a.gain?Ads.note():''),
-       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),a.gain?Ads.button('rangeGift',T('광고 보고 도토리 +','Watch an ad for acorns +','看广告再得橡果 +')+a.gain+T(' 더 받기','',''),T('도토리 +','Take acorns +','再得橡果 +')+a.gain+T(' 더 받기',' more',''),true):'',Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),a.gain?Ads.button('rangeGift',T('광고 보고 도토리 3배 받기','Watch an ad for triple acorns','看广告领取3倍橡果')+'<small>+'+a.gain+' → +'+3*a.gain+'</small>',false):'',Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
    }else if(name==='rangeEnd'){
      ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'<br>★ '+Object.values(d.best).filter(v=>v.medal).length+'/50　'+T('최고 기록 합계','Best times','最佳总时间')+' '+format(Object.values(d.best).reduce((n,v)=>n+v.time,0))+'</small>',card(title(),'rangeHub',true),card('홈','home'))
    }
  }
  function start(r){
    const d=profile();if(d.trips[k]||r>count(k)&&!Pass.reviewing||r<0||r>=10)return;
-   if(Pass.locked(r)){screen('rangePass');return}
+   if(Pass.locked(k,r)){Pass.ask(k,r);screen('rangePass');return}
    if(!Hearts.spend())return;
-   d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();Metrics.range('start',d.trips[k]);resume()
+   const a=d.trips[k]=R.fresh(k,r);Outfit.apply(a);a.perks=Heroes.power();a.guard=a.perks.shield||0;a.hp+=a.perks.hp||0;a.legend=save.legend||'';store();Metrics.range('start',d.trips[k]);resume()
  }
  function resume(){
    Ads.clear();
-   // Only past halfway, and only where a gift is on offer; everywhere else the climb returns to camp as before.
-   banner='';g=R.create(profile().trips[k],{spent:a=>!a.saved&&a.i>=48&&Ads.can()});RangeFx.reset();screen(g.state==='spent'?'rangeSpent':g.a.camp?'rangeCamp':'rangePlay');
+   // Only where an ad is ready; everywhere else the climb returns to camp for free as before.
+   banner='';g=R.create(profile().trips[k],{spent:a=>(a.saved||0)<2&&Ads.can(false)});RangeFx.reset();screen(g.state==='spent'?'rangeSpent':g.a.camp?'rangeCamp':'rangePlay');
    if(busy()&&g.a.i%24===0)RangeFx.heading(local(zones[k][g.a.i/24]),g.hard?T('해 지기 전에 쉼터까지','Reach camp before dark','天黑前赶到营地'):local(names[k])+' · '+local(paths[g.a.r])+' · '+(g.a.i/24+1)+'/4')
  }
  // Rules stay in the engine. Compare its state before and after to add feedback.
@@ -126,8 +126,7 @@ const Traverse=(()=>{
  function act(id){
    Ads.clear();
    if(id==='rangeHub'||id==='rangeList'||id==='rangeDiscard'||id==='rangePass')screen(id);
-   else if(id==='rangeBuy')Pass.buy();
-   else if(id==='rangeRestore')Pass.restore();
+   else if(id==='rangeOpen'&&mode==='rangePass'){const r=Pass.buy();if(r>=0)start(r)}
    else if(/^rangeK[0-4]$/.test(id)){k=Number(id.at(-1));profile().last=k;store();screen('rangeList')}
    else if(/^rangeR[0-9]$/.test(id))start(Number(id.at(-1)));
    else if(id==='rangeResume')resume();
@@ -135,12 +134,12 @@ const Traverse=(()=>{
      const it=g;
      Ads.watch(()=>{if(g===it&&mode==='rangeSpent')screen('rangeSpent')},()=>{
        if(g!==it||it.state!=='spent')return;
-       it.revive();store();ping(76,.2);ping(83,.3,.05,.1);if(mode==='rangeSpent'){screen('rangePlay');RangeFx.heading(T('다시 힘을 냈어요','Back on your feet','重新振作'),it.a.i+'/96 · ♥ 2')}})
+       it.revive();store();ping(76,.2);ping(83,.3,.05,.1);if(mode==='rangeSpent'){screen('rangePlay');RangeFx.heading(T('다시 힘을 냈어요','Back on your feet','重新振作'),it.a.i+'/96 · ♥ 3')}},false)
    }
    else if(id==='rangeCampBack'&&mode==='rangeSpent'){g.camp();rest()}
    else if(id==='rangeGift'&&mode==='rangeWin'){
      const a=g.a,show=()=>{if(g.a===a&&mode==='rangeWin')screen('rangeWin')};
-     Ads.watch(show,()=>{save.nuts+=a.gain;a.gain=0;store();ping(88,.2);ping(95,.2,.04,.06);show()},true)
+     Ads.watch(show,()=>{save.nuts+=2*a.gain;a.gain=0;store();ping(88,.2);ping(95,.2,.04,.06);show()},false)
    }
    else if(id==='rangeErase'&&mode==='rangeDiscard'){Metrics.range('quit',profile().trips[k],{ledge:profile().trips[k].i});delete profile().trips[k];store();screen('rangeList')}
    else if(id==='rangePause')pause();
@@ -173,7 +172,7 @@ store();resume()
    input=null;if(cancel&&g.state==='hold')g.reset();else{const was=g.state;g.up();lifted(was)}
  }
  function tick(dt){
-   const a=g.a,seals=a.seals||0,hits=a.detour?.hits,streak=a.streak,ropes=a.ropes,spot=g.end,ledge=g.landing,stars=a.stars,friends=a.friends,rings=a.rings||0,fell=g.state,step0=a.i,sun0=a.sun;
+   const a=g.a,seals=a.seals||0,hits=a.detour?.hits,streak=a.streak,ropes=a.ropes,spot=g.end,ledge=g.landing,stars=a.stars,friends=a.friends,rings=a.rings||0,fell=g.state,step0=a.i,sun0=a.sun,guard=a.guard||0,risen=a.risen;
    g.walk(Walk.dir(),dt);
    const event=g.tick(dt);
    if(g.hard&&a.sun<6&&Math.ceil(a.sun)<Math.ceil(sun0))ping(a.sun<3?76:71,.09,.035);
@@ -185,13 +184,14 @@ store();resume()
    if(event==='spent'){Ads.clear();ping(53,.4);RangeFx.reset();store();screen('rangeSpent');return}
    if(g.state==='fall'){
      Metrics.range('fall',a,{ledge:a.i,why:g.reason||event,rope:a.ropes<ropes});
-     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울! · 체력 −1','Pinecone! · Health −1','松果！ · 体力 −1'):event==='dark'?T('해가 졌어요 · ♥ −1','Night fell · ♥ −1','天黑了 · ♥ −1'):event==='fake'?T('가짜 발판!','False ledge!','假踏板！'):event==='rock'?T('낙석! · 체력 −1','Rockfall! · Health −1','落石！ · 体力 −1'):(a.ropes<ropes?T('안전줄 −1','Rope −1','安全绳 −1'):T('체력 −1','Health −1','体力 −1')),.7);return
+     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(a.risen&&!risen?T('봉황이 일으켜 줬어요 · ♥ 2','The phoenix lifts you · ♥ 2','凤凰救起了你 · ♥ 2'):guard>(a.guard||0)?T('막았어요!','Blocked!','挡住了！'):event==='slide'&&g.has('chase')||event==='late'&&g.has('chase')?T('너무 늦었어요','Too late','太迟了'):event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='cone'?T('솔방울! · 체력 −1','Pinecone! · Health −1','松果！ · 体力 −1'):event==='dark'?T('해가 졌어요 · ♥ −1','Night fell · ♥ −1','天黑了 · ♥ −1'):event==='fake'?T('가짜 발판!','False ledge!','假踏板！'):event==='rock'?T('낙석! · 체력 −1','Rockfall! · Health −1','落石！ · 体力 −1'):(a.ropes<ropes?T('안전줄 −1','Rope −1','安全绳 −1'):T('체력 −1','Health −1','体力 −1')),.7);return
    }
   
    restAt=now;
    RangeFx.land(k,g.from+clamp(spot-ledge,-60,60),world(a.i),{precise:a.streak>streak,streak:a.streak,star:a.stars>stars,friend:a.friends>friends,ring:(a.rings||0)>rings,label:T('정중앙','Perfect','完美')});
    if(a.ropes>ropes)RangeFx.pop('◈ +1',g.from,world(a.i)-104,'#8fe9ff',16);
    const f=Outfit.field();
+   if(a.perks){if(event==='star')save.nuts+=a.perks.starNut||0;if(a.streak>streak&&a.streak%5===0)save.nuts+=a.perks.streak||0;if(a.i%24===0&&a.i>(a.top||0))save.nuts+=a.perks.camp||0}
    if(event==='star')f.stars++;
    if(event==='friend'){f.friends++;if(a.outfit?.includes('jade'))save.nuts+=2}
    if(event==='ring')f.rings++;
@@ -222,10 +222,11 @@ store();resume()
      if(stamp)save.nuts+=20;
      award=medal(a)&&!old?.medal;if(award)save.nuts+=10;
      if(a.edition>=53&&rank(a)===3&&!(old?.rank>=3)){a.sGift=30;save.nuts+=30}
+     const more=Math.round(((stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0))*(a.perks?.nut||0)/100);save.nuts+=more;
      const lv=Outfit.level();
      d.best[id]={...(a.edition>=53||old?.rank!=null?{rank:Math.max(a.edition>=53?rank(a):0,old?.rank??0)}:{}),seals:Math.max(a.seals||0,old?.seals||0),medal:!!old?.medal||medal(a),score:Math.max(old?.score||0,a.score),time:Math.min(old?.time??Infinity,a.time)};
      a.levelUp=Outfit.level()>lv;
-     Metrics.range('win',a,{secs:Math.round(a.time),falls:a.falls,rank:rank(a),again:!stamp});Ads.clear();Ads.played();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0);
+     Metrics.range('win',a,{secs:Math.round(a.time),falls:a.falls,rank:rank(a),again:!stamp});Ads.clear();Ads.played();a.gain=(stamp?20:0)+(award?10:0)+(a.sGift||0)+(a.nuts||0)+more;
      delete d.trips[k];screen('rangeWin');ping(94,.5,.05,.2)
    }
    store()
@@ -381,6 +382,7 @@ store();resume()
    c.save();c.translate(Math.round(x),Math.round(v-4+(standing?sink:0)));c.scale(wide,tall);
    squirrel(0,0,55,...(flight?airborne({x:g.from,end:g.end},u,a.streak):[fall?'hurt':g.state==='hold'?(k===2?'run':'glide'):g.state==='boost'?'leap':settle<1?'land':manner(a,pace),fall?g.f*2:0,settle]));
    c.restore();
+   Legends.follow(a.legend,x-face*50,v-74,face,now,40);
    RangeFx.world(base+world(-a.i));
    if(flight&&g.spark)for(let j=0;j<12;j++){
      const angle=now*4+j*1.57,r=14+j*2;
@@ -404,7 +406,7 @@ store();resume()
    }
    RangeFx.overlay();
    const top=statTop();
-   const cells=[...(a.hp!=null?[['♥ '.repeat(a.hp).trim()||'–','#ff6f6f',62]]:[]),['★ '+a.stars,'#ffdc4a',52],[T('친구 ','Pal ','友 ')+a.friends,'#ffb7c0',58],['◈ '+a.ropes+'/'+g.cap,'#8fe9ff',62],['×'+a.streak,a.streak>=5?'#ffdc4a':a.streak>=2?'#a9ffd6':'#b9c7d8',46],[a.score.toLocaleString('en-US'),'#fff6d8',78]];
+   const cells=[...(a.hp!=null?[[a.hp>3?'♥ × '+a.hp:'♥ '.repeat(a.hp).trim()||'–','#ff6f6f',62]]:[]),['★ '+a.stars,'#ffdc4a',52],[T('친구 ','Pal ','友 ')+a.friends,'#ffb7c0',58],['◈ '+a.ropes+'/'+g.cap,'#8fe9ff',62],['×'+a.streak,a.streak>=5?'#ffdc4a':a.streak>=2?'#a9ffd6':'#b9c7d8',46],[a.score.toLocaleString('en-US'),'#fff6d8',78]];
    let left=-cells.reduce((n,v)=>n+v[2]+4,-4)/2;
    for(const [label,color,wide] of cells){
      box(left+2,top,wide-4,26,'#0c2036dd');box(left,top+2,wide,22,'#0c2036dd');box(left+4,top+23,wide-8,2,color);

@@ -19,6 +19,6 @@ await Promise.all([[390,780,'ko'],[320,568,'en'],[844,390,'zh'],[1280,720,'ko']]
  ok(!p.E.length,p.E[0]);await p.context().close();
  const old=JSON.stringify({nuts:5,wins:2,flags:[],records:[],introSeen:true,sound:false,lang:l,traverse:{trips:{},last:2,best:Object.fromEntries([20,21,22].map(i=>[i,{score:9000,medal:0,time:200,rank:1}]))}});
  p=await page(w,h,old);ok(await gate(p)==='rangePlay','earlier player keeps trail 4');await p.evaluate(()=>store());await p.reload();await ready(p);ok(await gate(p)==='rangePlay','and after a reload');ok(!p.E.length,p.E[0]);await p.context().close();
- p=await page(w,h,null,'onestore/');await p.evaluate(done,l);ok(await gate(p)==='rangePlay','ONE store is the full game');await p.context().close();
+ p=await page(w,h,null,'onestore/');await p.evaluate(done,l);ok(await gate(p)==='rangePass'&&await p.$('[data-id=rangeOpen]'),'ONE store opens trails for acorns');await p.context().close();
  console.log('PASS',w+'x'+h,l)}));
 await b.close();srv.close()})().catch(e=>{console.error('FAIL',e.message);process.exit(1)});

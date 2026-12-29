@@ -8,6 +8,8 @@ const server=http.createServer((q,r)=>{
  r.setHeader('Content-Type',mime[f.split('.').pop()]||'application/octet-stream');
  r.setHeader('Cache-Control','no-store');
  // Test pages start many hikes in a row, so hearts are free there. HEARTS=1 (qa/hearts.cjs) keeps the real rule.
+ // The daily stamp card opens over the home screen once a day; STAMP=1 (qa/growth.cjs) keeps it.
+ if(f==='legends.js'&&!process.env.STAMP)return r.end(fs.readFileSync(p,'utf8')+';Legends.greet=()=>{};');
  r.end(f==='hearts.js'&&!process.env.HEARTS?fs.readFileSync(p,'utf8')+';Hearts.spend=()=>true;':fs.readFileSync(p))
 });
 module.exports=(port=0)=>new Promise(done=>server.listen(port,'127.0.0.1',()=>done({url:'http://127.0.0.1:'+server.address().port+'/',close:()=>server.close()})));

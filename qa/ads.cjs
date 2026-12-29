@@ -26,13 +26,14 @@ await Promise.all([[390,780,'ko'],[320,568,'en'],[844,390,'zh']].map(async([w,h,
  // Leaving while the reward is still unconfirmed goes to camp and a late answer changes nothing.
  await p.evaluate(()=>stub.got='not_received');await tap(p,'rangeRevive');await p.waitForFunction(()=>document.querySelector('.passNote')&&Ads.busy()&&!stub.showing);await p.waitForTimeout(300);await tap(p,'rangeCampBack');ok(await mode(p)==='rangePlay','camp while checking');await p.evaluate(()=>stub.got='received');await p.waitForFunction(()=>!Ads.busy());let t=await trip(p);ok(t.i===48&&t.returns===1&&!t.saved,'late reward ignored '+JSON.stringify(t));
  // The real thing.
- await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');await tap(p,'rangeRevive');await p.waitForFunction(()=>mode==='rangePlay');t=await trip(p);ok(t.i===52&&t.hp===2&&t.saved===1,'revived '+JSON.stringify(t));
- await p.evaluate(()=>{const a=Traverse.game.a;a.hp=1;a.ropes=0;a.sun=.05});await p.waitForFunction(()=>Traverse.game.a.returns===1);ok(await mode(p)==='rangePlay','once per trail');
+ await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');await tap(p,'rangeRevive');await p.waitForFunction(()=>mode==='rangePlay');t=await trip(p);ok(t.i===52&&t.hp===3&&t.saved===1,'revived '+JSON.stringify(t));
+ await p.evaluate(()=>{const a=Traverse.game.a;a.hp=1;a.ropes=0;a.sun=.05});await p.waitForFunction(()=>mode==='rangeSpent');await tap(p,'rangeRevive');await p.waitForFunction(()=>mode==='rangePlay');t=await trip(p);ok(t.hp===3&&t.saved===2,'second time');
+ await p.evaluate(()=>{const a=Traverse.game.a;a.hp=1;a.ropes=0;a.sun=.05});await p.waitForFunction(()=>Traverse.game.a.returns===1);ok(await mode(p)==='rangePlay','twice per trail');
  // Closing the game on that screen brings it back.
  await spend(p,0);await p.waitForFunction(()=>mode==='rangeSpent');await p.reload();await p.waitForFunction(()=>globalThis.stub?.started);await p.evaluate(()=>{Traverse.act('rangeK0');Traverse.act('rangeResume')});ok(await mode(p)==='rangeSpent','kept after closing');ok(await p.evaluate(()=>stub.back())===true&&await mode(p)==='rangePlay','back goes to camp');
  // Acorns, once.
  ok(await win(p,0)==='rangeWin','win');ok(await fits(p),'win fits');await p.waitForTimeout(500);await p.screenshot({path:`Build57/win-${w}.png`});
- const [n,g]=await p.evaluate(()=>[save.nuts,Traverse.game.a.gain]);ok(g>=20,'gain');await tap(p,'rangeGift');await p.waitForFunction(()=>!Ads.busy());ok(await p.evaluate(()=>save.nuts)===n+g&&!await p.$('[data-id=rangeGift]'),'acorns once');
+ const [n,g]=await p.evaluate(()=>[save.nuts,Traverse.game.a.gain]);ok(g>=20,'gain');await tap(p,'rangeGift');await p.waitForFunction(()=>!Ads.busy());ok(await p.evaluate(()=>save.nuts)===n+2*g&&!await p.$('[data-id=rangeGift]'),'acorns once');
  // Between trails nothing plays unasked, however many are finished.
  const shown=await p.evaluate(()=>stub.log.length);await p.evaluate(()=>{const n=Date.now;Date.now=()=>n()+3e5});for(let r=0;r<4;r++){await win(p,r);await tap(p,'rangeR'+(r+1));ok(await mode(p)==='rangePlay','next trail opens at once')}ok(await p.evaluate(()=>stub.log.length)===shown,'no unasked ad');
  await p.evaluate(()=>stub.emit('pause',{reason:'background'}));ok(await mode(p)==='rangePause','store pause');await p.evaluate(()=>{stub.emit('resume',{ringerSilent:true});stub.emit('exit')});ok(await p.evaluate(()=>Ads.quiet),'silent phone');
